@@ -1,0 +1,298 @@
+{
+  "timestamp": "2026-12-08T05:37:25Z",
+  "platform": "ptrace",
+  "runsc": "runsc version release-20261130.0\nspec: 1.2.1",
+  "kernel": "6.18.58.1-microsoft-standard-WSL2",
+  "binary_sha256": "0a2ce9a0a3cc0a622a528bfe2a3da6ce88f5a0a4d5b1e62709b6c0e2056b8f29",
+  "network_targets": "controlled HTTP/TLS fixture at 93.184.216.34 in the lab namespace",
+  "checks": [
+    {
+      "name": "sandbox_create",
+      "seconds": 0.22545214500041766,
+      "id": "d780fe6ff4f5479f"
+    },
+    {
+      "name": "isolated_execution",
+      "output": "uid=10001 gid=65532 groups=65532\nLinux agentbox-d780fe6f 4.19.0-gvisor #1 SMP Sun Jan 10 15:06:54 PST 2016 x86_64 GNU/Linux\nstderr\nhello-agentbox\n"
+    },
+    {
+      "name": "dual_stats",
+      "stats": {
+        "host": {
+          "memory_current_bytes": 16318464,
+          "memory_peak_bytes": 16531456,
+          "memory_max": "536870912",
+          "cpu_usage_usec": 175691,
+          "cpu_throttled_usec": 0,
+          "pids_current": 62,
+          "oom_kill": 0,
+          "oom": 0
+        },
+        "sentry": {
+          "type": "stats",
+          "id": "d780fe6ff4f5479f",
+          "data": {
+            "cpu": {
+              "usage": {
+                "total": 177257000
+              }
+            },
+            "memory": {
+              "usage": {
+                "limit": 0,
+                "usage": 9633792,
+                "failcnt": 0
+              },
+              "swap": {
+                "limit": 0,
+                "failcnt": 0
+              },
+              "kernel": {
+                "limit": 0,
+                "failcnt": 0
+              },
+              "kernelTCP": {
+                "limit": 0,
+                "failcnt": 0
+              }
+            },
+            "pids": {
+              "current": 7
+            },
+            "network_interfaces": [
+              {
+                "Name": "eth0",
+                "RxBytes": 76,
+                "RxPackets": 1,
+                "RxErrors": 0,
+                "RxDropped": 0,
+                "TxBytes": 0,
+                "TxPackets": 0,
+                "TxErrors": 0,
+                "TxDropped": 0
+              },
+              {
+                "Name": "lo",
+                "RxBytes": 0,
+                "RxPackets": 0,
+                "RxErrors": 0,
+                "RxDropped": 0,
+                "TxBytes": 0,
+                "TxPackets": 0,
+                "TxErrors": 0,
+                "TxDropped": 0
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "identity_and_control_isolation",
+      "output": "identity/filesystem/control isolation passed\n"
+    },
+    {
+      "name": "network_enforcement",
+      "output": "direct access and forbidden proxy targets blocked\nhttp://example.com/ 200\nhttps://example.com/ 200\nDNS policy, redirect policy, credential broker passed\nCONNECT SNI mismatch blocked\n"
+    },
+    {
+      "name": "pty_reconnect_resize",
+      "output": "$ echo value:$VALUE; pwd; stty size; exit\r\nREADY\r\n$ value:42\r\n/tmp\r\n37 111\r\n"
+    },
+    {
+      "name": "timeout_process_group",
+      "exit": {
+        "seq": 2,
+        "type": "exit",
+        "code": 1,
+        "reason": "timeout"
+      }
+    },
+    {
+      "name": "detached_descendant_cleanup",
+      "output": "setsid descendant reclaimed\n"
+    },
+    {
+      "name": "bounded_output",
+      "reason": "output_limit"
+    },
+    {
+      "name": "repeated_calls",
+      "calls": 30,
+      "daemon_fd_before": 10,
+      "daemon_fd_after": 10,
+      "executor_ms": [
+        13.60404600018228,
+        13.988414999403176,
+        12.371298000289244,
+        12.481636000302387,
+        11.724187999789137,
+        12.54316300037317,
+        12.137302999690291,
+        11.3488340002732,
+        20.95988800010673,
+        18.762785000035365,
+        13.25048099988635,
+        13.062751000688877,
+        29.84298400042462,
+        14.414264000151888,
+        14.204716000676854,
+        12.83397600036551,
+        16.47978399978456,
+        17.962617999728536,
+        14.073778000238235,
+        12.513355000010051,
+        15.218129000459157,
+        15.6280869996408,
+        16.21484099996451,
+        18.1677739992665,
+        15.304696999919543,
+        15.830992000701372,
+        31.07170400016912,
+        14.450601000135066,
+        14.143630999569723,
+        15.155391000007512
+      ],
+      "executor_p50_ms": 14.309490000414371,
+      "runsc_exec_ms": [
+        13.448732999677304,
+        12.91586999923311,
+        9.855979999883857,
+        8.709601999726146,
+        9.356091999507044,
+        11.13501300005737,
+        10.945792999336845,
+        13.711389000491181,
+        12.594120999892766,
+        10.880187000111619
+      ],
+      "runsc_exec_p50_ms": 11.040402999697108
+    },
+    {
+      "name": "persistent_shell_calls",
+      "calls": 30,
+      "roundtrip_ms": [
+        4.119565000110015,
+        1.4958110004954506,
+        0.7275499992829282,
+        0.7942820002426743,
+        0.7985390002431814,
+        1.095298999644001,
+        0.9326999997938401,
+        1.1199150003449176,
+        0.636567999208637,
+        0.7630879999851459,
+        1.3272090000100434,
+        1.1460949999673176,
+        0.88231499921676,
+        0.925762999941071,
+        1.075784000022395,
+        1.0238729992124718,
+        0.7429710003634682,
+        1.1325189998387941,
+        1.649871000154235,
+        0.8076129997789394,
+        1.541692000500916,
+        1.9049379998250515,
+        1.4800799999648007,
+        1.8812010002875468,
+        1.1350039994795225,
+        1.4836549999017734,
+        1.6231079998760833,
+        1.718510000500828,
+        0.8882940001058159,
+        1.0972439995384775
+      ],
+      "p50_ms": 1.1085794999416976,
+      "p95_ms": 1.9049379998250515
+    },
+    {
+      "name": "cleanup",
+      "state": {
+        "id": "d780fe6ff4f5479f",
+        "state": "stopped",
+        "created_at": "2026-12-08T05:37:11.186539712Z",
+        "expires_at": "2026-12-08T06:37:11.186539712Z",
+        "limits": {
+          "memory_bytes": 536870912,
+          "cpu_millis": 1000,
+          "pids": 256
+        },
+        "ip": "10.83.0.2",
+        "gateway": "10.83.0.1",
+        "oom_kills": 0,
+        "stop_reason": "requested"
+      }
+    },
+    {
+      "name": "ttl_cleanup",
+      "state": "stopped"
+    },
+    {
+      "name": "cpu_quota",
+      "host": {
+        "memory_current_bytes": 16359424,
+        "memory_peak_bytes": 21020672,
+        "memory_max": "536870912",
+        "cpu_usage_usec": 354662,
+        "cpu_throttled_usec": 5893006,
+        "pids_current": 56,
+        "oom_kill": 0,
+        "oom": 0
+      }
+    },
+    {
+      "name": "oom_recovery",
+      "state": {
+        "id": "50f336ea040e6495",
+        "state": "oom_killed",
+        "created_at": "2026-12-08T05:37:23.192182538Z",
+        "expires_at": "2026-12-08T06:37:23.192182538Z",
+        "limits": {
+          "memory_bytes": 134217728,
+          "cpu_millis": 1000,
+          "pids": 256
+        },
+        "ip": "10.83.0.5",
+        "gateway": "10.83.0.1",
+        "oom_kills": 9,
+        "stop_reason": "oom"
+      },
+      "stats": {
+        "host": {
+          "memory_current_bytes": 1757184,
+          "memory_peak_bytes": 134217728,
+          "memory_max": "134217728",
+          "cpu_usage_usec": 387866,
+          "cpu_throttled_usec": 83255,
+          "pids_current": 2,
+          "oom_kill": 9,
+          "oom": 1
+        }
+      }
+    },
+    {
+      "name": "daemon_crash_recovery",
+      "state": {
+        "id": "c01f733fa8ffbf28",
+        "state": "stopped",
+        "created_at": "2026-12-08T05:37:24.332225535Z",
+        "expires_at": "2026-12-08T06:37:24.332225535Z",
+        "limits": {
+          "memory_bytes": 536870912,
+          "cpu_millis": 1000,
+          "pids": 256
+        },
+        "ip": "10.83.0.6",
+        "gateway": "10.83.0.1",
+        "error": "daemon restart: sandbox reclaimed",
+        "oom_kills": 0,
+        "stop_reason": "recovered"
+      }
+    },
+    {
+      "name": "partial_creation_rollback",
+      "state": "stopped"
+    }
+  ]
+}

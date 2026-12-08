@@ -1,0 +1,16 @@
+name: checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  go:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24.x'
+          cache: true
+      - run: make test check build
+      - run: bash -n scripts/*.sh
+      - run: python3 -m py_compile tests/*.py

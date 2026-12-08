@@ -1,0 +1,50 @@
+# 架构与生命周期
+
+Agentbox 面向单机、单管理员控制的 Agent 执行环境。每个沙箱有一个 gVisor Sentry、Gofer、网络命名空间、Cgroup、256 MiB 工作区和常驻 Executor。管理调用通过宿主机 Unix Socket，执行调用再经过挂载到沙箱的专用 Unix Socket。
+
+## 资源创建与恢复
+
+```mermaid
+stateDiagram-v2
+  [*] --> creating: 生成随机 ID 并 fsync 状态
+  creating --> running: Cgroup / CNI / 防火墙 / OCI / readiness
+  creating --> stopping: 创建失败
+  running --> stopping: stop / TTL / OOM / runtime exit
+  stopping --> stopped: 回收成功
+  stopping --> oom_killed: 检测到 memory.events OOM
+  stopping --> cleanup_failed: 回收失败
+  cleanup_failed --> stopping: 监控循环重试
+  running --> stopping: 管理服务重启
+```
+
+创建先将随机 ID 与所有权记录原子落盘，再分配外部资源。Cgroup 限制写入成功后，CNI 创建点对点 veth 和地址；nftables 以单个事务安装规则；最后启动 runsc。只有 Executor 健康检查通过后，沙箱进入 `running`。
+
+ID 同时决定 netns 名称、nftables table、Cgroup 路径与 Bundle 目录。创建中途崩溃时，服务可用该 ID 重试回收。状态文件采用临时文件、文件 fsync、rename、目录 fsync；每个状态目录通过 flock 限制一个管理实例。
+
+清理先撤销代理入口，采集最后的 Cgroup/OOM 数据，删除 runsc，再杀死 Cgroup 内残留任务，释放 CNI/netns 与工作区。防火墙保留到网络设备回收完成。失败记录进入 `cleanup_failed`，监控循环持续重试。终态记录上限为 256，创建新沙箱时清理最早的终态目录。
+
+服务重启将遗留运行实例回收，并记录 `stop_reason=recovered`。工作区采用有大小限制的 tmpfs，生命周期跟随沙箱；Agent 应在终止前读取需要保存的产物。Executor 自带沙箱总存活期限，管理服务中断期间仍会在到期后停止命令。
+
+## OCI 与进程身份
+
+Bundle 使用只读 rootfs，挂载 `/proc`、`/dev/pts`、有容量上限的 `/tmp`、`/dev/shm`、独立 `/run` 和 `/work`。Sentry 使用 `--network=sandbox --directfs=false --host-uds=create`。允许创建宿主机 Unix Socket 的路径仅来自显式挂载，控制目录属 root，权限为 `0700`，socket 为 `0600`。
+
+Executor 以沙箱内 root 运行，保留 `SETUID`、`SETGID`、`KILL` 三项能力，用于启动低权限任务与回收进程。每条命令使用单调分配的独立 UID，命令进程实际 capabilities 为空；共享 GID 65532 支持同一沙箱内工作文件流转。UID 在沙箱生命周期内保持唯一。
+
+普通命令建立独立进程组，PTY 命令建立独立 session 和 controlling terminal。取消先发 SIGTERM，300 ms 后发 SIGKILL；结束后按会话 UID 扫描 `/proc`，杀死并回收脱离进程组的后代。该路径覆盖 shell 后台任务、`setsid` 与双重 fork。会话总量与运行时长均有上限，沙箱停止提供最终回收保证。
+
+## 流式执行与背压
+
+一个命令会话有单调事件序号。输出保存到最多 1 MiB 的回放环形窗口，事件包含 stdout、stderr、PTY 输出与退出码。订阅端通过 `after=N` 重连；超出回放窗口时收到 `gap` 事件。退出事件保留到会话删除。
+
+执行过程持续读取子进程输出。慢客户端只影响自己的订阅，写操作有期限；终端断线后会话继续运行。累计输出达到 32 MiB 时取消命令，防止无限输出消耗资源。输入单帧上限 32 KiB，WebSocket / JSON 总帧上限 64 KiB。PTY master 使用可轮询描述符，使超时和关闭能够打断 IO。
+
+每沙箱最多 16 个运行会话、128 个保留会话。CLI 普通 `exec` 自动删除已完成会话，`--detach` 由调用方显式管理。常驻 Executor 复用 Unix Socket/HTTP 连接；持久化 shell 进一步复用进程与终端状态。
+
+## 双视角资源数据
+
+宿主机 Cgroups v2 反映 Sentry、Gofer、平台线程及实际宿主机内存成本。Sentry 统计反映沙箱视图下的 CPU、应用内存与任务数量。两组数据分别显示在 `/stats` 的 `host` 和 `sentry` 字段，保留各自单位与含义。
+
+`cpu.max` 控制实际 CPU 预算；`memory.max` 限制内存，`memory.swap.max=0` 禁用交换，`memory.oom.group=1` 将 OOM 处理为整个 Cgroup 的终止事件。`pids.max` 约束宿主机任务，命令 `RLIMIT_NPROC=256` 约束单 UID 的沙箱任务。宿主机 PID 数与 Sentry 任务数分别监控。
+
+监控循环每 500 ms 读取资源与运行状态，捕获 OOM 后保留计数并清理沙箱。管理层操作由互斥锁串行化，便于保证单机创建与清理的一致性；流式 IO 由 Executor 独立处理。大量沙箱下可按实例拆分锁与监控任务，当前默认并发上限为 8。

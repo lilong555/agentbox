@@ -1,0 +1,105 @@
+package api
+
+import (
+	"encoding/json"
+	"fmt"
+	"io"
+	"net/http"
+	"net/http/httputil"
+	"os"
+	"strings"
+
+	"github.com/lilong555/agentbox/internal/egress"
+	"github.com/lilong555/agentbox/internal/manager"
+	"github.com/lilong555/agentbox/internal/protocol"
+)
+
+func jsonReply(w http.ResponseWriter, status int, v any) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(status)
+	_ = json.NewEncoder(w).Encode(v)
+}
+func failure(w http.ResponseWriter, err error) {
+	status := 409
+	if err == os.ErrNotExist {
+		status = 404
+	}
+	jsonReply(w, status, map[string]string{"error": err.Error()})
+}
+func Handler(m *manager.Manager, p *egress.Proxy) http.Handler {
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /health", func(w http.ResponseWriter, r *http.Request) { jsonReply(w, 200, map[string]string{"status": "ok"}) })
+	mux.HandleFunc("POST /v1/sandboxes", func(w http.ResponseWriter, r *http.Request) {
+		var req protocol.Create
+		d := json.NewDecoder(http.MaxBytesReader(w, r.Body, 64<<10))
+		d.DisallowUnknownFields()
+		if err := d.Decode(&req); err != nil {
+			http.Error(w, err.Error(), 400)
+			return
+		}
+		if d.Decode(new(any)) != io.EOF {
+			http.Error(w, "trailing JSON", 400)
+			return
+		}
+		s, err := m.Create(r.Context(), req)
+		if err != nil {
+			failure(w, err)
+			return
+		}
+		jsonReply(w, 201, s)
+	})
+	mux.HandleFunc("GET /v1/sandboxes", func(w http.ResponseWriter, r *http.Request) { jsonReply(w, 200, m.List()) })
+	mux.HandleFunc("GET /v1/sandboxes/{id}", func(w http.ResponseWriter, r *http.Request) {
+		s, err := m.Get(r.PathValue("id"))
+		if err != nil {
+			failure(w, err)
+			return
+		}
+		jsonReply(w, 200, s)
+	})
+	mux.HandleFunc("DELETE /v1/sandboxes/{id}", func(w http.ResponseWriter, r *http.Request) {
+		if err := m.Stop(r.PathValue("id")); err != nil {
+			failure(w, err)
+			return
+		}
+		w.WriteHeader(204)
+	})
+	mux.HandleFunc("GET /v1/sandboxes/{id}/stats", func(w http.ResponseWriter, r *http.Request) {
+		s, err := m.Stats(r.Context(), r.PathValue("id"))
+		if err != nil {
+			failure(w, err)
+			return
+		}
+		jsonReply(w, 200, s)
+	})
+	bridge := func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("Origin") != "" {
+			http.Error(w, "origin denied", 403)
+			return
+		}
+		t, err := m.Transport(r.PathValue("id"))
+		if err != nil {
+			failure(w, err)
+			return
+		}
+		prefix := "/v1/sandboxes/" + r.PathValue("id")
+		proxy := httputil.ReverseProxy{Director: func(r *http.Request) {
+			r.URL.Scheme = "http"
+			r.URL.Host = "executor"
+			r.Host = "executor"
+			r.URL.Path = strings.TrimPrefix(r.URL.Path, prefix)
+			r.URL.RawPath = ""
+		}, Transport: t, FlushInterval: -1, ErrorHandler: func(w http.ResponseWriter, r *http.Request, err error) { http.Error(w, "executor unavailable", 502) }}
+		proxy.ServeHTTP(w, r)
+	}
+	mux.HandleFunc("/v1/sandboxes/{id}/sessions", bridge)
+	mux.HandleFunc("/v1/sandboxes/{id}/sessions/{rest...}", bridge)
+	mux.HandleFunc("GET /metrics", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/plain; version=0.0.4")
+		fmt.Fprintf(w, "# TYPE agentbox_egress_allowed_total counter\nagentbox_egress_allowed_total %d\n# TYPE agentbox_egress_denied_total counter\nagentbox_egress_denied_total %d\n", p.Allowed.Load(), p.Denied.Load())
+		for _, s := range m.List() {
+			fmt.Fprintf(w, "agentbox_sandbox_info{id=%q,state=%q} 1\nagentbox_sandbox_oom_kills_total{id=%q} %d\n", s.ID, s.State, s.ID, s.OOMKills)
+		}
+	})
+	return mux
+}

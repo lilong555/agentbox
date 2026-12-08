@@ -1,0 +1,66 @@
+# HTTP 与 WebSocket API
+
+管理 API 运行在 Unix Socket 上，默认 `/run/agentbox/api.sock`，权限 `0600`。JSON 请求体上限 64 KiB。路径中的 ID 由创建接口返回。
+
+| 方法 | 路径 | 含义 |
+| --- | --- | --- |
+| GET | `/health` | 服务健康状态 |
+| POST | `/v1/sandboxes` | 创建沙箱 |
+| GET | `/v1/sandboxes` | 列出保留的沙箱状态 |
+| GET | `/v1/sandboxes/{id}` | 查询状态 |
+| DELETE | `/v1/sandboxes/{id}` | 停止并回收资源，终态重复调用返回 204 |
+| GET | `/v1/sandboxes/{id}/stats` | 宿主机与 Sentry 资源数据 |
+| POST | `/v1/sandboxes/{id}/sessions` | 启动命令或 PTY 会话 |
+| GET | `/v1/sandboxes/{id}/sessions/{sid}` | 查询命令状态 |
+| DELETE | `/v1/sandboxes/{id}/sessions/{sid}` | 取消并删除会话 |
+| POST | `/v1/sandboxes/{id}/sessions/{sid}/input` | stdin、EOF、resize、signal |
+| GET | `/v1/sandboxes/{id}/sessions/{sid}/events?after=N` | NDJSON 输出流 |
+| GET | `/v1/sandboxes/{id}/sessions/{sid}/ws?after=N` | WebSocket 双向流 |
+| GET | `/metrics` | Prometheus 代理计数与沙箱状态 |
+
+## 创建与执行
+
+```bash
+curl --unix-socket /run/agentbox/api.sock \
+  -H 'Content-Type: application/json' \
+  -d '{"limits":{"memory_bytes":536870912,"cpu_millis":1000,"pids":256},"ttl_seconds":1800}' \
+  http://agentbox/v1/sandboxes
+
+curl --unix-socket /run/agentbox/api.sock \
+  -H 'Content-Type: application/json' \
+  -d '{"args":["/usr/local/bin/python3","-c","print(42)"],"dir":"/work","timeout_ms":30000}' \
+  http://agentbox/v1/sandboxes/SANDBOX_ID/sessions
+```
+
+`limits` 中的零值使用管理员默认值，非零值须处于配置允许范围。`timeout_ms` 默认为 300000，最大 3600000。沙箱 TTL 由创建请求和管理员最大值约束。
+
+PTY 请求增加 `"pty":true,"rows":24,"cols":80`。会话创建返回 `id`、`pid`、`created_at` 和 `last_seq`。PTY shell 的环境变量和工作目录在同一 session 内持续存在。
+
+## 流协议
+
+所有数据使用 JSON；`data` 为 Base64 编码的字节串，以保持二进制输出完整。
+
+```json
+{"seq":1,"type":"started"}
+{"seq":2,"type":"output","stream":"stdout","data":"NDIK"}
+{"seq":3,"type":"exit","code":0,"reason":"exited"}
+```
+
+`reason` 可能为 `exited`、`cancelled`、`timeout`、`output_limit`、`shutdown`。重连游标早于 1 MiB 回放窗口时，返回 `{"type":"gap","seq":N,"reason":"replay buffer exceeded"}`，随后从最早保留事件开始输出。沙箱整体被 OOM 终止时，控制连接可能提前断开，调用方应查询沙箱状态及 OOM 计数。
+
+输入消息：
+
+```json
+{"type":"stdin","data":"ZWNobyBoZWxsbwo="}
+{"type":"resize","rows":40,"cols":120}
+{"type":"signal","signal":"INT"}
+{"type":"eof"}
+```
+
+支持 `INT`、`TERM`、`KILL`。PTY 中的终端字符由 PTY 驱动交给前台进程组。WebSocket 无 Origin 的本地管理客户端可直接连接；浏览器集成应通过明确授权的控制面。
+
+## 资源数据
+
+`host.memory_current_bytes` / `memory_peak_bytes` 单位为字节；`cpu_usage_usec` / `cpu_throttled_usec` 单位为微秒；`pids_current` 是宿主机任务数。`sentry` 保留 runsc 的 JSON 结构，其中 CPU usage 为纳秒，内存为字节，PID 字段反映沙箱内部任务。
+
+终态实例返回最后采样的宿主机数据。`sentry_error` 表示该次 Sentry 读取失败，调用方可结合沙箱生命周期判断。`oom_kills` 与 `stop_reason` 位于沙箱状态中。

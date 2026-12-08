@@ -1,0 +1,5 @@
+*
+!deploy/lab.Dockerfile
+!.cache
+.cache/*
+!.cache/gvisor.tar.zstd

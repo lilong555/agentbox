@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd /opt/agentbox
+mkdir -p /var/lib/agentbox/rootfs /opt/cni/bin /sys/fs/cgroup/lab-host
+# A nested Docker cgroup must be empty before delegating domain controllers.
+while read -r task_pid; do
+  echo "$task_pid" > /sys/fs/cgroup/lab-host/cgroup.procs 2>/dev/null || true
+done < /sys/fs/cgroup/cgroup.procs
+echo '+cpu +memory +pids' > /sys/fs/cgroup/cgroup.subtree_control
+tar -xf .cache/rootfs.tar -C /var/lib/agentbox/rootfs
+ip address add 93.184.216.34/32 dev lo
+printf '\n93.184.216.34 example.com api.example.com\n127.0.0.1 private.example.com\n' >> /etc/hosts
+openssl req -x509 -newkey rsa:2048 -nodes -keyout /tmp/lab-key.pem \
+  -out /tmp/lab-cert.pem -days 1 -subj '/CN=example.com' \
+  -addext 'subjectAltName=DNS:example.com,DNS:api.example.com' >/dev/null 2>&1
+cat /tmp/lab-cert.pem >> /etc/ssl/certs/ca-certificates.crt
+cat /tmp/lab-cert.pem >> /var/lib/agentbox/rootfs/etc/ssl/certs/ca-certificates.crt
+python3 tests/network_fixture.py &
+export AGENTBOX_TEST_SECRET=synthetic-host-secret-for-test
+install -m 755 bin/agentbox /usr/local/bin/agentbox
+install -m 755 bin/ptp bin/host-local /opt/cni/bin/
+python3 - <<'PY'
+import json, os
+cfg = json.load(open("deploy/config.example.json"))
+cfg["platform"] = os.environ.get("AGENTBOX_LAB_PLATFORM", "ptrace")
+cfg["allowed_domains"].extend(["api.example.com", "private.example.com"])
+cfg["credentials"]={"test":{"url":"https://api.example.com/credential", "method":"POST", "secret_env":"AGENTBOX_TEST_SECRET", "prefix":"Bearer "}}
+json.dump(cfg, open("/tmp/agentbox-lab.json", "w"))
+PY
+export AGENTBOX_CONFIG=/tmp/agentbox-lab.json
+agentbox doctor --config "$AGENTBOX_CONFIG"
+if [ "${AGENTBOX_LAB_MODE:-test}" = serve ]; then
+  exec agentbox serve --config "$AGENTBOX_CONFIG"
+fi
+exec python3 tests/integration.py

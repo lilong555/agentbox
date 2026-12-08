@@ -1,0 +1,14 @@
+go test -race -count=1 ./...
+?   	github.com/lilong555/agentbox/cmd/agentbox	[no test files]
+?   	github.com/lilong555/agentbox/internal/api	[no test files]
+?   	github.com/lilong555/agentbox/internal/cgroup	[no test files]
+?   	github.com/lilong555/agentbox/internal/client	[no test files]
+?   	github.com/lilong555/agentbox/internal/config	[no test files]
+ok  	github.com/lilong555/agentbox/internal/egress	1.059s
+ok  	github.com/lilong555/agentbox/internal/executor	3.471s
+?   	github.com/lilong555/agentbox/internal/manager	[no test files]
+?   	github.com/lilong555/agentbox/internal/network	[no test files]
+?   	github.com/lilong555/agentbox/internal/protocol	[no test files]
+?   	github.com/lilong555/agentbox/internal/runtime	[no test files]
+go vet ./...
+test -z "$(gofmt -l cmd internal tests)"

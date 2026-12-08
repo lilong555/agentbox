@@ -1,0 +1,17 @@
+{
+  "state_dir": "/var/lib/agentbox",
+  "socket": "/run/agentbox/api.sock",
+  "runsc": "/opt/gvisor/runsc",
+  "platform": "systrap",
+  "rootfs": "/var/lib/agentbox/rootfs",
+  "executor": "/usr/local/bin/agentbox",
+  "cni_bin": "/opt/cni/bin",
+  "cgroup_root": "/sys/fs/cgroup/agentbox",
+  "subnet": "10.83.0.0/16",
+  "proxy_port": 18080,
+  "allowed_domains": ["example.com", "pypi.org", "files.pythonhosted.org"],
+  "credentials": {},
+  "limits": {"memory_bytes": 536870912, "cpu_millis": 1000, "pids": 256},
+  "max_sandboxes": 8,
+  "max_ttl_seconds": 3600
+}

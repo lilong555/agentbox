@@ -1,0 +1,19 @@
+[Unit]
+Description=Agentbox gVisor execution engine
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/agentbox serve --config /etc/agentbox/config.json
+Restart=on-failure
+RestartSec=2
+TimeoutStopSec=90
+Delegate=cpu memory pids
+KillMode=process
+UMask=0077
+LimitNOFILE=65536
+EnvironmentFile=-/etc/agentbox/secrets.env
+
+[Install]
+WantedBy=multi-user.target

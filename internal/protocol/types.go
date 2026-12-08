@@ -1,0 +1,67 @@
+package protocol
+
+import "time"
+
+const MaxFrame = 64 << 10
+
+type Start struct {
+	Args      []string          `json:"args"`
+	Env       map[string]string `json:"env,omitempty"`
+	Dir       string            `json:"dir,omitempty"`
+	PTY       bool              `json:"pty,omitempty"`
+	Rows      uint16            `json:"rows,omitempty"`
+	Cols      uint16            `json:"cols,omitempty"`
+	TimeoutMS int64             `json:"timeout_ms,omitempty"`
+}
+
+type Event struct {
+	Seq    uint64 `json:"seq,omitempty"`
+	Type   string `json:"type"`
+	Stream string `json:"stream,omitempty"`
+	Data   []byte `json:"data,omitempty"`
+	Code   *int   `json:"code,omitempty"`
+	Reason string `json:"reason,omitempty"`
+}
+
+type Input struct {
+	Type   string `json:"type"`
+	Data   []byte `json:"data,omitempty"`
+	Rows   uint16 `json:"rows,omitempty"`
+	Cols   uint16 `json:"cols,omitempty"`
+	Signal string `json:"signal,omitempty"`
+}
+
+type Session struct {
+	ID        string    `json:"id"`
+	PID       int       `json:"pid"`
+	PTY       bool      `json:"pty"`
+	CreatedAt time.Time `json:"created_at"`
+	Done      bool      `json:"done"`
+	ExitCode  *int      `json:"exit_code,omitempty"`
+	Reason    string    `json:"reason,omitempty"`
+	LastSeq   uint64    `json:"last_seq"`
+}
+
+type Limits struct {
+	MemoryBytes int64 `json:"memory_bytes"`
+	CPUMillis   int64 `json:"cpu_millis"`
+	Pids        int64 `json:"pids"`
+}
+
+type Create struct {
+	Limits     Limits `json:"limits"`
+	TTLSeconds int    `json:"ttl_seconds"`
+}
+
+type Sandbox struct {
+	ID         string    `json:"id"`
+	State      string    `json:"state"`
+	CreatedAt  time.Time `json:"created_at"`
+	ExpiresAt  time.Time `json:"expires_at"`
+	Limits     Limits    `json:"limits"`
+	IP         string    `json:"ip,omitempty"`
+	Gateway    string    `json:"gateway,omitempty"`
+	Error      string    `json:"error,omitempty"`
+	OOMKills   uint64    `json:"oom_kills"`
+	StopReason string    `json:"stop_reason,omitempty"`
+}

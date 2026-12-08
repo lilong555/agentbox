@@ -1,0 +1,7 @@
+/bin/
+/.cache/
+/artifacts/
+/state/
+*.test
+coverage.out
+__pycache__/
