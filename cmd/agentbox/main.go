@@ -41,7 +41,7 @@ func main() {
 func output(v any) { e := json.NewEncoder(os.Stdout); e.SetIndent("", "  "); _ = e.Encode(v) }
 func run(args []string) (int, error) {
 	if len(args) == 0 {
-		return 1, errors.New("usage: agentbox serve|create|list|inspect|stats|stop|exec|attach|cancel|doctor")
+		return 1, errors.New("usage: agentbox serve|create|network|list|inspect|stats|stop|exec|attach|cancel|doctor")
 	}
 	ctx, cancel := signal.NotifyContext(context.Background(), syscall.SIGTERM, syscall.SIGINT)
 	defer cancel()
@@ -83,11 +83,38 @@ func run(args []string) (int, error) {
 		cpu := f.Int64("cpu-millis", 0, "")
 		pids := f.Int64("pids", 0, "")
 		ttl := f.Int("ttl", 0, "")
+		netFlags := addNetworkFlags(f)
 		if err := f.Parse(args[1:]); err != nil {
 			return 1, err
 		}
 		var s protocol.Sandbox
-		err := c.Do(ctx, "POST", base, protocol.Create{Limits: protocol.Limits{MemoryBytes: *mem << 20, CPUMillis: *cpu, Pids: *pids}, TTLSeconds: *ttl}, &s)
+		spec, err := netFlags.spec()
+		if err != nil {
+			return 1, err
+		}
+		err = c.Do(ctx, "POST", base, protocol.Create{Limits: protocol.Limits{MemoryBytes: *mem << 20, CPUMillis: *cpu, Pids: *pids}, TTLSeconds: *ttl, NetworkPolicy: spec}, &s)
+		if err == nil {
+			output(s)
+		}
+		return 0, err
+	case "network":
+		f := flag.NewFlagSet("network", flag.ContinueOnError)
+		netFlags := addNetworkFlags(f)
+		if err := f.Parse(args[1:]); err != nil {
+			return 1, err
+		}
+		if f.NArg() != 1 {
+			return 1, errors.New("usage: agentbox network --network MODE [--allow-domain DOMAIN] [--deny-domain DOMAIN] ID")
+		}
+		spec, err := netFlags.spec()
+		if err != nil {
+			return 1, err
+		}
+		if spec == nil {
+			return 1, errors.New("--network is required for a policy update")
+		}
+		var s protocol.Sandbox
+		err = c.Do(ctx, "PUT", base+"/"+f.Arg(0)+"/network-policy", spec, &s)
 		if err == nil {
 			output(s)
 		}
@@ -294,7 +321,7 @@ func serve(ctx context.Context, args []string) error {
 	if err != nil {
 		return err
 	}
-	p, err := egress.New(cfg.AllowedDomains, cfg.Credentials)
+	p, err := egress.New(cfg.Credentials)
 	if err != nil {
 		return err
 	}

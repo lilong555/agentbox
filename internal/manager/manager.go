@@ -19,6 +19,7 @@ import (
 	"github.com/lilong555/agentbox/internal/config"
 	"github.com/lilong555/agentbox/internal/egress"
 	"github.com/lilong555/agentbox/internal/network"
+	"github.com/lilong555/agentbox/internal/policy"
 	"github.com/lilong555/agentbox/internal/protocol"
 	"github.com/lilong555/agentbox/internal/runtime"
 	"golang.org/x/sys/unix"
@@ -141,6 +142,13 @@ func (m *Manager) Create(ctx context.Context, req protocol.Create) (out protocol
 	if m.closed {
 		return out, errors.New("daemon shutting down")
 	}
+	networkPolicy := m.cfg.DefaultPolicy()
+	if req.NetworkPolicy != nil {
+		networkPolicy = req.NetworkPolicy.Clone()
+	}
+	if err = networkPolicy.Validate(); err != nil {
+		return out, err
+	}
 	active := 0
 	for _, e := range m.boxes {
 		if e.State == "running" || e.State == "creating" || e.State == "cleanup_failed" {
@@ -190,7 +198,7 @@ func (m *Manager) Create(ctx context.Context, req protocol.Create) (out protocol
 	}
 	id := hex.EncodeToString(b)
 	now := time.Now().UTC()
-	e := &entry{Sandbox: protocol.Sandbox{ID: id, State: "creating", CreatedAt: now, ExpiresAt: now.Add(time.Duration(req.TTLSeconds) * time.Second), Limits: req.Limits}}
+	e := &entry{Sandbox: protocol.Sandbox{ID: id, State: "creating", CreatedAt: now, ExpiresAt: now.Add(time.Duration(req.TTLSeconds) * time.Second), Limits: req.Limits, NetworkPolicy: networkPolicy}}
 	if err = os.Mkdir(m.runtime.Dir(id), 0700); err != nil {
 		return
 	}
@@ -224,7 +232,9 @@ func (m *Manager) Create(ctx context.Context, req protocol.Create) (out protocol
 	if err = m.runtime.Bundle(e.Sandbox); err != nil {
 		return
 	}
-	m.proxy.Register(e.IP)
+	if err = m.proxy.Register(e.IP, e.NetworkPolicy); err != nil {
+		return
+	}
 	if err = m.runtime.Start(ctx, id); err != nil {
 		return
 	}
@@ -253,7 +263,7 @@ func (m *Manager) Create(ctx context.Context, req protocol.Create) (out protocol
 	}
 	e.State = "running"
 	err = m.save(e)
-	out = e.Sandbox
+	out = snapshot(e)
 	return
 }
 
@@ -280,7 +290,7 @@ func (m *Manager) List() []protocol.Sandbox {
 	defer m.mu.Unlock()
 	out := make([]protocol.Sandbox, 0, len(m.boxes))
 	for _, e := range m.boxes {
-		out = append(out, e.Sandbox)
+		out = append(out, snapshot(e))
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].CreatedAt.Before(out[j].CreatedAt) })
 	return out
@@ -289,9 +299,42 @@ func (m *Manager) Get(id string) (protocol.Sandbox, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	if e := m.boxes[id]; e != nil {
-		return e.Sandbox, nil
+		return snapshot(e), nil
 	}
 	return protocol.Sandbox{}, os.ErrNotExist
+}
+
+func snapshot(e *entry) protocol.Sandbox {
+	s := e.Sandbox
+	s.NetworkPolicy = s.NetworkPolicy.Clone()
+	return s
+}
+
+// SetNetworkPolicy serializes updates with stop/recovery. Persistence precedes
+// activation; a persistence failure revokes egress and retires the sandbox.
+func (m *Manager) SetNetworkPolicy(id string, spec policy.Spec) (protocol.Sandbox, error) {
+	if err := spec.Validate(); err != nil {
+		return protocol.Sandbox{}, err
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	e := m.boxes[id]
+	if e == nil {
+		return protocol.Sandbox{}, os.ErrNotExist
+	}
+	if m.closed || e.State != "running" {
+		return protocol.Sandbox{}, fmt.Errorf("sandbox is %s", e.State)
+	}
+	e.NetworkPolicy = spec.Clone()
+	if err := m.save(e); err != nil {
+		m.proxy.Revoke(e.IP)
+		return protocol.Sandbox{}, errors.Join(err, m.stopLocked(e, "policy_persistence_failed"))
+	}
+	if err := m.proxy.Register(e.IP, e.NetworkPolicy); err != nil {
+		m.proxy.Revoke(e.IP)
+		return protocol.Sandbox{}, errors.Join(err, m.stopLocked(e, "policy_activation_failed"))
+	}
+	return snapshot(e), nil
 }
 func (m *Manager) Stop(id string) error {
 	m.mu.Lock()

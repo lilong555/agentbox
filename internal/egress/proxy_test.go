@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/lilong555/agentbox/internal/config"
+	"github.com/lilong555/agentbox/internal/policy"
 )
 
 func TestPublicIP(t *testing.T) {
@@ -31,12 +32,14 @@ func TestPublicIP(t *testing.T) {
 	}
 }
 func TestPolicyAndDNSPinning(t *testing.T) {
-	p, err := New([]string{"example.com"}, nil)
+	p, err := New(nil)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer p.Close()
-	p.Register("10.83.0.2")
+	if err = p.Register("10.83.0.2", policy.AllowDomains([]string{"example.com"})); err != nil {
+		t.Fatal(err)
+	}
 	resolved := 0
 	p.Resolver = func(ctx context.Context, h string) ([]netip.Addr, error) {
 		resolved++
@@ -142,12 +145,11 @@ func TestTLSNameAndFragmentation(t *testing.T) {
 
 func TestBrokerIsolation(t *testing.T) {
 	t.Setenv("AGENTBOX_TEST_SECRET", "host-secret")
-	p, err := New([]string{"api.example.com"}, map[string]config.Credential{"model": {URL: "https://api.example.com/v1/chat", Method: "POST", SecretEnv: "AGENTBOX_TEST_SECRET", Header: "Authorization", Prefix: "Bearer "}})
+	p, err := New(map[string]config.Credential{"model": {URL: "https://api.example.com/v1/chat", Method: "POST", SecretEnv: "AGENTBOX_TEST_SECRET", Header: "Authorization", Prefix: "Bearer "}})
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer p.Close()
-	p.Register("10.83.0.2")
 	// Observe an actual TLS request using a local TLS server behind a pinned dial.
 	up := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/v1/chat" || r.Header.Get("Authorization") != "Bearer host-secret" || r.Header.Get("Cookie") != "" {
@@ -162,6 +164,9 @@ func TestBrokerIsolation(t *testing.T) {
 	}
 	p.Dial = func(ctx context.Context, _, _ string) (net.Conn, error) {
 		return (&net.Dialer{}).DialContext(ctx, "tcp", up.Listener.Addr().String())
+	}
+	if err = p.Register("10.83.0.2", policy.AllowDomains([]string{"api.example.com"})); err != nil {
+		t.Fatal(err)
 	}
 	r := httptest.NewRequest("POST", "http://broker.agentbox/model", strings.NewReader(`{}`))
 	r.RemoteAddr = "10.83.0.2:5000"

@@ -1,0 +1,49 @@
+package config
+
+import (
+	"os"
+	"path/filepath"
+	"testing"
+
+	"github.com/lilong555/agentbox/internal/policy"
+)
+
+func TestNetworkDefaults(t *testing.T) {
+	for _, tt := range []struct {
+		json    string
+		mode    policy.Mode
+		allowed bool
+		bad     bool
+	}{
+		{`{}`, policy.Allowlist, false, false},
+		{`{"allowed_domains":["example.com"]}`, policy.Allowlist, true, false},
+		{`{"network_policy":{"mode":"public"}}`, policy.Public, true, false},
+		{`{"network_policy":{"mode":"disabled"}}`, policy.Disabled, false, false},
+		{`{"network_policy":{"mode":"denylist","egress":[{"action":"deny","target":"example.com"}]}}`, policy.Denylist, false, false},
+		{`{"allowed_domains":[],"network_policy":{"mode":"public"}}`, "", false, true},
+		{`{"network_policy":{}}`, "", false, true},
+		{`{"network_policy":{"mode":"public","egress":[{"action":"deny","target":"example.com"}]}}`, "", false, true},
+		{`{"network_policy":{"mode":"public","unknown":true}}`, "", false, true},
+	} {
+		t.Run(tt.json, func(t *testing.T) {
+			p := filepath.Join(t.TempDir(), "config.json")
+			if err := os.WriteFile(p, []byte(tt.json), 0600); err != nil {
+				t.Fatal(err)
+			}
+			c, err := Load(p)
+			if tt.bad {
+				if err == nil {
+					t.Fatal("accepted invalid configuration")
+				}
+				return
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			s := c.DefaultPolicy()
+			if s.Mode != tt.mode || s.Allows("example.com") != tt.allowed {
+				t.Fatal(s)
+			}
+		})
+	}
+}

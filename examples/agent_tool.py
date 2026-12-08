@@ -65,7 +65,7 @@ class Agentbox:
 
 if __name__ == "__main__":
     client = Agentbox()
-    sandbox = client.request("POST", "/v1/sandboxes", {"ttl_seconds": 120})
+    sandbox = client.request("POST", "/v1/sandboxes", {"ttl_seconds": 120, "network_policy": {"mode": "public"}})
     try:
         command = sys.argv[1:] or ["/usr/local/bin/python3", "-c", "print(sum(range(100)))"]
         print(json.dumps(client.run(sandbox["id"], command), ensure_ascii=False, indent=2))

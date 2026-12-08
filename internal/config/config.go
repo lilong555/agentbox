@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/lilong555/agentbox/internal/policy"
 	"github.com/lilong555/agentbox/internal/protocol"
 )
 
@@ -32,6 +33,7 @@ type Config struct {
 	Subnet         string                `json:"subnet"`
 	ProxyPort      int                   `json:"proxy_port"`
 	AllowedDomains []string              `json:"allowed_domains"`
+	NetworkPolicy  *policy.Spec          `json:"network_policy,omitempty"`
 	Credentials    map[string]Credential `json:"credentials"`
 	Limits         protocol.Limits       `json:"limits"`
 	MaxSandboxes   int                   `json:"max_sandboxes"`
@@ -61,6 +63,12 @@ func Load(path string) (Config, error) {
 }
 
 func (c Config) Validate() error {
+	if c.NetworkPolicy != nil && c.AllowedDomains != nil {
+		return fmt.Errorf("configure network_policy or allowed_domains, choose one")
+	}
+	if err := c.DefaultPolicy().Validate(); err != nil {
+		return err
+	}
 	for _, p := range []string{c.StateDir, c.Socket, c.Runsc, c.RootFS, c.Executor, c.CNIBin, c.CgroupRoot} {
 		if !filepath.IsAbs(p) || filepath.Clean(p) != p {
 			return fmt.Errorf("require clean absolute path: %q", p)
@@ -93,4 +101,13 @@ func (c Config) Validate() error {
 		return fmt.Errorf("cgroup_root must be a dedicated cgroup v2 subtree")
 	}
 	return nil
+}
+
+// DefaultPolicy preserves the legacy allowlist configuration and returns an
+// owned value so requests cannot mutate the administrator's default.
+func (c Config) DefaultPolicy() policy.Spec {
+	if c.NetworkPolicy != nil {
+		return c.NetworkPolicy.Clone()
+	}
+	return policy.AllowDomains(c.AllowedDomains)
 }

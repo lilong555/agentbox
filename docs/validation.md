@@ -1,12 +1,12 @@
 # 验证报告
 
-真实 gVisor 集成验收通过 17 项检查，Go 竞态测试与静态检查通过。CLI 演示和 Python Agent 工具适配示例已执行。原始结果保存在 [integration.json](evidence/integration.json) 和 [Go 检查记录](evidence/go-checks.txt)。
+真实 gVisor 集成验收通过 24 项检查，Go 竞态测试与静态检查通过。CLI 演示和 Python Agent 工具适配示例已执行。原始结果保存在 [integration.json](evidence/integration.json) 和 [Go 检查记录](evidence/go-checks.txt)。
 
 ## 环境
 
 | 项目 | 实测值 |
 | --- | --- |
-| 验证时间 | 2026-12-08 13:37，Asia/Shanghai |
+| 验证时间 | 2026-12-08 16:40，Asia/Shanghai |
 | 宿主机 | WSL2，`6.18.58.1-microsoft-standard-WSL2`，x86_64 |
 | gVisor | `release-20261130.0`，OCI spec 1.2.1 |
 | 平台 | ptrace，专用 Docker 实验容器，Cgroups v2 |
@@ -37,19 +37,28 @@
 | OOM | 128 MiB 预算下触发宿主机 OOM，状态为 `oom_killed` 并完成清理 |
 | 管理服务崩溃 | SIGKILL 后重启，遗留沙箱按状态记录回收 |
 | 创建失败 | CNI 插件故障注入后进入补偿清理，恢复插件后重试成功 |
+| Disabled | 允许域名与其他公网域名的 HTTP/HTTPS 均拒绝，broker 拒绝，离线命令继续运行 |
+| Allowlist | 子域及多层子域匹配；根域单列；deny 规则优先；broker 按真实上游域名判断 |
+| Public Internet | 默认白名单之外的域名通过 HTTP/HTTPS 访问；私网 DNS、元数据和直连路径拦截 |
+| Denylist | 精确域名与子域通配拦截；其他公网域名放行；被封禁上游的 broker 调用拒绝 |
+| 包管理器 | Public Internet 下真实 pip 从受控 HTTPS 索引下载 wheel、安装并成功导入 |
+| 在线更新 | HTTP 流与 CONNECT 隧道在切换到 Disabled 后关闭；恢复 Denylist 后按新规则访问；从提交更新到会话回收约 267 ms |
+| CLI 与策略验证 | CLI 创建 Public 沙箱及在线更新成功；非法策略在分配资源前拒绝；非法更新保留当前策略 |
 
-Go 测试额外覆盖混合 DNS 答案、特殊 IP 段、TLS ClientHello 分片及格式错误、broker 路由/认证头控制、stdout/stderr、取消、PTY resize、输出限额和重复调用描述符释放。PTY 输入背压测试确认调整终端尺寸后，堵塞写入仍按期限结束。
+四种模式同时运行在同一管理服务内，访问矩阵逐一检查策略隔离。每种模式均验证域名、根域、子域、多层子域、新域名、私网地址、元数据地址、HTTP、HTTPS 和 broker。重启恢复检查显式 Denylist 策略随状态保留。
+
+Go 测试额外覆盖规则解析与拒绝优先级、默认配置兼容、混合 DNS 答案、特殊 IP 段、TLS ClientHello 分片及格式错误、broker 路由/认证头控制、每沙箱连接池隔离、在线更新取消待完成 DNS、HTTP 流与 CONNECT 回收、地址复用、并发注册撤销、stdout/stderr、取消、PTY resize、输出限额和重复调用描述符释放。PTY 输入背压测试确认调整终端尺寸后，堵塞写入仍按期限结束。
 
 ## 延迟样本
 
 | 路径 | 样本 | 中位耗时 |
 | --- | ---: | ---: |
-| 沙箱创建 | 1 | 225.45 ms |
-| 独立命令：创建会话 → 订阅输出 → 删除会话 | 30 | 14.31 ms |
-| `runsc exec /bin/true` | 10 | 11.04 ms |
-| 已存在 PTY shell 的命令往返 | 30 | 1.11 ms |
+| 沙箱创建 | 1 | 173.77 ms |
+| 独立命令：创建会话 → 订阅输出 → 删除会话 | 30 | 9.26 ms |
+| `runsc exec /bin/true` | 10 | 7.91 ms |
+| 已存在 PTY shell 的命令往返 | 30 | 0.74 ms |
 
-持久化 shell 的 P95 为 1.90 ms。该路径使用 shell 内建 `printf`，在已建立的 WebSocket 上发送命令并等待唯一输出标记。独立命令使用 `/bin/true`，包含 HTTP 请求、进程创建、输出读取和会话回收。`runsc exec` 路径包含宿主机 CLI 启动与新进程执行。
+持久化 shell 的 P95 为 1.06 ms。该路径使用 shell 内建 `printf`，在已建立的 WebSocket 上发送命令并等待唯一输出标记。独立命令使用 `/bin/true`，包含 HTTP 请求、进程创建、输出读取和会话回收。`runsc exec` 路径包含宿主机 CLI 启动与新进程执行。
 
 这些路径承担的工作不同，表格用于解释进程和终端复用的成本。当前样本中，独立 Executor 命令的完整生命周期耗时高于直接 `runsc exec`；持久化 shell 展示了复用现有进程的延迟收益。单机样本受 WSL2 调度、ptrace 平台和并行负载影响，适合作为可复现的工程证据。
 

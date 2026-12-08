@@ -1,6 +1,9 @@
 package protocol
 
-import "time"
+import (
+	"github.com/lilong555/agentbox/internal/policy"
+	"time"
+)
 
 const MaxFrame = 64 << 10
 
@@ -49,19 +52,21 @@ type Limits struct {
 }
 
 type Create struct {
-	Limits     Limits `json:"limits"`
-	TTLSeconds int    `json:"ttl_seconds"`
+	Limits        Limits       `json:"limits"`
+	TTLSeconds    int          `json:"ttl_seconds"`
+	NetworkPolicy *policy.Spec `json:"network_policy,omitempty"`
 }
 
 type Sandbox struct {
-	ID         string    `json:"id"`
-	State      string    `json:"state"`
-	CreatedAt  time.Time `json:"created_at"`
-	ExpiresAt  time.Time `json:"expires_at"`
-	Limits     Limits    `json:"limits"`
-	IP         string    `json:"ip,omitempty"`
-	Gateway    string    `json:"gateway,omitempty"`
-	Error      string    `json:"error,omitempty"`
-	OOMKills   uint64    `json:"oom_kills"`
-	StopReason string    `json:"stop_reason,omitempty"`
+	ID            string      `json:"id"`
+	State         string      `json:"state"`
+	CreatedAt     time.Time   `json:"created_at"`
+	ExpiresAt     time.Time   `json:"expires_at"`
+	Limits        Limits      `json:"limits"`
+	IP            string      `json:"ip,omitempty"`
+	Gateway       string      `json:"gateway,omitempty"`
+	Error         string      `json:"error,omitempty"`
+	OOMKills      uint64      `json:"oom_kills"`
+	StopReason    string      `json:"stop_reason,omitempty"`
+	NetworkPolicy policy.Spec `json:"network_policy"`
 }

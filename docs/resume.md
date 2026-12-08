@@ -4,7 +4,7 @@
 
 **技术栈：** Go / gVisor / OCI / CNI / Cgroups v2 / Unix Socket / PTY / WebSocket
 
-- **网络隔离与凭证保护：** 基于 gVisor Netstack、Network Namespace 和 CNI 构建独立网络，通过 nftables 强制流量经过 Egress Proxy；实现精确域名白名单、DNS 地址校验与固定 IP 建连、HTTPS SNI 校验，以及宿主机凭证的固定路由代发。
+- **网络隔离与安全访问：** 基于 gVisor Netstack、Network Namespace 和 CNI 构建独立网络，结合 nftables 与 Egress Proxy 实现强制出站控制；提供按沙箱生效的断网、白名单、公网和黑名单四种策略，支持域名通配符与在线替换，并通过 DNS 地址校验、HTTPS SNI 校验和宿主机凭证代发保护访问链路。
 - **进程与资源管理：** 基于 OCI Bundle 对接 runsc，使用持久化状态记录协调创建、回滚和异常回收；结合 Cgroups v2 与 Sentry 统计监控宿主机和沙箱资源，实现 CPU/内存限制、OOM 检测、TTL 清理及服务崩溃恢复。
 - **交互式命令执行：** 实现沙箱内常驻 Executor，通过 Unix Socket、PTY 与 WebSocket 提供持久化终端和流式输出；以事件序号与有界回放支持重连，处理取消超时、输出背压、描述符回收和脱离进程组的后代清理。
 

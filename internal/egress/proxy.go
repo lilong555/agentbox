@@ -19,12 +19,13 @@ import (
 	"time"
 
 	"github.com/lilong555/agentbox/internal/config"
+	"github.com/lilong555/agentbox/internal/policy"
 )
 
-var domainRE = regexp.MustCompile(`^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$`)
 var routeRE = regexp.MustCompile(`^[a-z][a-z0-9_-]{0,31}$`)
 var ErrPolicy = errors.New("egress policy denied")
 var blocked = []netip.Prefix{
+	netip.MustParsePrefix("168.63.129.16/32"), // Azure platform virtual IP.
 	netip.MustParsePrefix("0.0.0.0/8"), netip.MustParsePrefix("100.64.0.0/10"), netip.MustParsePrefix("192.0.0.0/24"), netip.MustParsePrefix("192.0.2.0/24"), netip.MustParsePrefix("198.18.0.0/15"), netip.MustParsePrefix("198.51.100.0/24"), netip.MustParsePrefix("203.0.113.0/24"), netip.MustParsePrefix("240.0.0.0/4"), netip.MustParsePrefix("2001:db8::/32"), netip.MustParsePrefix("64:ff9b::/96"), netip.MustParsePrefix("64:ff9b:1::/48"), netip.MustParsePrefix("2002::/16"), netip.MustParsePrefix("2001::/32"),
 }
 
@@ -47,10 +48,9 @@ type broker struct {
 	target *url.URL
 }
 type Proxy struct {
-	allowed   map[string]bool
 	brokers   map[string]broker
 	mu        sync.RWMutex
-	sources   map[string]bool
+	sources   map[string]*binding
 	transport *http.Transport
 	sem       chan struct{}
 	Allowed   atomic.Uint64
@@ -60,17 +60,11 @@ type Proxy struct {
 	Dial     func(context.Context, string, string) (net.Conn, error)
 }
 
-func New(domains []string, credentials map[string]config.Credential) (*Proxy, error) {
-	p := &Proxy{allowed: map[string]bool{}, brokers: map[string]broker{}, sources: map[string]bool{}, sem: make(chan struct{}, 128)}
-	for _, d := range domains {
-		if d != strings.ToLower(d) || len(d) > 253 || !domainRE.MatchString(d) || net.ParseIP(d) != nil {
-			return nil, fmt.Errorf("invalid exact allowlist domain: %q", d)
-		}
-		p.allowed[d] = true
-	}
+func New(credentials map[string]config.Credential) (*Proxy, error) {
+	p := &Proxy{brokers: map[string]broker{}, sources: map[string]*binding{}, sem: make(chan struct{}, 128)}
 	for name, c := range credentials {
 		u, err := url.Parse(c.URL)
-		if err != nil || u.Scheme != "https" || u.User != nil || u.Fragment != "" || !p.allowed[u.Hostname()] || u.Port() != "" && u.Port() != "443" || !routeRE.MatchString(name) {
+		if err != nil || u.Scheme != "https" || u.User != nil || u.Fragment != "" || !policy.ValidDomain(u.Hostname()) || u.Port() != "" && u.Port() != "443" || !routeRE.MatchString(name) {
 			return nil, fmt.Errorf("invalid credential route %q", name)
 		}
 		if c.Method != "GET" && c.Method != "POST" {
@@ -97,9 +91,6 @@ func New(domains []string, credentials map[string]config.Credential) (*Proxy, er
 	return p, nil
 }
 
-func (p *Proxy) Register(ip string) { p.mu.Lock(); p.sources[ip] = true; p.mu.Unlock() }
-func (p *Proxy) Revoke(ip string)   { p.mu.Lock(); delete(p.sources, ip); p.mu.Unlock() }
-func (p *Proxy) Close()             { p.transport.CloseIdleConnections() }
 func (p *Proxy) deny(w http.ResponseWriter, code int) {
 	p.Denied.Add(1)
 	http.Error(w, "egress policy denied", code)
@@ -108,12 +99,16 @@ func (p *Proxy) deny(w http.ResponseWriter, code int) {
 func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	ip, _, err := net.SplitHostPort(r.RemoteAddr)
 	p.mu.RLock()
-	known := p.sources[ip]
+	b := p.sources[ip]
 	p.mu.RUnlock()
-	if err != nil || !known {
+	if err != nil || b == nil || b.spec.Mode == policy.Disabled {
 		p.deny(w, 403)
 		return
 	}
+	ctx, cancel := context.WithCancel(r.Context())
+	stop := context.AfterFunc(b.ctx, cancel)
+	defer func() { stop(); cancel() }()
+	r = r.WithContext(ctx)
 	select {
 	case p.sem <- struct{}{}:
 		defer func() { <-p.sem }()
@@ -122,7 +117,7 @@ func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if r.Method == http.MethodConnect {
-		p.connect(w, r)
+		p.connect(w, r, b)
 		return
 	}
 	if r.URL.Scheme != "http" || r.URL.User != nil || r.URL.Fragment != "" || r.Header.Get("Upgrade") != "" {
@@ -131,11 +126,11 @@ func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	r.Body = http.MaxBytesReader(w, r.Body, 4<<20)
 	if r.URL.Host == "broker.agentbox" {
-		p.broker(w, r)
+		p.broker(w, r, b)
 		return
 	}
 	host := r.URL.Hostname()
-	if !p.allowed[host] || r.URL.Port() != "" && r.URL.Port() != "80" {
+	if !b.spec.Allows(host) || r.URL.Port() != "" && r.URL.Port() != "80" {
 		p.deny(w, 403)
 		return
 	}
@@ -143,7 +138,7 @@ func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	out.RequestURI = ""
 	out.Host = out.URL.Host
 	stripHop(out.Header)
-	p.forward(w, out)
+	p.forward(w, out, b)
 }
 
 func stripHop(h http.Header) {
@@ -157,9 +152,9 @@ func stripHop(h http.Header) {
 	}
 }
 
-func (p *Proxy) broker(w http.ResponseWriter, r *http.Request) {
+func (p *Proxy) broker(w http.ResponseWriter, r *http.Request, binding *binding) {
 	b, ok := p.brokers[strings.TrimPrefix(r.URL.Path, "/")]
-	if !ok || r.URL.RawQuery != "" || r.URL.RawPath != "" || r.Method != b.cfg.Method {
+	if !ok || r.URL.RawQuery != "" || r.URL.RawPath != "" || r.Method != b.cfg.Method || !binding.spec.Allows(b.target.Hostname()) {
 		p.deny(w, 403)
 		return
 	}
@@ -175,14 +170,14 @@ func (p *Proxy) broker(w http.ResponseWriter, r *http.Request) {
 	}
 	out.Header.Set(b.cfg.Header, b.cfg.Prefix+b.secret)
 	out.ContentLength = r.ContentLength
-	p.forward(w, out)
+	p.forward(w, out, binding)
 }
 
-func (p *Proxy) forward(w http.ResponseWriter, r *http.Request) {
+func (p *Proxy) forward(w http.ResponseWriter, r *http.Request, b *binding) {
 	ctx, cancel := context.WithTimeout(r.Context(), 2*time.Minute)
 	defer cancel()
 	r = r.WithContext(ctx)
-	resp, err := p.transport.RoundTrip(r)
+	resp, err := b.transport.RoundTrip(r)
 	if err != nil {
 		status := 502
 		if errors.Is(err, ErrPolicy) {
@@ -219,7 +214,7 @@ func (p *Proxy) forward(w http.ResponseWriter, r *http.Request) {
 }
 
 func (p *Proxy) addresses(ctx context.Context, host string) ([]netip.Addr, error) {
-	if net.ParseIP(host) != nil || !domainRE.MatchString(host) {
+	if !policy.ValidDomain(host) {
 		return nil, errors.New("domain required")
 	}
 	ips, err := p.Resolver(ctx, host)
@@ -239,9 +234,6 @@ func (p *Proxy) dialPublic(ctx context.Context, network, address string) (net.Co
 	if err != nil || port != "80" && port != "443" {
 		return nil, errors.New("invalid upstream")
 	}
-	if !p.allowed[host] {
-		return nil, errors.New("domain denied")
-	}
 	ips, err := p.addresses(ctx, host)
 	if err != nil {
 		return nil, err
@@ -257,9 +249,9 @@ func (p *Proxy) dialPublic(ctx context.Context, network, address string) (net.Co
 	return nil, last
 }
 
-func (p *Proxy) connect(w http.ResponseWriter, r *http.Request) {
+func (p *Proxy) connect(w http.ResponseWriter, r *http.Request, b *binding) {
 	host, port, err := net.SplitHostPort(r.Host)
-	if err != nil || port != "443" || !p.allowed[host] || r.URL.Host != r.Host {
+	if err != nil || port != "443" || !b.spec.Allows(host) || r.URL.Host != r.Host || r.URL.User != nil {
 		p.deny(w, 403)
 		return
 	}
@@ -279,6 +271,10 @@ func (p *Proxy) connect(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		return
 	}
+	client, err = b.track(client)
+	if err != nil {
+		return
+	}
 	defer client.Close()
 	_ = client.SetDeadline(time.Now().Add(10 * time.Second))
 	if _, err = rw.WriteString("HTTP/1.1 200 Connection Established\r\n\r\n"); err != nil {
@@ -292,7 +288,7 @@ func (p *Proxy) connect(w http.ResponseWriter, r *http.Request) {
 		p.Denied.Add(1)
 		return
 	}
-	ctx, cancel = context.WithTimeout(context.Background(), 5*time.Second)
+	ctx, cancel = context.WithTimeout(r.Context(), 5*time.Second)
 	defer cancel()
 	var upstream net.Conn
 	for _, ip := range ips {
@@ -303,6 +299,10 @@ func (p *Proxy) connect(w http.ResponseWriter, r *http.Request) {
 	}
 	if err != nil {
 		p.Denied.Add(1)
+		return
+	}
+	upstream, err = b.track(upstream)
+	if err != nil {
 		return
 	}
 	defer upstream.Close()
@@ -408,7 +408,7 @@ func parseHello(b []byte) (string, error) {
 				return "", bad
 			}
 			name = string(e[5:])
-			if !domainRE.MatchString(name) {
+			if !policy.ValidDomain(name) {
 				return "", bad
 			}
 		}

@@ -25,6 +25,14 @@ ID 同时决定 netns 名称、nftables table、Cgroup 路径与 Bundle 目录�
 
 服务重启将遗留运行实例回收，并记录 `stop_reason=recovered`。工作区采用有大小限制的 tmpfs，生命周期跟随沙箱；Agent 应在终止前读取需要保存的产物。Executor 自带沙箱总存活期限，管理服务中断期间仍会在到期后停止命令。
 
+## 网络机制与策略
+
+`internal/network` 建立 netns、CNI veth 和 nftables 规则，强制出站流量进入代理。`internal/policy` 定义 Disabled、Allowlist、Public Internet 和 Denylist，以及默认动作和域名规则。`internal/egress` 根据沙箱源地址选取策略，执行 HTTP/CONNECT 协议、DNS、公网地址和 SNI 检查。策略解释与底层强制控制分别维护。
+
+每个沙箱的策略绑定拥有独立上下文、HTTP 连接池及活动连接集合。每次 HTTP 请求按当前绑定判定，HTTPS 在建立隧道时判定；broker 使用真实上游域名判定。连接池在沙箱之间隔离，避免已建立连接影响其他沙箱的策略。
+
+创建先持久化实际策略，再将它注册到代理。在线更新经过验证、状态落盘、绑定替换、旧绑定回收，操作与停止串行化。撤销时取消待完成 DNS 和 HTTP 请求，关闭上游连接及 CONNECT 两端，释放连接池。写入失败触发出站撤销和实例回收；IPAM 后续复用地址时注册新的策略绑定。
+
 ## OCI 与进程身份
 
 Bundle 使用只读 rootfs，挂载 `/proc`、`/dev/pts`、有容量上限的 `/tmp`、`/dev/shm`、独立 `/run` 和 `/work`。Sentry 使用 `--network=sandbox --directfs=false --host-uds=create`。允许创建宿主机 Unix Socket 的路径仅来自显式挂载，控制目录属 root，权限为 `0700`，socket 为 `0600`。

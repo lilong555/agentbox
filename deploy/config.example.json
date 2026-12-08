@@ -9,7 +9,7 @@
   "cgroup_root": "/sys/fs/cgroup/agentbox",
   "subnet": "10.83.0.0/16",
   "proxy_port": 18080,
-  "allowed_domains": ["example.com", "pypi.org", "files.pythonhosted.org"],
+  "network_policy": {"mode": "public"},
   "credentials": {},
   "limits": {"memory_bytes": 536870912, "cpu_millis": 1000, "pids": 256},
   "max_sandboxes": 8,

@@ -12,6 +12,7 @@ import hashlib
 import time
 import traceback
 from pathlib import Path
+from network_policy import run_network_policy_checks
 
 SOCKET = "/run/agentbox/api.sock"
 ROOT = Path("/var/lib/agentbox")
@@ -30,7 +31,9 @@ def api(method, path, body=None, status=200):
         r = c.getresponse()
         data = r.read()
         assert r.status == status, (method, path, r.status, data.decode(errors="replace"))
-        return json.loads(data) if data else None
+        if not data:
+            return None
+        return json.loads(data) if "application/json" in r.getheader("Content-Type", "") else data.decode()
     finally:
         c.close()
 
@@ -322,6 +325,8 @@ print('setsid descendant reclaimed')
         assert_clean(sid)
         results.append({"name": "cleanup", "state": api("GET", f"/v1/sandboxes/{sid}")})
 
+        results.extend(run_network_policy_checks(api, create, py, assert_clean))
+
         sid = create(ttl_seconds=1)
         state = wait_state(sid, "stopped")
         assert_clean(sid)
@@ -344,12 +349,14 @@ print('setsid descendant reclaimed')
         results.append({"name": "oom_recovery", "state": state,
                         "stats": api("GET", f"/v1/sandboxes/{sid}/stats")})
 
-        sid = create()
+        restart_policy={"mode":"denylist","egress":[{"action":"deny","target":"*.example.com"}]}
+        sid = create(network_policy=restart_policy)
         daemon.kill()
         daemon.wait(timeout=10)
         os.unlink(SOCKET)
         daemon = start_daemon()
         state = wait_state(sid, "stopped")
+        assert state["network_policy"] == restart_policy, state
         assert_clean(sid)
         results.append({"name": "daemon_crash_recovery", "state": state})
 

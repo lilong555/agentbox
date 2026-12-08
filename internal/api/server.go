@@ -11,6 +11,7 @@ import (
 
 	"github.com/lilong555/agentbox/internal/egress"
 	"github.com/lilong555/agentbox/internal/manager"
+	"github.com/lilong555/agentbox/internal/policy"
 	"github.com/lilong555/agentbox/internal/protocol"
 )
 
@@ -41,6 +42,12 @@ func Handler(m *manager.Manager, p *egress.Proxy) http.Handler {
 			http.Error(w, "trailing JSON", 400)
 			return
 		}
+		if req.NetworkPolicy != nil {
+			if err := req.NetworkPolicy.Validate(); err != nil {
+				http.Error(w, err.Error(), 400)
+				return
+			}
+		}
 		s, err := m.Create(r.Context(), req)
 		if err != nil {
 			failure(w, err)
@@ -66,6 +73,29 @@ func Handler(m *manager.Manager, p *egress.Proxy) http.Handler {
 	})
 	mux.HandleFunc("GET /v1/sandboxes/{id}/stats", func(w http.ResponseWriter, r *http.Request) {
 		s, err := m.Stats(r.Context(), r.PathValue("id"))
+		if err != nil {
+			failure(w, err)
+			return
+		}
+		jsonReply(w, 200, s)
+	})
+	mux.HandleFunc("PUT /v1/sandboxes/{id}/network-policy", func(w http.ResponseWriter, r *http.Request) {
+		var spec policy.Spec
+		d := json.NewDecoder(http.MaxBytesReader(w, r.Body, 64<<10))
+		d.DisallowUnknownFields()
+		if err := d.Decode(&spec); err != nil {
+			http.Error(w, err.Error(), 400)
+			return
+		}
+		if d.Decode(new(any)) != io.EOF {
+			http.Error(w, "trailing JSON", 400)
+			return
+		}
+		if err := spec.Validate(); err != nil {
+			http.Error(w, err.Error(), 400)
+			return
+		}
+		s, err := m.SetNetworkPolicy(r.PathValue("id"), spec)
 		if err != nil {
 			failure(w, err)
 			return

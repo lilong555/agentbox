@@ -13,4 +13,4 @@ jobs:
           cache: true
       - run: make test check build
       - run: bash -n scripts/*.sh
-      - run: python3 -m py_compile tests/*.py
+      - run: python3 -m py_compile tests/*.py examples/*.py

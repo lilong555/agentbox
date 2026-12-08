@@ -30,7 +30,7 @@ agentbox doctor --config /etc/agentbox/config.json
 agentbox serve --config /etc/agentbox/config.json
 ```
 
-选择独立网段并填写允许访问的域名。默认网段为 `10.83.0.0/16`，代理端口为 18080。防火墙按沙箱 veth 绑定规则；已有宿主机安全策略也会参与最终判断，应允许该接口到对应代理端口的流量。
+选择独立网段并设置默认 `network_policy`。示例配置采用 `public`，适合通用 Coding Agent；敏感任务可选择 `disabled` 或 `allowlist`，四种模式的配置见 [网络策略](network-policy.md)。默认网段为 `10.83.0.0/16`，代理端口为 18080。防火墙按沙箱 veth 绑定规则；已有宿主机安全策略也会参与最终判断，应允许该接口到对应代理端口的流量。
 
 配置中的 `cgroup_root` 必须位于可委派的 Cgroups v2 层级，父级需允许启用 cpu、memory、pids 控制器。常规 systemd 主机可使用默认 `/sys/fs/cgroup/agentbox`；嵌套容器先将容器自身任务移到单独子组，再启用父级控制器，实验脚本包含该步骤。
 

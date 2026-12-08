@@ -10,6 +10,7 @@
 | GET | `/v1/sandboxes/{id}` | 查询状态 |
 | DELETE | `/v1/sandboxes/{id}` | 停止并回收资源，终态重复调用返回 204 |
 | GET | `/v1/sandboxes/{id}/stats` | 宿主机与 Sentry 资源数据 |
+| PUT | `/v1/sandboxes/{id}/network-policy` | 完整替换运行沙箱的网络策略并回收旧策略连接 |
 | POST | `/v1/sandboxes/{id}/sessions` | 启动命令或 PTY 会话 |
 | GET | `/v1/sandboxes/{id}/sessions/{sid}` | 查询命令状态 |
 | DELETE | `/v1/sandboxes/{id}/sessions/{sid}` | 取消并删除会话 |
@@ -23,7 +24,7 @@
 ```bash
 curl --unix-socket /run/agentbox/api.sock \
   -H 'Content-Type: application/json' \
-  -d '{"limits":{"memory_bytes":536870912,"cpu_millis":1000,"pids":256},"ttl_seconds":1800}' \
+  -d '{"limits":{"memory_bytes":536870912,"cpu_millis":1000,"pids":256},"ttl_seconds":1800,"network_policy":{"mode":"public"}}' \
   http://agentbox/v1/sandboxes
 
 curl --unix-socket /run/agentbox/api.sock \
@@ -33,6 +34,8 @@ curl --unix-socket /run/agentbox/api.sock \
 ```
 
 `limits` 中的零值使用管理员默认值，非零值须处于配置允许范围。`timeout_ms` 默认为 300000，最大 3600000。沙箱 TTL 由创建请求和管理员最大值约束。
+
+`network_policy` 省略时继承管理员配置，显式对象须包含 `mode`：`disabled`、`allowlist`、`public` 或 `denylist`。创建和查询返回实际策略。规则结构、默认动作与在线更新示例见 [网络策略](network-policy.md)。无效策略返回 400；更新已结束的沙箱返回 409；未知 ID 返回 404。
 
 PTY 请求增加 `"pty":true,"rows":24,"cols":80`。会话创建返回 `id`、`pid`、`created_at` 和 `last_seq`。PTY shell 的环境变量和工作目录在同一 session 内持续存在。
 
