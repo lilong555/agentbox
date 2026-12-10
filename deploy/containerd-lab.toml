@@ -1,0 +1,6 @@
+version = 2
+root = "/var/lib/agentbox-containerd"
+state = "/run/agentbox-containerd"
+disabled_plugins = ["io.containerd.grpc.v1.cri"]
+[grpc]
+  address = "/run/agentbox-containerd/containerd.sock"

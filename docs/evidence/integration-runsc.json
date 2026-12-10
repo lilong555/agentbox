@@ -1,0 +1,498 @@
+{
+  "timestamp": "2026-12-10T13:36:27Z",
+  "runtime_backend": "runsc",
+  "containerd": null,
+  "platform": "ptrace",
+  "runsc": "runsc version release-20261130.0\nspec: 1.2.1",
+  "kernel": "6.18.58.1-microsoft-standard-WSL2",
+  "binary_sha256": "4e78879db75e81eaa2c7120a2a2e3767e5f42b52f4cdc2e911cc7497bd8b6e3c",
+  "network_targets": "controlled HTTP/TLS fixture at 93.184.216.34 in the lab namespace",
+  "checks": [
+    {
+      "name": "sandbox_create",
+      "seconds": 0.15639490600005956,
+      "id": "9e7657e9425647d1"
+    },
+    {
+      "name": "isolated_execution",
+      "output": "uid=10001 gid=65532 groups=65532\nstderr\nLinux agentbox-9e7657e9 4.19.0-gvisor #1 SMP Sun Jan 10 15:06:54 PST 2016 x86_64 GNU/Linux\nhello-agentbox\n"
+    },
+    {
+      "name": "dual_stats",
+      "stats": {
+        "host": {
+          "memory_current_bytes": 17543168,
+          "memory_peak_bytes": 17653760,
+          "memory_max": "536870912",
+          "cpu_usage_usec": 128742,
+          "cpu_throttled_usec": 0,
+          "pids_current": 62,
+          "oom_kill": 0,
+          "oom": 0
+        },
+        "sentry": {
+          "type": "stats",
+          "id": "9e7657e9425647d1",
+          "data": {
+            "cpu": {
+              "usage": {
+                "total": 130467000
+              }
+            },
+            "memory": {
+              "usage": {
+                "limit": 0,
+                "usage": 21991424,
+                "failcnt": 0
+              },
+              "swap": {
+                "limit": 0,
+                "failcnt": 0
+              },
+              "kernel": {
+                "limit": 0,
+                "failcnt": 0
+              },
+              "kernelTCP": {
+                "limit": 0,
+                "failcnt": 0
+              }
+            },
+            "pids": {
+              "current": 7
+            },
+            "network_interfaces": [
+              {
+                "Name": "eth0",
+                "RxBytes": 76,
+                "RxPackets": 1,
+                "RxErrors": 0,
+                "RxDropped": 0,
+                "TxBytes": 0,
+                "TxPackets": 0,
+                "TxErrors": 0,
+                "TxDropped": 0
+              },
+              {
+                "Name": "lo",
+                "RxBytes": 0,
+                "RxPackets": 0,
+                "RxErrors": 0,
+                "RxDropped": 0,
+                "TxBytes": 0,
+                "TxPackets": 0,
+                "TxErrors": 0,
+                "TxDropped": 0
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "identity_and_control_isolation",
+      "output": "identity/filesystem/control isolation passed\n"
+    },
+    {
+      "name": "network_enforcement",
+      "output": "direct access and forbidden proxy targets blocked\nhttp://example.com/ 200\nhttps://example.com/ 200\nDNS policy, redirect policy, credential broker passed\nCONNECT SNI mismatch blocked\n"
+    },
+    {
+      "name": "pty_reconnect_resize",
+      "output": "READY\r\n$ echo value:$VALUE; pwd; stty size; exit\r\nvalue:42\r\n/tmp\r\n37 111\r\n"
+    },
+    {
+      "name": "timeout_process_group",
+      "exit": {
+        "seq": 2,
+        "type": "exit",
+        "code": 137,
+        "reason": "timeout"
+      }
+    },
+    {
+      "name": "detached_descendant_cleanup",
+      "output": "setsid descendant reclaimed\n"
+    },
+    {
+      "name": "bounded_output",
+      "reason": "output_limit"
+    },
+    {
+      "name": "repeated_calls",
+      "calls": 30,
+      "daemon_fd_before": 10,
+      "daemon_fd_after": 10,
+      "executor_ms": [
+        10.827234000316821,
+        9.296072999859462,
+        9.798764000152005,
+        9.331751996796811,
+        9.02173699796549,
+        9.267192999686813,
+        9.75135399858118,
+        9.208387000398943,
+        14.49403600054211,
+        10.631695000483887,
+        10.89219899949967,
+        10.113172000274062,
+        11.208366999198915,
+        9.620651999284746,
+        9.520130999590037,
+        9.850334998191101,
+        8.923156001401367,
+        10.485124999831896,
+        10.577842000202509,
+        9.733030998177128,
+        9.444203999009915,
+        10.45793500088621,
+        10.008844998083077,
+        10.373214001447195,
+        10.010997000790667,
+        9.543211999698542,
+        10.097330999997212,
+        9.195552000164753,
+        9.949647999746958,
+        8.852496001054533
+      ],
+      "executor_p50_ms": 9.824549499171553,
+      "runtime_exec_command": "runsc exec",
+      "runtime_exec_ms": [
+        8.15475899798912,
+        7.958266000059666,
+        7.03614799931529,
+        6.889880998642184,
+        7.441146000928711,
+        7.332910998229636,
+        7.1349559984810185,
+        7.325978000153555,
+        7.474018999346299,
+        7.250132999615744
+      ],
+      "runtime_exec_p50_ms": 7.329444499191595
+    },
+    {
+      "name": "persistent_shell_calls",
+      "calls": 30,
+      "roundtrip_ms": [
+        3.4970550004800316,
+        0.9119030000874773,
+        0.6990250003582332,
+        0.6198150003910996,
+        0.7757499988656491,
+        1.0234610017505474,
+        0.992100998701062,
+        0.9874880015559029,
+        1.1488210002426058,
+        1.041594001435442,
+        0.9373459979542531,
+        1.0262569994665682,
+        1.0712809998949524,
+        1.0736350013758056,
+        1.081629998225253,
+        1.0199600001215003,
+        0.9798510000109673,
+        1.0213570021733176,
+        0.9785149995877873,
+        1.0406529981992207,
+        0.9618029980629217,
+        1.0310150028089993,
+        0.9893749993352685,
+        1.0521850017539691,
+        1.095503001124598,
+        1.0256040004605893,
+        1.0836690016731154,
+        0.7201039989013225,
+        0.6249270008993335,
+        1.0129799993592314
+      ],
+      "p50_ms": 1.020658501147409,
+      "p95_ms": 1.1488210002426058
+    },
+    {
+      "name": "cleanup",
+      "state": {
+        "runtime_backend": "runsc",
+        "id": "9e7657e9425647d1",
+        "state": "stopped",
+        "created_at": "2026-12-10T13:36:06.429215326Z",
+        "expires_at": "2026-12-10T14:36:06.429215326Z",
+        "limits": {
+          "memory_bytes": 536870912,
+          "cpu_millis": 1000,
+          "pids": 256
+        },
+        "ip": "10.83.0.2",
+        "gateway": "10.83.0.1",
+        "oom_kills": 0,
+        "stop_reason": "requested",
+        "network_policy": {
+          "mode": "allowlist",
+          "egress": [
+            {
+              "action": "allow",
+              "target": "example.com"
+            },
+            {
+              "action": "allow",
+              "target": "api.example.com"
+            },
+            {
+              "action": "allow",
+              "target": "private.example.com"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "network_mode_disabled",
+      "policy": {
+        "mode": "disabled"
+      },
+      "observed": {
+        "broker": 403,
+        "http://127.0.0.1/": 403,
+        "http://169.254.169.254/": 403,
+        "http://api.example.com/": 403,
+        "http://blocked.example.com/": 403,
+        "http://example.com/": 403,
+        "http://metadata.example.com/": 403,
+        "http://nested.api.example.com/": 403,
+        "http://new.example.org/": 403,
+        "http://private.example.com/": 403,
+        "https://127.0.0.1/": 403,
+        "https://169.254.169.254/": 403,
+        "https://api.example.com/": 403,
+        "https://blocked.example.com/": 403,
+        "https://example.com/": 403,
+        "https://metadata.example.com/": 403,
+        "https://nested.api.example.com/": 403,
+        "https://new.example.org/": 403,
+        "https://private.example.com/": 403
+      }
+    },
+    {
+      "name": "network_mode_allowlist",
+      "policy": {
+        "mode": "allowlist",
+        "egress": [
+          {
+            "action": "allow",
+            "target": "*.example.com"
+          },
+          {
+            "action": "deny",
+            "target": "blocked.example.com"
+          }
+        ]
+      },
+      "observed": {
+        "broker": 200,
+        "http://127.0.0.1/": 403,
+        "http://169.254.169.254/": 403,
+        "http://api.example.com/": 200,
+        "http://blocked.example.com/": 403,
+        "http://example.com/": 403,
+        "http://metadata.example.com/": 403,
+        "http://nested.api.example.com/": 200,
+        "http://new.example.org/": 403,
+        "http://private.example.com/": 403,
+        "https://127.0.0.1/": 403,
+        "https://169.254.169.254/": 403,
+        "https://api.example.com/": 200,
+        "https://blocked.example.com/": 403,
+        "https://example.com/": 403,
+        "https://metadata.example.com/": 403,
+        "https://nested.api.example.com/": 200,
+        "https://new.example.org/": 403,
+        "https://private.example.com/": 403
+      }
+    },
+    {
+      "name": "network_mode_public",
+      "policy": {
+        "mode": "public"
+      },
+      "observed": {
+        "broker": 200,
+        "http://127.0.0.1/": 403,
+        "http://169.254.169.254/": 403,
+        "http://api.example.com/": 200,
+        "http://blocked.example.com/": 200,
+        "http://example.com/": 200,
+        "http://metadata.example.com/": 403,
+        "http://nested.api.example.com/": 200,
+        "http://new.example.org/": 200,
+        "http://private.example.com/": 403,
+        "https://127.0.0.1/": 403,
+        "https://169.254.169.254/": 403,
+        "https://api.example.com/": 200,
+        "https://blocked.example.com/": 200,
+        "https://example.com/": 200,
+        "https://metadata.example.com/": 403,
+        "https://nested.api.example.com/": 200,
+        "https://new.example.org/": 200,
+        "https://private.example.com/": 403
+      }
+    },
+    {
+      "name": "network_mode_denylist",
+      "policy": {
+        "mode": "denylist",
+        "egress": [
+          {
+            "action": "deny",
+            "target": "api.example.com"
+          },
+          {
+            "action": "deny",
+            "target": "*.api.example.com"
+          },
+          {
+            "action": "deny",
+            "target": "blocked.example.com"
+          }
+        ]
+      },
+      "observed": {
+        "broker": 403,
+        "http://127.0.0.1/": 403,
+        "http://169.254.169.254/": 403,
+        "http://api.example.com/": 403,
+        "http://blocked.example.com/": 403,
+        "http://example.com/": 200,
+        "http://metadata.example.com/": 403,
+        "http://nested.api.example.com/": 403,
+        "http://new.example.org/": 200,
+        "http://private.example.com/": 403,
+        "https://127.0.0.1/": 403,
+        "https://169.254.169.254/": 403,
+        "https://api.example.com/": 403,
+        "https://blocked.example.com/": 403,
+        "https://example.com/": 200,
+        "https://metadata.example.com/": 403,
+        "https://nested.api.example.com/": 403,
+        "https://new.example.org/": 200,
+        "https://private.example.com/": 403
+      }
+    },
+    {
+      "name": "public_package_install",
+      "index": "https://new.example.org/simple/",
+      "output": "Looking in indexes: https://new.example.org/simple/\nCollecting agentbox-policy-fixture==1.0\n  Downloading agentbox_policy_fixture-1.0-py3-none-any.whl (807 bytes)\nInstalling collected packages: agentbox-policy-fixture\nSuccessfully installed agentbox-policy-fixture-1.0\ninstalled package imported: VALUE=42\n"
+    },
+    {
+      "name": "network_policy_live_update",
+      "closed_protocols": [
+        "http",
+        "https_connect"
+      ],
+      "update_to_stream_exit_seconds": 0.13532527499774005,
+      "invalid_update_preserved_policy": true
+    },
+    {
+      "name": "network_cli_and_validation",
+      "create_mode": "public",
+      "invalid_create_allocated_resources": false
+    },
+    {
+      "name": "ttl_cleanup",
+      "state": "stopped"
+    },
+    {
+      "name": "cpu_quota",
+      "host": {
+        "memory_current_bytes": 18432000,
+        "memory_peak_bytes": 22556672,
+        "memory_max": "536870912",
+        "cpu_usage_usec": 313639,
+        "cpu_throttled_usec": 4098546,
+        "pids_current": 60,
+        "oom_kill": 0,
+        "oom": 0
+      }
+    },
+    {
+      "name": "oom_recovery",
+      "state": {
+        "runtime_backend": "runsc",
+        "id": "1aa8893aa4987c5e",
+        "state": "oom_killed",
+        "created_at": "2026-12-10T13:36:25.970977269Z",
+        "expires_at": "2026-12-10T14:36:25.970977269Z",
+        "limits": {
+          "memory_bytes": 134217728,
+          "cpu_millis": 1000,
+          "pids": 256
+        },
+        "ip": "10.83.0.10",
+        "gateway": "10.83.0.1",
+        "oom_kills": 4,
+        "stop_reason": "oom",
+        "network_policy": {
+          "mode": "allowlist",
+          "egress": [
+            {
+              "action": "allow",
+              "target": "example.com"
+            },
+            {
+              "action": "allow",
+              "target": "api.example.com"
+            },
+            {
+              "action": "allow",
+              "target": "private.example.com"
+            }
+          ]
+        }
+      },
+      "stats": {
+        "host": {
+          "memory_current_bytes": 2871296,
+          "memory_peak_bytes": 134217728,
+          "memory_max": "134217728",
+          "cpu_usage_usec": 216077,
+          "cpu_throttled_usec": 0,
+          "pids_current": 2,
+          "oom_kill": 4,
+          "oom": 1
+        }
+      }
+    },
+    {
+      "name": "daemon_crash_recovery",
+      "state": {
+        "runtime_backend": "runsc",
+        "id": "b07ef611ad004464",
+        "state": "stopped",
+        "created_at": "2026-12-10T13:36:26.4962373Z",
+        "expires_at": "2026-12-10T14:36:26.4962373Z",
+        "limits": {
+          "memory_bytes": 536870912,
+          "cpu_millis": 1000,
+          "pids": 256
+        },
+        "ip": "10.83.0.11",
+        "gateway": "10.83.0.1",
+        "error": "daemon restart: sandbox reclaimed",
+        "oom_kills": 0,
+        "stop_reason": "recovered",
+        "network_policy": {
+          "mode": "denylist",
+          "egress": [
+            {
+              "action": "deny",
+              "target": "*.example.com"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "partial_creation_rollback",
+      "state": "stopped"
+    }
+  ]
+}

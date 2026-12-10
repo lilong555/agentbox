@@ -52,21 +52,25 @@ type Limits struct {
 }
 
 type Create struct {
+	Image         string       `json:"image,omitempty"`
 	Limits        Limits       `json:"limits"`
 	TTLSeconds    int          `json:"ttl_seconds"`
 	NetworkPolicy *policy.Spec `json:"network_policy,omitempty"`
 }
 
 type Sandbox struct {
-	ID            string      `json:"id"`
-	State         string      `json:"state"`
-	CreatedAt     time.Time   `json:"created_at"`
-	ExpiresAt     time.Time   `json:"expires_at"`
-	Limits        Limits      `json:"limits"`
-	IP            string      `json:"ip,omitempty"`
-	Gateway       string      `json:"gateway,omitempty"`
-	Error         string      `json:"error,omitempty"`
-	OOMKills      uint64      `json:"oom_kills"`
-	StopReason    string      `json:"stop_reason,omitempty"`
-	NetworkPolicy policy.Spec `json:"network_policy"`
+	RuntimeBackend string      `json:"runtime_backend"`
+	Image          string      `json:"image,omitempty"`
+	ImageDigest    string      `json:"image_digest,omitempty"`
+	ID             string      `json:"id"`
+	State          string      `json:"state"`
+	CreatedAt      time.Time   `json:"created_at"`
+	ExpiresAt      time.Time   `json:"expires_at"`
+	Limits         Limits      `json:"limits"`
+	IP             string      `json:"ip,omitempty"`
+	Gateway        string      `json:"gateway,omitempty"`
+	Error          string      `json:"error,omitempty"`
+	OOMKills       uint64      `json:"oom_kills"`
+	StopReason     string      `json:"stop_reason,omitempty"`
+	NetworkPolicy  policy.Spec `json:"network_policy"`
 }

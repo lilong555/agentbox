@@ -5,6 +5,9 @@ import threading
 import time
 import io
 import zipfile
+import json
+import shutil
+from pathlib import Path
 
 wheel_name = "agentbox_policy_fixture-1.0-py3-none-any.whl"
 wheel_buffer = io.BytesIO()
@@ -17,7 +20,57 @@ wheel_bytes = wheel_buffer.getvalue()
 
 class Handler(http.server.BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
+    def registry(self, head=False):
+        path=self.path.split("?",1)[0]
+        if not path.startswith('/v2/'):
+            return False
+        if path == '/v2/':
+            self.send_response(200)
+            self.send_header('Content-Length','0')
+            self.end_headers()
+            return True
+        if not path.startswith('/v2/agentbox-lab/'):
+            self.send_error(404)
+            return True
+        if Path('/tmp/agentbox-registry-disabled').exists():
+            self.send_error(503)
+            return True
+        root=Path('/tmp/agentbox-oci')
+        if not root.exists():
+            self.send_error(404)
+            return True
+        manifest=json.loads((root/'registry.json').read_text())
+        if '/manifests/' in path:
+            digest=manifest['digest']
+            media='application/vnd.oci.image.manifest.v1+json'
+        elif '/blobs/sha256:' in path:
+            digest='sha256:'+path.rsplit('sha256:',1)[1]
+            media='application/octet-stream'
+        else:
+            self.send_error(404)
+            return True
+        if len(digest)!=71 or any(c not in '0123456789abcdef' for c in digest[7:]):
+            self.send_error(404)
+            return True
+        blob=root/'blobs'/'sha256'/digest[7:]
+        if not blob.is_file():
+            self.send_error(404)
+            return True
+        self.send_response(200)
+        self.send_header('Content-Type',media)
+        self.send_header('Docker-Content-Digest',digest)
+        self.send_header('Content-Length',str(blob.stat().st_size))
+        self.end_headers()
+        if not head:
+            with blob.open('rb') as source:
+                shutil.copyfileobj(source,self.wfile)
+        return True
+    def do_HEAD(self):
+        if not self.registry(head=True):
+            self.send_error(404)
     def do_GET(self):
+        if self.registry():
+            return
         if self.path == "/simple/agentbox-policy-fixture/":
             body = f'<a href="https://new.example.org/packages/{wheel_name}">{wheel_name}</a>'.encode()
             self.send_response(200)

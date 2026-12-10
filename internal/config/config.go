@@ -7,8 +7,10 @@ import (
 	"net"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 
+	"github.com/distribution/reference"
 	"github.com/lilong555/agentbox/internal/policy"
 	"github.com/lilong555/agentbox/internal/protocol"
 )
@@ -22,26 +24,31 @@ type Credential struct {
 }
 
 type Config struct {
-	StateDir       string                `json:"state_dir"`
-	Socket         string                `json:"socket"`
-	Runsc          string                `json:"runsc"`
-	Platform       string                `json:"platform"`
-	RootFS         string                `json:"rootfs"`
-	Executor       string                `json:"executor"`
-	CNIBin         string                `json:"cni_bin"`
-	CgroupRoot     string                `json:"cgroup_root"`
-	Subnet         string                `json:"subnet"`
-	ProxyPort      int                   `json:"proxy_port"`
-	AllowedDomains []string              `json:"allowed_domains"`
-	NetworkPolicy  *policy.Spec          `json:"network_policy,omitempty"`
-	Credentials    map[string]Credential `json:"credentials"`
-	Limits         protocol.Limits       `json:"limits"`
-	MaxSandboxes   int                   `json:"max_sandboxes"`
-	MaxTTLSeconds  int                   `json:"max_ttl_seconds"`
+	RuntimeBackend      string                `json:"runtime_backend"`
+	ContainerdAddress   string                `json:"containerd_address"`
+	ContainerdNamespace string                `json:"containerd_namespace"`
+	Snapshotter         string                `json:"snapshotter"`
+	Image               string                `json:"image"`
+	StateDir            string                `json:"state_dir"`
+	Socket              string                `json:"socket"`
+	Runsc               string                `json:"runsc"`
+	Platform            string                `json:"platform"`
+	RootFS              string                `json:"rootfs"`
+	Executor            string                `json:"executor"`
+	CNIBin              string                `json:"cni_bin"`
+	CgroupRoot          string                `json:"cgroup_root"`
+	Subnet              string                `json:"subnet"`
+	ProxyPort           int                   `json:"proxy_port"`
+	AllowedDomains      []string              `json:"allowed_domains"`
+	NetworkPolicy       *policy.Spec          `json:"network_policy,omitempty"`
+	Credentials         map[string]Credential `json:"credentials"`
+	Limits              protocol.Limits       `json:"limits"`
+	MaxSandboxes        int                   `json:"max_sandboxes"`
+	MaxTTLSeconds       int                   `json:"max_ttl_seconds"`
 }
 
 func Defaults() Config {
-	return Config{StateDir: "/var/lib/agentbox", Socket: "/run/agentbox/api.sock", Runsc: "/usr/local/bin/runsc", Platform: "systrap", RootFS: "/var/lib/agentbox/rootfs", Executor: "/usr/local/bin/agentbox", CNIBin: "/opt/cni/bin", CgroupRoot: "/sys/fs/cgroup/agentbox", Subnet: "10.83.0.0/16", ProxyPort: 18080, Limits: protocol.Limits{MemoryBytes: 512 << 20, CPUMillis: 1000, Pids: 256}, MaxSandboxes: 8, MaxTTLSeconds: 3600}
+	return Config{RuntimeBackend: "runsc", ContainerdAddress: "/run/containerd/containerd.sock", ContainerdNamespace: "agentbox", Snapshotter: "overlayfs", Image: "docker.io/library/python:3.13-slim", StateDir: "/var/lib/agentbox", Socket: "/run/agentbox/api.sock", Runsc: "/usr/local/bin/runsc", Platform: "systrap", RootFS: "/var/lib/agentbox/rootfs", Executor: "/usr/local/bin/agentbox", CNIBin: "/opt/cni/bin", CgroupRoot: "/sys/fs/cgroup/agentbox", Subnet: "10.83.0.0/16", ProxyPort: 18080, Limits: protocol.Limits{MemoryBytes: 512 << 20, CPUMillis: 1000, Pids: 256}, MaxSandboxes: 8, MaxTTLSeconds: 3600}
 }
 
 func Load(path string) (Config, error) {
@@ -63,6 +70,23 @@ func Load(path string) (Config, error) {
 }
 
 func (c Config) Validate() error {
+	if c.RuntimeBackend != "runsc" && c.RuntimeBackend != "containerd" {
+		return fmt.Errorf("runtime_backend must be runsc or containerd")
+	}
+	if !filepath.IsAbs(c.ContainerdAddress) || filepath.Clean(c.ContainerdAddress) != c.ContainerdAddress {
+		return fmt.Errorf("containerd_address requires a clean absolute Unix socket path")
+	}
+	for _, v := range []string{c.ContainerdNamespace, c.Snapshotter} {
+		if !regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}$`).MatchString(v) {
+			return fmt.Errorf("invalid containerd namespace or snapshotter")
+		}
+	}
+	if c.Image == "" {
+		return fmt.Errorf("image is required")
+	}
+	if _, err := reference.ParseDockerRef(c.Image); err != nil {
+		return fmt.Errorf("invalid default image: %w", err)
+	}
 	if c.NetworkPolicy != nil && c.AllowedDomains != nil {
 		return fmt.Errorf("configure network_policy or allowed_domains, choose one")
 	}

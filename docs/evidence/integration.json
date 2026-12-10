@@ -1,88 +1,63 @@
 {
-  "timestamp": "2026-12-08T08:40:27Z",
+  "timestamp": "2026-12-10T13:36:15Z",
+  "runtime_backend": "containerd",
+  "containerd": "containerd github.com/containerd/containerd/v2 2.2.1+unknown",
   "platform": "ptrace",
   "runsc": "runsc version release-20261130.0\nspec: 1.2.1",
   "kernel": "6.18.58.1-microsoft-standard-WSL2",
-  "binary_sha256": "ce60397f130aef216339e525291eda00bf5cabd3702e6346c47d146107a30220",
+  "binary_sha256": "4e78879db75e81eaa2c7120a2a2e3767e5f42b52f4cdc2e911cc7497bd8b6e3c",
   "network_targets": "controlled HTTP/TLS fixture at 93.184.216.34 in the lab namespace",
   "checks": [
     {
       "name": "sandbox_create",
-      "seconds": 0.17376759399849107,
-      "id": "abb1b9fbae87ca69"
+      "seconds": 5.964607488000183,
+      "id": "4296f76ef3db54fe"
+    },
+    {
+      "name": "containerd_task_and_oci_resources",
+      "runtime": "io.containerd.runsc.v1",
+      "image_digest": "sha256:a8c56c7faae0cae6556a2fe486c905036c78d19cb2fb790dcd514f7bd12a2ec3"
     },
     {
       "name": "isolated_execution",
-      "output": "uid=10001 gid=65532 groups=65532\nstderr\nLinux agentbox-abb1b9fb 4.19.0-gvisor #1 SMP Sun Jan 10 15:06:54 PST 2016 x86_64 GNU/Linux\nhello-agentbox\n"
+      "output": "uid=10001 gid=65532 groups=65532\nLinux agentbox-4296f76e 4.19.0-gvisor #1 SMP Sun Jan 10 15:06:54 PST 2016 x86_64 GNU/Linux\nstderr\nhello-agentbox\n"
     },
     {
       "name": "dual_stats",
       "stats": {
         "host": {
-          "memory_current_bytes": 19865600,
-          "memory_peak_bytes": 19869696,
+          "memory_current_bytes": 17743872,
+          "memory_peak_bytes": 18202624,
           "memory_max": "536870912",
-          "cpu_usage_usec": 123583,
+          "cpu_usage_usec": 164358,
           "cpu_throttled_usec": 0,
-          "pids_current": 66,
+          "pids_current": 62,
           "oom_kill": 0,
           "oom": 0
         },
         "sentry": {
           "type": "stats",
-          "id": "abb1b9fbae87ca69",
+          "id": "4296f76ef3db54fe",
+          "source": "runsc-shim",
+          "metric_type": "io.containerd.cgroups.v1.Metrics",
           "data": {
+            "pids": {
+              "current": "7"
+            },
             "cpu": {
               "usage": {
-                "total": 125062000
-              }
+                "total": "166098000"
+              },
+              "throttling": {}
             },
             "memory": {
               "usage": {
-                "limit": 0,
-                "usage": 9646080,
-                "failcnt": 0
+                "usage": "22011904"
               },
-              "swap": {
-                "limit": 0,
-                "failcnt": 0
-              },
-              "kernel": {
-                "limit": 0,
-                "failcnt": 0
-              },
-              "kernelTCP": {
-                "limit": 0,
-                "failcnt": 0
-              }
-            },
-            "pids": {
-              "current": 8
-            },
-            "network_interfaces": [
-              {
-                "Name": "lo",
-                "RxBytes": 0,
-                "RxPackets": 0,
-                "RxErrors": 0,
-                "RxDropped": 0,
-                "TxBytes": 0,
-                "TxPackets": 0,
-                "TxErrors": 0,
-                "TxDropped": 0
-              },
-              {
-                "Name": "eth0",
-                "RxBytes": 76,
-                "RxPackets": 1,
-                "RxErrors": 0,
-                "RxDropped": 0,
-                "TxBytes": 0,
-                "TxPackets": 0,
-                "TxErrors": 0,
-                "TxDropped": 0
-              }
-            ]
+              "swap": {},
+              "kernel": {},
+              "kernel_tcp": {}
+            }
           }
         }
       }
@@ -104,7 +79,7 @@
       "exit": {
         "seq": 2,
         "type": "exit",
-        "code": 137,
+        "code": 1,
         "reason": "timeout"
       }
     },
@@ -119,100 +94,104 @@
     {
       "name": "repeated_calls",
       "calls": 30,
-      "daemon_fd_before": 10,
-      "daemon_fd_after": 10,
+      "daemon_fd_before": 11,
+      "daemon_fd_after": 11,
       "executor_ms": [
-        10.953967001114506,
-        9.158881999610458,
-        9.933509998518275,
-        11.528819999512052,
-        10.898702003032668,
-        9.11336500212201,
-        9.354532998258946,
-        8.99207399925217,
-        9.658650000346825,
-        9.37980900198454,
-        8.797206002782332,
-        8.442982001724886,
-        9.070792999409605,
-        9.584268998878542,
-        8.918764997360995,
-        11.230422998778522,
-        10.720984999352368,
-        9.991709001042182,
-        9.85803100047633,
-        9.041166998940753,
-        8.919277002860326,
-        11.762050999095663,
-        8.487306997267297,
-        8.704757998202695,
-        8.292528000310995,
-        9.531187999527901,
-        9.144865001871949,
-        8.22125199920265,
-        8.329415999469347,
-        9.591352001734776
+        11.463110000477172,
+        9.070505999261513,
+        9.850853999523679,
+        9.472145997278858,
+        9.283709001465468,
+        9.000512000056915,
+        9.151418998953886,
+        9.318053998867981,
+        9.912280002026819,
+        8.99120600297465,
+        9.317817999544786,
+        9.485385999141727,
+        8.852361999743152,
+        31.196855001326185,
+        10.50288099941099,
+        9.480643002461875,
+        9.899952001433121,
+        9.905596998578403,
+        10.708219000662211,
+        11.655915001028916,
+        34.14244600207894,
+        10.048708998510847,
+        10.11075700080255,
+        9.651095999288373,
+        10.208891999354819,
+        9.917038998537464,
+        9.768592000909848,
+        9.73798500126577,
+        35.116216000460554,
+        10.937057999399258
       ],
-      "executor_p50_ms": 9.256707498934702,
-      "runsc_exec_ms": [
-        8.655265999550465,
-        7.931831001769751,
-        10.611277997668367,
-        10.475068000232568,
-        8.273752002423862,
-        7.633426001120824,
-        7.420441001158906,
-        7.545801003288943,
-        7.894099999248283,
-        7.852237002225593
+      "executor_p50_ms": 9.8754030004784,
+      "runtime_exec_command": "ctr tasks exec",
+      "runtime_exec_ms": [
+        38.599351999437204,
+        31.003984000562923,
+        29.13637299934635,
+        27.599689001363004,
+        28.388677001203177,
+        27.688578000379493,
+        29.32879899890395,
+        28.62974199888413,
+        28.08698400258436,
+        36.12518400041154
       ],
-      "runsc_exec_p50_ms": 7.912965500509017
+      "runtime_exec_p50_ms": 28.88305749911524
     },
     {
       "name": "persistent_shell_calls",
       "calls": 30,
       "roundtrip_ms": [
-        3.6705559978145175,
-        0.8629570002085529,
-        0.7236139972519595,
-        0.6593309990421403,
-        0.7326109989662655,
-        0.7223409993457608,
-        0.8185830010916106,
-        0.7852609996916726,
-        0.7942869997350499,
-        0.7056600006762892,
-        0.7995270025276113,
-        0.6957010009500664,
-        0.8878650005499367,
-        0.604697001108434,
-        0.7456750026904047,
-        0.7129030018404592,
-        1.063133000570815,
-        0.7363520016951952,
-        0.8124720006890129,
-        0.6414970011974219,
-        0.7534500000474509,
-        0.8823819989629555,
-        0.6877489977341611,
-        0.6015709986968432,
-        0.7175199971243273,
-        0.9209499985445291,
-        0.6324710011540446,
-        0.769149002735503,
-        0.7077330010361038,
-        0.8733180002309382
+        3.3353860017086845,
+        1.0422480008855928,
+        1.0762700003397185,
+        0.911765997443581,
+        1.0342929999751505,
+        1.0364139998273458,
+        1.0459229997650255,
+        0.7550609989266377,
+        0.9828229995036963,
+        0.9897260024445131,
+        1.038688002154231,
+        1.0922219989879522,
+        0.8985429994936567,
+        0.788945999374846,
+        0.9133109997492284,
+        1.1742560018319637,
+        0.9652689986978658,
+        1.1547389985935297,
+        1.0071890028484631,
+        1.1536469974089414,
+        1.0574750012892764,
+        1.1952259992540348,
+        1.033659998938674,
+        0.7521160005126148,
+        1.154228000814328,
+        1.6346570009773131,
+        1.096801002859138,
+        1.1683849988912698,
+        1.024812001560349,
+        1.367373002722161
       ],
-      "p50_ms": 0.7410135021927999,
-      "p95_ms": 1.063133000570815
+      "p50_ms": 1.040468001519912,
+      "p95_ms": 1.6346570009773131
     },
     {
       "name": "cleanup",
       "state": {
-        "id": "abb1b9fbae87ca69",
+        "runtime_backend": "containerd",
+        "image": "docker.io/library/agentbox-lab:local",
+        "image_digest": "sha256:a8c56c7faae0cae6556a2fe486c905036c78d19cb2fb790dcd514f7bd12a2ec3",
+        "id": "4296f76ef3db54fe",
         "state": "stopped",
-        "created_at": "2026-12-08T08:40:02.243762316Z",
-        "expires_at": "2026-12-08T09:40:02.243762316Z",
+        "created_at": "2026-12-10T13:34:39.84491385Z",
+        "expires_at": "2026-12-10T14:34:39.84491385Z",
         "limits": {
           "memory_bytes": 536870912,
           "cpu_millis": 1000,
@@ -384,7 +363,7 @@
         "http",
         "https_connect"
       ],
-      "update_to_stream_exit_seconds": 0.2669887039992318,
+      "update_to_stream_exit_seconds": 0.06209401099840761,
       "invalid_update_preserved_policy": true
     },
     {
@@ -393,18 +372,43 @@
       "invalid_create_allocated_resources": false
     },
     {
+      "name": "containerd_image_pull_and_cache",
+      "image": "new.example.org/agentbox-lab:latest",
+      "image_digest": "sha256:a08d06bc8d1e1c52da679e6406d52b11de18175029e0d3349ff21cca46352a50",
+      "first_create_seconds": 6.928797839998879,
+      "cached_create_seconds": 5.85549425499994,
+      "cached_create_with_registry_disabled": true
+    },
+    {
+      "name": "containerd_restart_reattach",
+      "executor_during_outage": true,
+      "sentry_stats_after_restart": true
+    },
+    {
+      "name": "containerd_task_exit",
+      "stop_reason": "runtime_exit"
+    },
+    {
+      "name": "containerd_partial_task_rollback",
+      "container_snapshot_lease_reclaimed": true
+    },
+    {
+      "name": "containerd_pull_failure_rollback",
+      "state": "stopped"
+    },
+    {
       "name": "ttl_cleanup",
       "state": "stopped"
     },
     {
       "name": "cpu_quota",
       "host": {
-        "memory_current_bytes": 15613952,
-        "memory_peak_bytes": 20119552,
+        "memory_current_bytes": 17809408,
+        "memory_peak_bytes": 22233088,
         "memory_max": "536870912",
-        "cpu_usage_usec": 355426,
-        "cpu_throttled_usec": 5733757,
-        "pids_current": 62,
+        "cpu_usage_usec": 300058,
+        "cpu_throttled_usec": 3703124,
+        "pids_current": 59,
         "oom_kill": 0,
         "oom": 0
       }
@@ -412,16 +416,19 @@
     {
       "name": "oom_recovery",
       "state": {
-        "id": "ca8e6c8760d5ad47",
+        "runtime_backend": "containerd",
+        "image": "docker.io/library/agentbox-lab:local",
+        "image_digest": "sha256:a8c56c7faae0cae6556a2fe486c905036c78d19cb2fb790dcd514f7bd12a2ec3",
+        "id": "77b56805c8af326b",
         "state": "oom_killed",
-        "created_at": "2026-12-08T08:40:25.693201464Z",
-        "expires_at": "2026-12-08T09:40:25.693201464Z",
+        "created_at": "2026-12-10T13:36:02.434629632Z",
+        "expires_at": "2026-12-10T14:36:02.434629632Z",
         "limits": {
           "memory_bytes": 134217728,
           "cpu_millis": 1000,
           "pids": 256
         },
-        "ip": "10.83.0.10",
+        "ip": "10.83.0.14",
         "gateway": "10.83.0.1",
         "oom_kills": 5,
         "stop_reason": "oom",
@@ -445,12 +452,12 @@
       },
       "stats": {
         "host": {
-          "memory_current_bytes": 1826816,
+          "memory_current_bytes": 1908736,
           "memory_peak_bytes": 134217728,
           "memory_max": "134217728",
-          "cpu_usage_usec": 231455,
+          "cpu_usage_usec": 237198,
           "cpu_throttled_usec": 0,
-          "pids_current": 2,
+          "pids_current": 0,
           "oom_kill": 5,
           "oom": 1
         }
@@ -459,16 +466,19 @@
     {
       "name": "daemon_crash_recovery",
       "state": {
-        "id": "837b8e647fea0aaa",
+        "runtime_backend": "containerd",
+        "image": "docker.io/library/agentbox-lab:local",
+        "image_digest": "sha256:a8c56c7faae0cae6556a2fe486c905036c78d19cb2fb790dcd514f7bd12a2ec3",
+        "id": "dcb9b18731619320",
         "state": "stopped",
-        "created_at": "2026-12-08T08:40:26.29783679Z",
-        "expires_at": "2026-12-08T09:40:26.29783679Z",
+        "created_at": "2026-12-10T13:36:08.914728848Z",
+        "expires_at": "2026-12-10T14:36:08.914728848Z",
         "limits": {
           "memory_bytes": 536870912,
           "cpu_millis": 1000,
           "pids": 256
         },
-        "ip": "10.83.0.11",
+        "ip": "10.83.0.15",
         "gateway": "10.83.0.1",
         "error": "daemon restart: sandbox reclaimed",
         "oom_kills": 0,

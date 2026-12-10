@@ -14,6 +14,8 @@ fi
 printf '%s  %s\n' "$expected" "$archive" | sha512sum --check
 GOBIN="$PWD/bin" go install github.com/containernetworking/plugins/plugins/main/ptp@v1.6.2 \
   github.com/containernetworking/plugins/plugins/ipam/host-local@v1.6.2
+GOBIN="$PWD/bin" CGO_ENABLED=0 go install github.com/containerd/containerd/v2/cmd/containerd@v2.2.1 \
+  github.com/containerd/containerd/v2/cmd/ctr@v2.2.1
 image='python@sha256:e48f59cdba69a3cbd9ed2cf0f348d90d45a8d350d98134cf1070bc106ee9ed90'
 if ! docker image inspect "$image" >/dev/null 2>&1; then docker pull "$image"; fi
 if [ ! -s .cache/rootfs.tar ]; then

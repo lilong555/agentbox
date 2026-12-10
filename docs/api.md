@@ -24,7 +24,7 @@
 ```bash
 curl --unix-socket /run/agentbox/api.sock \
   -H 'Content-Type: application/json' \
-  -d '{"limits":{"memory_bytes":536870912,"cpu_millis":1000,"pids":256},"ttl_seconds":1800,"network_policy":{"mode":"public"}}' \
+  -d '{"image":"docker.io/library/python:3.13-slim","limits":{"memory_bytes":536870912,"cpu_millis":1000,"pids":256},"ttl_seconds":1800,"network_policy":{"mode":"public"}}' \
   http://agentbox/v1/sandboxes
 
 curl --unix-socket /run/agentbox/api.sock \
@@ -34,6 +34,8 @@ curl --unix-socket /run/agentbox/api.sock \
 ```
 
 `limits` 中的零值使用管理员默认值，非零值须处于配置允许范围。`timeout_ms` 默认为 300000，最大 3600000。沙箱 TTL 由创建请求和管理员最大值约束。
+
+containerd 后端支持 `image`，省略时继承管理员默认镜像，短名称会规范化为完整引用。创建结果包含 `runtime_backend`、`image` 和解析后的 `image_digest`。创建事务期限为 5 分钟，CLI 对创建请求使用相同期限。镜像首次拉取与解包会延长创建时间；直接 runsc 后端使用预备 rootfs。宿主机控制面负责镜像拉取，沙箱的网络策略用于 Agent 代码流量。
 
 `network_policy` 省略时继承管理员配置，显式对象须包含 `mode`：`disabled`、`allowlist`、`public` 或 `denylist`。创建和查询返回实际策略。规则结构、默认动作与在线更新示例见 [网络策略](network-policy.md)。无效策略返回 400；更新已结束的沙箱返回 409；未知 ID 返回 404。
 
@@ -64,6 +66,6 @@ PTY 请求增加 `"pty":true,"rows":24,"cols":80`。会话创建返回 `id`、`p
 
 ## 资源数据
 
-`host.memory_current_bytes` / `memory_peak_bytes` 单位为字节；`cpu_usage_usec` / `cpu_throttled_usec` 单位为微秒；`pids_current` 是宿主机任务数。`sentry` 保留 runsc 的 JSON 结构，其中 CPU usage 为纳秒，内存为字节，PID 字段反映沙箱内部任务。
+`host.memory_current_bytes` / `memory_peak_bytes` 单位为字节；`cpu_usage_usec` / `cpu_throttled_usec` 单位为微秒；`pids_current` 是宿主机任务数。containerd 的 `sentry.source=runsc-shim`，`metric_type` 标识格式，`data` 为 Shim 转换的 Sentry 指标，protobuf 的 64 位整数使用 JSON 字符串；直接路径保留 `runsc events --stats` 的 JSON。CPU 单位依据格式解释，v1 `cpu.usage.total` 为纳秒，v2 `cpu.usage_usec` 为微秒；内存为字节。PID 字段反映沙箱内部任务。
 
 终态实例返回最后采样的宿主机数据。`sentry_error` 表示该次 Sentry 读取失败，调用方可结合沙箱生命周期判断。`oom_kills` 与 `stop_reason` 位于沙箱状态中。

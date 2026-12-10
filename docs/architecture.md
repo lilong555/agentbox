@@ -1,6 +1,6 @@
 # 架构与生命周期
 
-Agentbox 面向单机、单管理员控制的 Agent 执行环境。每个沙箱有一个 gVisor Sentry、Gofer、网络命名空间、Cgroup、256 MiB 工作区和常驻 Executor。管理调用通过宿主机 Unix Socket，执行调用再经过挂载到沙箱的专用 Unix Socket。
+Agentbox 面向单机、单管理员控制的 Agent 执行环境。推荐运行路径采用 containerd、runsc Shim 和 gVisor，每个沙箱拥有独立 Task、rootfs snapshot、Sentry、Gofer、网络命名空间、Cgroup、256 MiB 工作区和常驻 Executor。管理调用通过宿主机 Unix Socket，执行调用再经过挂载到沙箱的专用 Unix Socket。
 
 ## 资源创建与恢复
 
@@ -17,11 +17,11 @@ stateDiagram-v2
   running --> stopping: 管理服务重启
 ```
 
-创建先将随机 ID 与所有权记录原子落盘，再分配外部资源。Cgroup 限制写入成功后，CNI 创建点对点 veth 和地址；nftables 以单个事务安装规则；最后启动 runsc。只有 Executor 健康检查通过后，沙箱进入 `running`。
+创建先将随机 ID 与所有权记录原子落盘，再通过 CNI 创建点对点 veth 和地址、安装 nftables 规则，随后准备工作区和网络策略。containerd 管理镜像、snapshot、Container 和 Task，Shim 调用 runsc 并应用 OCI 资源限制。只有 Executor 健康检查通过后，沙箱进入 `running`。
 
 ID 同时决定 netns 名称、nftables table、Cgroup 路径与 Bundle 目录。创建中途崩溃时，服务可用该 ID 重试回收。状态文件采用临时文件、文件 fsync、rename、目录 fsync；每个状态目录通过 flock 限制一个管理实例。
 
-清理先撤销代理入口，采集最后的 Cgroup/OOM 数据，删除 runsc，再杀死 Cgroup 内残留任务，释放 CNI/netns 与工作区。防火墙保留到网络设备回收完成。失败记录进入 `cleanup_failed`，监控循环持续重试。终态记录上限为 256，创建新沙箱时清理最早的终态目录。
+清理先撤销代理入口，采集最后的 Cgroup/OOM 数据，再通过后端删除运行实例。containerd 路径按 Task、Container、snapshot、lease 的顺序回收；宿主机残留任务由 Cgroup 补偿清理，随后释放 CNI/netns 与工作区。防火墙保留到网络设备回收完成。失败记录进入 `cleanup_failed`，监控循环持续重试。终态记录上限为 256，创建新沙箱时清理最早的终态目录。
 
 服务重启将遗留运行实例回收，并记录 `stop_reason=recovered`。工作区采用有大小限制的 tmpfs，生命周期跟随沙箱；Agent 应在终止前读取需要保存的产物。Executor 自带沙箱总存活期限，管理服务中断期间仍会在到期后停止命令。
 
@@ -51,8 +51,8 @@ Executor 以沙箱内 root 运行，保留 `SETUID`、`SETGID`、`KILL` 三项�
 
 ## 双视角资源数据
 
-宿主机 Cgroups v2 反映 Sentry、Gofer、平台线程及实际宿主机内存成本。Sentry 统计反映沙箱视图下的 CPU、应用内存与任务数量。两组数据分别显示在 `/stats` 的 `host` 和 `sentry` 字段，保留各自单位与含义。
+宿主机 Cgroups v2 反映 Sentry、Gofer、平台线程及实际宿主机内存成本。Sentry 统计反映沙箱视图下的 CPU、应用内存与任务数量。containerd 通过 Task Metrics 和 Shim 读取，直接 runsc 路径使用 `events --stats`。两组数据分别显示在 `/stats` 的 `host` 和 `sentry` 字段，保留各自单位与含义。
 
-`cpu.max` 控制实际 CPU 预算；`memory.max` 限制内存，`memory.swap.max=0` 禁用交换，`memory.oom.group=1` 将 OOM 处理为整个 Cgroup 的终止事件。`pids.max` 约束宿主机任务，命令 `RLIMIT_NPROC=256` 约束单 UID 的沙箱任务。宿主机 PID 数与 Sentry 任务数分别监控。
+OCI Spec 传递 CPU、内存、swap 和 PID 预算，runsc 负责创建叶子 Cgroup 与应用限制。`cpu.max` 控制 CPU，`memory.max` 限制内存，`memory.swap.max=0` 禁用交换，`memory.oom.group=1` 将 OOM 处理为整个 Cgroup 的终止事件。`pids.max` 约束宿主机任务，命令 `RLIMIT_NPROC` 取请求的 PID 配额。宿主机 PID 数与 Sentry 任务数分别监控。
 
-监控循环每 500 ms 读取资源与运行状态，捕获 OOM 后保留计数并清理沙箱。管理层操作由互斥锁串行化，便于保证单机创建与清理的一致性；流式 IO 由 Executor 独立处理。大量沙箱下可按实例拆分锁与监控任务，当前默认并发上限为 8。
+监控循环每 500 ms 读取资源与运行状态，结合 Task.Wait 退出通知清理实例，捕获 OOM 后保留计数。containerd 暂时离线时重试状态和 Wait，Executor 数据面持续可用。管理层操作由互斥锁串行化，流式 IO 由 Executor 独立处理；当前默认并发上限为 8。镜像首次拉取和解包也在创建事务内，其耗时会影响同时提交的管理请求。

@@ -15,6 +15,18 @@ openssl req -x509 -newkey rsa:2048 -nodes -keyout /tmp/lab-key.pem \
   -addext 'subjectAltName=DNS:example.com,DNS:api.example.com,DNS:nested.api.example.com,DNS:blocked.example.com,DNS:new.example.org' >/dev/null 2>&1
 cat /tmp/lab-cert.pem >> /etc/ssl/certs/ca-certificates.crt
 cat /tmp/lab-cert.pem >> /var/lib/agentbox/rootfs/etc/ssl/certs/ca-certificates.crt
+if [ "${AGENTBOX_LAB_BACKEND:-containerd}" = containerd ]; then
+	install -m 755 bin/containerd bin/ctr /usr/local/bin/
+  ln -sf /opt/gvisor/containerd-shim-runsc-v1 /usr/local/bin/containerd-shim-runsc-v1
+  containerd --config deploy/containerd-lab.toml > artifacts/containerd.log 2>&1 &
+  echo "$!" > /tmp/agentbox-containerd.pid
+  for attempt in {1..100}; do
+    if ctr --address /run/agentbox-containerd/containerd.sock version >/dev/null 2>&1; then break; fi
+    sleep .1
+  done
+  python3 tests/oci_fixture.py
+  ctr --address /run/agentbox-containerd/containerd.sock --namespace agentbox images import --local --snapshotter native /tmp/agentbox-image.tar
+fi
 python3 tests/network_fixture.py &
 export AGENTBOX_TEST_SECRET=synthetic-host-secret-for-test
 install -m 755 bin/agentbox /usr/local/bin/agentbox
@@ -23,6 +35,10 @@ python3 - <<'PY'
 import json, os
 cfg = json.load(open("deploy/config.example.json"))
 cfg["platform"] = os.environ.get("AGENTBOX_LAB_PLATFORM", "ptrace")
+cfg["runtime_backend"]=os.environ.get("AGENTBOX_LAB_BACKEND","containerd")
+cfg["containerd_address"]="/run/agentbox-containerd/containerd.sock"
+cfg["snapshotter"]="native"
+cfg["image"]="docker.io/library/agentbox-lab:local"
 cfg["network_policy"]={"mode":"allowlist","egress":[{"action":"allow","target":host} for host in ["example.com","api.example.com","private.example.com"]]}
 cfg["credentials"]={"test":{"url":"https://api.example.com/credential", "method":"POST", "secret_env":"AGENTBOX_TEST_SECRET", "prefix":"Bearer "}}
 json.dump(cfg, open("/tmp/agentbox-lab.json", "w"))

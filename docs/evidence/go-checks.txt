@@ -1,16 +1,16 @@
 go test -race -count=1 ./...
-ok  	github.com/lilong555/agentbox/cmd/agentbox	1.014s
+ok  	github.com/lilong555/agentbox/cmd/agentbox	1.026s
 ?   	github.com/lilong555/agentbox/internal/api	[no test files]
 ?   	github.com/lilong555/agentbox/internal/cgroup	[no test files]
 ?   	github.com/lilong555/agentbox/internal/client	[no test files]
-ok  	github.com/lilong555/agentbox/internal/config	1.021s
-ok  	github.com/lilong555/agentbox/internal/egress	1.129s
-ok  	github.com/lilong555/agentbox/internal/executor	3.464s
+ok  	github.com/lilong555/agentbox/internal/config	1.033s
+ok  	github.com/lilong555/agentbox/internal/egress	1.136s
+ok  	github.com/lilong555/agentbox/internal/executor	3.466s
 ?   	github.com/lilong555/agentbox/internal/manager	[no test files]
 ?   	github.com/lilong555/agentbox/internal/network	[no test files]
-ok  	github.com/lilong555/agentbox/internal/policy	1.014s
+ok  	github.com/lilong555/agentbox/internal/policy	1.017s
 ?   	github.com/lilong555/agentbox/internal/protocol	[no test files]
-?   	github.com/lilong555/agentbox/internal/runtime	[no test files]
+ok  	github.com/lilong555/agentbox/internal/runtime	1.025s
 go vet ./...
 test -z "$(gofmt -l cmd internal tests)"
 CGO_ENABLED=0 go build -trimpath -o bin/agentbox ./cmd/agentbox

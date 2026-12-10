@@ -38,7 +38,13 @@ func (c *Client) Do(ctx context.Context, method, path string, in, out any) error
 		return err
 	}
 	r.Header.Set("Content-Type", "application/json")
-	resp, err := c.HTTP.Do(r)
+	requestClient := c.HTTP
+	if method == "POST" && path == "/v1/sandboxes" {
+		copy := *c.HTTP
+		copy.Timeout = 5 * time.Minute
+		requestClient = &copy
+	}
+	resp, err := requestClient.Do(r)
 	if err != nil {
 		return err
 	}

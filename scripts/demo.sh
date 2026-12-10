@@ -7,7 +7,7 @@ container=$(docker run -d --privileged --cgroupns=private \
   --mount "type=bind,src=$PWD,dst=/opt/agentbox" \
   agentbox-lab:local bash scripts/lab-entrypoint.sh)
 trap 'docker stop -t 60 "$container" >/dev/null 2>&1 || true; docker rm "$container" >/dev/null 2>&1 || true' EXIT
-for attempt in {1..100}; do
+for attempt in {1..600}; do
   if docker exec "$container" agentbox list >/dev/null 2>&1; then break; fi
   sleep .1
 done

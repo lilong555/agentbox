@@ -15,6 +15,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/distribution/reference"
 	"github.com/lilong555/agentbox/internal/cgroup"
 	"github.com/lilong555/agentbox/internal/config"
 	"github.com/lilong555/agentbox/internal/egress"
@@ -27,14 +28,16 @@ import (
 
 type entry struct {
 	protocol.Sandbox
-	Transport *http.Transport `json:"-"`
-	LastStats cgroup.Stats    `json:"last_host_stats"`
-	Failures  int             `json:"-"`
+	Transport  *http.Transport    `json:"-"`
+	LastStats  cgroup.Stats       `json:"last_host_stats"`
+	Failures   int                `json:"-"`
+	Exited     <-chan struct{}    `json:"-"`
+	WaitCancel context.CancelFunc `json:"-"`
 }
 type Manager struct {
 	mu      sync.Mutex
 	cfg     config.Config
-	runtime runtime.Runtime
+	runtime *runtime.Runtime
 	network network.Network
 	cgroup  cgroup.Manager
 	proxy   *egress.Proxy
@@ -63,10 +66,16 @@ func New(ctx context.Context, c config.Config, p *egress.Proxy) (m *Manager, err
 		f.Close()
 		return nil, fmt.Errorf("daemon already running: %w", err)
 	}
-	m = &Manager{cfg: c, runtime: runtime.Runtime{Config: c}, network: network.Network{Bin: c.CNIBin, State: c.StateDir, Subnet: c.Subnet, Port: c.ProxyPort}, cgroup: cgroup.Manager{Root: c.CgroupRoot}, proxy: p, boxes: map[string]*entry{}, lock: f, done: make(chan struct{})}
+	rt, err := runtime.New(ctx, c)
+	if err != nil {
+		f.Close()
+		return nil, err
+	}
+	m = &Manager{cfg: c, runtime: rt, network: network.Network{Bin: c.CNIBin, State: c.StateDir, Subnet: c.Subnet, Port: c.ProxyPort}, cgroup: cgroup.Manager{Root: c.CgroupRoot}, proxy: p, boxes: map[string]*entry{}, lock: f, done: make(chan struct{})}
 	defer func() {
 		if err != nil {
 			f.Close()
+			rt.Close()
 		}
 	}()
 	if err = m.cgroup.Prepare(); err != nil {
@@ -93,7 +102,13 @@ func New(ctx context.Context, c config.Config, p *egress.Proxy) (m *Manager, err
 			return nil, e
 		}
 		m.boxes[box.ID] = box
+		if box.RuntimeBackend == "" {
+			box.RuntimeBackend = "runsc"
+		}
 		if box.State != "stopped" && box.State != "oom_killed" {
+			if box.RuntimeBackend != c.RuntimeBackend {
+				return nil, fmt.Errorf("sandbox %s uses %s; start with its original backend to reclaim resources", box.ID, box.RuntimeBackend)
+			}
 			if err = m.stopLocked(box, "recovered"); err != nil {
 				return nil, err
 			}
@@ -137,10 +152,26 @@ func (m *Manager) save(e *entry) error {
 }
 
 func (m *Manager) Create(ctx context.Context, req protocol.Create) (out protocol.Sandbox, err error) {
+	ctx, cancel := context.WithTimeout(ctx, 5*time.Minute)
+	defer cancel()
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	if m.closed {
 		return out, errors.New("daemon shutting down")
+	}
+	image := req.Image
+	if m.cfg.RuntimeBackend == "runsc" && image != "" {
+		return out, errors.New("image selection requires the containerd backend")
+	}
+	if m.cfg.RuntimeBackend == "containerd" && image == "" {
+		image = m.cfg.Image
+	}
+	if image != "" {
+		parsed, parseErr := reference.ParseDockerRef(image)
+		if parseErr != nil {
+			return out, fmt.Errorf("invalid OCI image reference: %w", parseErr)
+		}
+		image = parsed.String()
 	}
 	networkPolicy := m.cfg.DefaultPolicy()
 	if req.NetworkPolicy != nil {
@@ -198,7 +229,7 @@ func (m *Manager) Create(ctx context.Context, req protocol.Create) (out protocol
 	}
 	id := hex.EncodeToString(b)
 	now := time.Now().UTC()
-	e := &entry{Sandbox: protocol.Sandbox{ID: id, State: "creating", CreatedAt: now, ExpiresAt: now.Add(time.Duration(req.TTLSeconds) * time.Second), Limits: req.Limits, NetworkPolicy: networkPolicy}}
+	e := &entry{Sandbox: protocol.Sandbox{ID: id, RuntimeBackend: m.cfg.RuntimeBackend, Image: image, State: "creating", CreatedAt: now, ExpiresAt: now.Add(time.Duration(req.TTLSeconds) * time.Second), Limits: req.Limits, NetworkPolicy: networkPolicy}}
 	if err = os.Mkdir(m.runtime.Dir(id), 0700); err != nil {
 		return
 	}
@@ -216,9 +247,6 @@ func (m *Manager) Create(ctx context.Context, req protocol.Create) (out protocol
 	if err = m.save(e); err != nil {
 		return
 	}
-	if err = m.cgroup.Create(id, req.Limits); err != nil {
-		return
-	}
 	var a network.Attachment
 	a, err = m.network.Setup(ctx, id)
 	if err != nil {
@@ -229,13 +257,13 @@ func (m *Manager) Create(ctx context.Context, req protocol.Create) (out protocol
 	if err = m.save(e); err != nil {
 		return
 	}
-	if err = m.runtime.Bundle(e.Sandbox); err != nil {
+	if err = m.runtime.Prepare(e.Sandbox); err != nil {
 		return
 	}
 	if err = m.proxy.Register(e.IP, e.NetworkPolicy); err != nil {
 		return
 	}
-	if err = m.runtime.Start(ctx, id); err != nil {
+	if err = m.runtime.Start(ctx, &e.Sandbox); err != nil {
 		return
 	}
 	e.Transport = m.transport(id)
@@ -262,6 +290,11 @@ func (m *Manager) Create(ctx context.Context, req protocol.Create) (out protocol
 		}
 	}
 	e.State = "running"
+	waitCtx, waitCancel := context.WithCancel(context.Background())
+	e.WaitCancel = waitCancel
+	if e.Exited, err = m.runtime.Wait(waitCtx, id); err != nil {
+		return
+	}
 	err = m.save(e)
 	out = snapshot(e)
 	return
@@ -358,6 +391,9 @@ func (m *Manager) stopLocked(e *entry, reason string) error {
 	}
 	journalErr := m.save(e)
 	m.proxy.Revoke(e.IP)
+	if e.WaitCancel != nil {
+		e.WaitCancel()
+	}
 	if e.Transport != nil {
 		e.Transport.CloseIdleConnections()
 	}
@@ -450,6 +486,12 @@ func (m *Manager) watch(ctx context.Context) {
 					continue
 				}
 			}
+			select {
+			case <-e.Exited:
+				_ = m.stopLocked(e, "runtime_exit")
+				continue
+			default:
+			}
 			c, cancel := context.WithTimeout(ctx, 2*time.Second)
 			state, err := m.runtime.State(c, e.ID)
 			cancel()
@@ -458,7 +500,7 @@ func (m *Manager) watch(ctx context.Context) {
 			} else {
 				e.Failures = 0
 			}
-			if state == "stopped" || e.Failures >= 3 {
+			if state == "stopped" || m.cfg.RuntimeBackend == "runsc" && e.Failures >= 3 {
 				_ = m.stopLocked(e, "runtime_exit")
 			}
 		}
@@ -479,5 +521,6 @@ func (m *Manager) Close() error {
 		}
 	}
 	errs = append(errs, m.lock.Close())
+	errs = append(errs, m.runtime.Close())
 	return errors.Join(errs...)
 }

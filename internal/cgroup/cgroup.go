@@ -11,7 +11,6 @@ import (
 	"time"
 
 	"github.com/lilong555/agentbox/internal/network"
-	"github.com/lilong555/agentbox/internal/protocol"
 )
 
 type Stats struct {
@@ -39,20 +38,6 @@ func (m Manager) Prepare() error {
 		return err
 	}
 	return os.WriteFile(filepath.Join(m.Root, "cgroup.subtree_control"), []byte("+cpu +memory +pids"), 0644)
-}
-func (m Manager) Create(id string, l protocol.Limits) error {
-	if !network.ValidID(id) {
-		return errors.New("invalid sandbox id")
-	}
-	if err := os.Mkdir(m.Path(id), 0755); err != nil {
-		return err
-	}
-	for _, v := range [][2]string{{"memory.max", strconv.FormatInt(l.MemoryBytes, 10)}, {"memory.swap.max", "0"}, {"memory.oom.group", "1"}, {"cpu.max", fmt.Sprintf("%d 100000", l.CPUMillis*100)}, {"pids.max", strconv.FormatInt(l.Pids, 10)}} {
-		if err := os.WriteFile(filepath.Join(m.Path(id), v[0]), []byte(v[1]), 0644); err != nil {
-			return err
-		}
-	}
-	return nil
 }
 func scalar(path string) uint64 {
 	b, _ := os.ReadFile(path)

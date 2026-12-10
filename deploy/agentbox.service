@@ -1,7 +1,7 @@
 [Unit]
 Description=Agentbox gVisor execution engine
-After=network-online.target
-Wants=network-online.target
+After=network-online.target containerd.service
+Wants=network-online.target containerd.service
 
 [Service]
 Type=simple

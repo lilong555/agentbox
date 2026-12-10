@@ -1,4 +1,9 @@
 {
+  "runtime_backend": "containerd",
+  "containerd_address": "/run/containerd/containerd.sock",
+  "containerd_namespace": "agentbox",
+  "snapshotter": "overlayfs",
+  "image": "docker.io/library/python:3.13-slim",
   "state_dir": "/var/lib/agentbox",
   "socket": "/run/agentbox/api.sock",
   "runsc": "/opt/gvisor/runsc",

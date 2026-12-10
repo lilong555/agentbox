@@ -47,3 +47,23 @@ func TestNetworkDefaults(t *testing.T) {
 		})
 	}
 }
+
+func TestRuntimeConfiguration(t *testing.T) {
+	c := Defaults()
+	if c.RuntimeBackend != "runsc" {
+		t.Fatal("legacy configuration changed backend")
+	}
+	c.RuntimeBackend = "containerd"
+	if err := c.Validate(); err != nil {
+		t.Fatal(err)
+	}
+	c.ContainerdNamespace = "../moby"
+	if c.Validate() == nil {
+		t.Fatal("invalid namespace accepted")
+	}
+	c = Defaults()
+	c.RuntimeBackend = "other"
+	if c.Validate() == nil {
+		t.Fatal("invalid backend accepted")
+	}
+}

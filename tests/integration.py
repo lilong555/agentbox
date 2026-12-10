@@ -13,9 +13,12 @@ import time
 import traceback
 from pathlib import Path
 from network_policy import run_network_policy_checks
+from containerd_runtime import run_containerd_checks
 
 SOCKET = "/run/agentbox/api.sock"
 ROOT = Path("/var/lib/agentbox")
+BACKEND = os.environ.get("AGENTBOX_LAB_BACKEND", "containerd")
+CTR = ["ctr", "--address", "/run/agentbox-containerd/containerd.sock", "--namespace", "agentbox"]
 
 class UnixHTTP(http.client.HTTPConnection):
     def connect(self):
@@ -133,6 +136,12 @@ def assert_clean(sid):
     mounts = Path("/proc/self/mountinfo").read_text()
     assert str(ROOT / "sandboxes" / sid / "work") not in mounts, "workspace mount leaked"
     assert not list((ROOT / "runsc").glob(sid + "*.state")), "runsc state leaked"
+    if BACKEND == "containerd":
+        for kind in ["containers", "tasks", "leases"]:
+            listing = subprocess.check_output(CTR + [kind, "list"], text=True)
+            assert sid not in listing, (kind, listing)
+        listing = subprocess.check_output(CTR + ["snapshots", "--snapshotter", "native", "list"], text=True)
+        assert sid not in listing, ("snapshot", listing)
     for lease in (ROOT / "ipam" / "agentbox").glob("*"):
         if lease.is_file():
             assert sid not in lease.read_text(errors="replace"), "IPAM lease leaked"
@@ -146,6 +155,18 @@ def main():
         before = time.monotonic()
         sid = create()
         results.append({"name": "sandbox_create", "seconds": time.monotonic()-before, "id": sid})
+        if BACKEND == "containerd":
+            info = api("GET", f"/v1/sandboxes/{sid}")
+            assert info["runtime_backend"] == "containerd" and info["image_digest"].startswith("sha256:"), info
+            runtime_info = json.loads(subprocess.check_output(CTR + ["containers", "info", sid], text=True))
+            assert runtime_info["Runtime"]["Name"] == "io.containerd.runsc.v1", runtime_info
+            cg = Path("/sys/fs/cgroup/agentbox") / sid
+            assert (cg/"memory.max").read_text().strip() == "536870912"
+            assert (cg/"memory.swap.max").read_text().strip() == "0"
+            assert (cg/"memory.oom.group").read_text().strip() == "1"
+            assert (cg/"pids.max").read_text().strip() == "256"
+            assert (cg/"cpu.max").read_text().strip() == "100000 100000"
+            results.append({"name": "containerd_task_and_oci_resources", "runtime": runtime_info["Runtime"]["Name"], "image_digest": info["image_digest"]})
         e, out = execute(sid, ["/bin/sh", "-c", "id; uname -a; echo hello-agentbox; echo stderr >&2"])
         assert e["code"] == 0 and "hello-agentbox" in out and "uid=10001" in out, (e, out)
         results.append({"name": "isolated_execution", "output": out})
@@ -294,12 +315,17 @@ print('setsid descendant reclaimed')
         direct = []
         for _ in range(10):
             t = time.monotonic()
-            subprocess.run(["/opt/gvisor/runsc", "--root=/var/lib/agentbox/runsc", "exec", sid, "/bin/true"], check=True, capture_output=True)
+            if BACKEND == "containerd":
+                command = CTR + ["tasks", "exec", "--exec-id", "baseline", sid, "/bin/true"]
+            else:
+                command = ["/opt/gvisor/runsc", "--root=/var/lib/agentbox/runsc", "exec", sid, "/bin/true"]
+            subprocess.run(command, check=True, capture_output=True)
             direct.append((time.monotonic()-t)*1000)
         results.append({"name": "repeated_calls", "calls": 30, "daemon_fd_before": fd_before,
                         "daemon_fd_after": fd_after, "executor_ms": durations,
                         "executor_p50_ms": statistics.median(durations),
-                        "runsc_exec_ms": direct, "runsc_exec_p50_ms": statistics.median(direct)})
+                        "runtime_exec_command": "ctr tasks exec" if BACKEND == "containerd" else "runsc exec",
+                        "runtime_exec_ms": direct, "runtime_exec_p50_ms": statistics.median(direct)})
 
         sess = api("POST", path, {"args": ["/bin/sh"], "pty": True, "timeout_ms": 30000}, 201)
         shell_path = path + "/" + sess["id"]
@@ -326,6 +352,8 @@ print('setsid descendant reclaimed')
         results.append({"name": "cleanup", "state": api("GET", f"/v1/sandboxes/{sid}")})
 
         results.extend(run_network_policy_checks(api, create, py, assert_clean))
+        if BACKEND == "containerd":
+            results.extend(run_containerd_checks(api, create, py, assert_clean, CTR, wait_state))
 
         sid = create(ttl_seconds=1)
         state = wait_state(sid, "stopped")
@@ -381,12 +409,15 @@ print('setsid descendant reclaimed')
                 daemon.kill()
                 daemon.wait()
         report = {"timestamp": time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
+                  "runtime_backend": BACKEND,
+                  "containerd": subprocess.check_output(["containerd", "--version"], text=True).strip() if BACKEND == "containerd" else None,
                   "platform": os.environ.get("AGENTBOX_LAB_PLATFORM", "ptrace"),
                   "runsc": subprocess.check_output(["/opt/gvisor/runsc", "--version"], text=True).strip(),
                   "kernel": os.uname().release, "binary_sha256": hashlib.sha256(Path("/usr/local/bin/agentbox").read_bytes()).hexdigest(),
                   "network_targets": "controlled HTTP/TLS fixture at 93.184.216.34 in the lab namespace",
                   "checks": results}
         Path("artifacts/integration.json").write_text(json.dumps(report, indent=2))
+        Path(f"artifacts/integration-{BACKEND}.json").write_text(json.dumps(report, indent=2))
         for state in (ROOT / "sandboxes").glob("*/state.json"):
             Path("artifacts/" + state.parent.name + "-state.json").write_bytes(state.read_bytes())
         for runtime_log in (ROOT / "sandboxes").glob("*/runsc.log*"):

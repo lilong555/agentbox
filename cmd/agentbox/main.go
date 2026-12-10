@@ -83,6 +83,7 @@ func run(args []string) (int, error) {
 		cpu := f.Int64("cpu-millis", 0, "")
 		pids := f.Int64("pids", 0, "")
 		ttl := f.Int("ttl", 0, "")
+		image := f.String("image", "", "OCI image reference for the containerd backend")
 		netFlags := addNetworkFlags(f)
 		if err := f.Parse(args[1:]); err != nil {
 			return 1, err
@@ -92,7 +93,7 @@ func run(args []string) (int, error) {
 		if err != nil {
 			return 1, err
 		}
-		err = c.Do(ctx, "POST", base, protocol.Create{Limits: protocol.Limits{MemoryBytes: *mem << 20, CPUMillis: *cpu, Pids: *pids}, TTLSeconds: *ttl, NetworkPolicy: spec}, &s)
+		err = c.Do(ctx, "POST", base, protocol.Create{Image: *image, Limits: protocol.Limits{MemoryBytes: *mem << 20, CPUMillis: *cpu, Pids: *pids}, TTLSeconds: *ttl, NetworkPolicy: spec}, &s)
 		if err == nil {
 			output(s)
 		}
@@ -398,7 +399,14 @@ func doctor(args []string) error {
 	}
 	checks := map[string]any{"root": os.Geteuid() == 0, "config": *path}
 	ok := os.Geteuid() == 0
-	for k, p := range map[string]string{"runsc": c.Runsc, "executor": c.Executor, "rootfs": c.RootFS, "cni_ptp": filepath.Join(c.CNIBin, "ptp"), "cni_ipam": filepath.Join(c.CNIBin, "host-local"), "cgroup_v2": "/sys/fs/cgroup/cgroup.controllers"} {
+	paths := map[string]string{"runsc": c.Runsc, "executor": c.Executor, "cni_ptp": filepath.Join(c.CNIBin, "ptp"), "cni_ipam": filepath.Join(c.CNIBin, "host-local"), "cgroup_v2": "/sys/fs/cgroup/cgroup.controllers"}
+	if c.RuntimeBackend == "runsc" {
+		paths["rootfs"] = c.RootFS
+	} else {
+		paths["containerd_socket"] = c.ContainerdAddress
+	}
+	checks["runtime_backend"] = c.RuntimeBackend
+	for k, p := range paths {
 		_, err := os.Stat(p)
 		checks[k] = err == nil
 		ok = ok && err == nil
