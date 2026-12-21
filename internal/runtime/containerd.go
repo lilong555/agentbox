@@ -7,6 +7,8 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"sync"
+	"syscall"
 	"time"
 
 	_ "github.com/containerd/cgroups/v3/cgroup1/stats"
@@ -26,6 +28,51 @@ import (
 
 const ownerLabel = "io.agentbox.owner"
 
+// Only active keys live here. A cancelled waiter leaves the holder's lease
+// alone. A subsequent creator rechecks the cache under its own context.
+type imageLocks struct{ held sync.Map }
+
+func (l *imageLocks) Lock(ctx context.Context, key string) error {
+	for ctx.Err() == nil {
+		wait, busy := l.held.LoadOrStore(key, make(chan struct{}))
+		if !busy {
+			return nil
+		}
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-wait.(chan struct{}):
+		}
+	}
+	return ctx.Err()
+}
+
+func (l *imageLocks) Unlock(key string) {
+	wait, _ := l.held.LoadAndDelete(key)
+	close(wait.(chan struct{}))
+}
+
+func (r Runtime) prepareImage(ctx context.Context, ref string) (containerd.Image, error) {
+	key := "ref:" + ref
+	if err := r.images.Lock(ctx, key); err != nil {
+		return nil, err
+	}
+	defer r.images.Unlock(key)
+	image, err := r.client.GetImage(ctx, ref)
+	if errdefs.IsNotFound(err) {
+		return r.client.Pull(ctx, ref, containerd.WithPullUnpack, containerd.WithPullSnapshotter(r.Config.Snapshotter),
+			containerd.WithUnpackOpts([]containerd.UnpackOpt{containerd.WithUnpackDuplicationSuppressor(r.images)}))
+	}
+	if err != nil {
+		return nil, err
+	}
+	unpacked, err := image.IsUnpacked(ctx, r.Config.Snapshotter)
+	if err == nil && !unpacked {
+		err = image.Unpack(ctx, r.Config.Snapshotter)
+	}
+	return image, err
+}
+
 func (r Runtime) ctx(ctx context.Context) context.Context {
 	return namespaces.WithNamespace(ctx, r.Config.ContainerdNamespace)
 }
@@ -39,21 +86,9 @@ func (r Runtime) startTask(ctx context.Context, s *protocol.Sandbox) error {
 		return err
 	}
 	imageStart := time.Now()
-	image, err := r.client.GetImage(leaseCtx, s.Image)
-	if errdefs.IsNotFound(err) {
-		image, err = r.client.Pull(leaseCtx, s.Image, containerd.WithPullUnpack, containerd.WithPullSnapshotter(r.Config.Snapshotter))
-	}
+	image, err := r.prepareImage(leaseCtx, s.Image)
 	if err != nil {
 		return fmt.Errorf("prepare image %s: %w", s.Image, err)
-	}
-	unpacked, err := image.IsUnpacked(leaseCtx, r.Config.Snapshotter)
-	if err != nil {
-		return err
-	}
-	if !unpacked {
-		if err = image.Unpack(leaseCtx, r.Config.Snapshotter); err != nil {
-			return err
-		}
 	}
 	s.ImageDigest = image.Target().Digest.String()
 	s.Startup.ImageMS = time.Since(imageStart).Milliseconds()
@@ -129,6 +164,28 @@ func (r Runtime) taskState(ctx context.Context, id string) (string, error) {
 	return string(status.Status), nil
 }
 
+// The runsc shim starts its exit waiter only after a successful Start.
+// A root task that failed to start can still report Created with a PID.
+// Kill it without waiting on an unarmed exit channel. Task.Delete then
+// rechecks its state, and a still-live task remains owned for cleanup retry.
+func killIfLive(ctx context.Context, p containerd.Process) error {
+	status, err := p.Status(ctx)
+	if err != nil || status.Status == containerd.Stopped {
+		return err
+	}
+	if status.Status == containerd.Created {
+		if p.Pid() == 0 {
+			return nil
+		}
+		err = p.Kill(ctx, syscall.SIGKILL, containerd.WithKillAll)
+		if errdefs.IsNotFound(err) || errdefs.IsFailedPrecondition(err) {
+			return nil
+		}
+		return err
+	}
+	return containerd.WithProcessKill(ctx, p)
+}
+
 func (r Runtime) deleteTask(ctx context.Context, id string) error {
 	ctx = r.ctx(ctx)
 	c, err := r.container(ctx, id)
@@ -141,7 +198,7 @@ func (r Runtime) deleteTask(ctx context.Context, id string) error {
 			return taskErr
 		}
 		if taskErr == nil {
-			if _, err = task.Delete(ctx, containerd.WithProcessKill); err != nil && !errdefs.IsNotFound(err) {
+			if _, err = task.Delete(ctx, killIfLive); err != nil && !errdefs.IsNotFound(err) {
 				return fmt.Errorf("delete task: %w", err)
 			}
 		}

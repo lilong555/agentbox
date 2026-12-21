@@ -22,6 +22,7 @@ import (
 type Runtime struct {
 	Config config.Config
 	client *containerd.Client
+	images *imageLocks
 }
 
 func New(ctx context.Context, c config.Config) (*Runtime, error) {
@@ -36,6 +37,7 @@ func New(ctx context.Context, c config.Config) (*Runtime, error) {
 			return nil, fmt.Errorf("connect containerd: %w", err)
 		}
 		r.client = client
+		r.images = &imageLocks{}
 	}
 	return r, nil
 }
