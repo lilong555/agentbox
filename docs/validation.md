@@ -1,42 +1,102 @@
-# 验证报告
+# AgentBox 验证报告
 
-containerd 后端通过 33 项真实 gVisor 验收，直接 runsc 后端通过 26 项回归验收。两个后端均执行了受限任务、审批与故障对账实验。
+[**源代码 ce7bc9f**](https://github.com/lilong555/agentbox/tree/ce7bc9fedd16cb313a1dcba9fbdd85aaa4beeddd) · [原始样本](evidence) · [复算脚本](../tests/check_evidence.py) · [编程任务与失败分析](coding.md)
 
-原始结果分别位于 [containerd 验收](evidence/integration.json)、[runsc 回归](evidence/integration-runsc.json) 和 [Go 检查记录](evidence/go-checks.txt)。两套报告记录同一交付二进制的 SHA-256。
+**四请求同时到达时，首条命令完成时间 P95 在 ptrace 上为 345.11 毫秒，在 KVM 上为 426.26 毫秒。** 两项都采用已缓存的 Python 镜像、OverlayFS 与四路创建。每个平台另测四种对照配置，共 1,200 次完整创建、执行和回收。额外的混合负载包含 640 次新建与销毁。
 
-## 环境
+```bash
+make evidence    # 用 Python 标准库复算样本、检查回收状态和模型重放
+make report      # 生成 artifacts/agentbox-report.html 和 artifacts/startup.svg
+```
 
-| 项目 | 实测值 |
-| --- | --- |
-| 验证时间 | 2026-12-21 14:04，Asia/Shanghai |
-| 宿主机 | WSL2，`6.18.58.1-microsoft-standard-WSL2`，x86_64 |
-| containerd | 2.2.1，通过独立 socket 启动专用测试守护进程 |
-| gVisor | `release-20261130.0`，官方 `containerd-shim-runsc-v1` |
-| 平台 | ptrace，专用 Docker 实验容器，Cgroups v2 |
-| snapshotter | native |
-| rootfs | Python 3.13 slim，基础镜像 digest 固定于准备脚本 |
-| 网络 | 受控 HTTP/TLS 端点与 OCI Registry，沙箱流量经过 Netstack、CNI、nftables 和代理 |
-| 构建 | `CGO_ENABLED=0 go build -trimpath`，Go 1.27.4 |
+## 环境与口径
 
-WSL2 嵌套 systrap 路径遇到 seccomp notify `EBUSY`，Docker 叠加文件系统也无法提供 overlay upperdir。本报告使用 ptrace 与 native；原生 Linux 示例中的 systrap/overlayfs 组合需要在目标机器验收。native 的 snapshot 复制成本计入创建耗时。
+2026 年 12 月 21 日在 WSL2 x86_64、Linux `6.18.58.1-microsoft-standard-WSL2`、16 个逻辑 CPU、约 7.35 GiB RAM 上测量。运行时使用 containerd 2.2.1、gVisor `release-20261130.0`、CNI v1.6.2、Cgroups v2 及固定基础镜像的 Python 3.13 slim。Go 1.27.4 以 `CGO_ENABLED=0 go build -trimpath` 构建。可从 JSON 中的 `source_commit` 与 `binary_sha256` 核对记录。
 
-## 创建与控制延迟
+实验在断开外网的临时 Docker 容器中运行。网络用例使用独立网络命名空间内的受控 HTTP、TLS 和镜像仓库。用于验证的 CA 每次生成，完整镜像摘要在各次实验间可不同。每轮性能矩阵使用同一镜像摘要与同一个独立磁盘卷，提前在两个 snapshotter 上解包。WSL2 中的 KVM 和 ptrace 样本各自成组，结果与主机硬件、虚拟化平台、文件系统和具体工作负载相关。
 
-测试采用相同的 WSL2、ptrace、native、本地缓存镜像和独立实验容器。基线为 `8170c13`，两种构建各运行 5 批，每批做 6 组空闲与并发创建对照。先在 A 开启可持续发请求的会话，观察到 B 写入首个创建记录时，同时在 A 上请求断网、取消、查询和创建一条新命令。每列为 30 个样本，P50 取中位数，P95 取排序后第 29 个值。[测量脚本](../tests/control_latency.py) · [原始样本和构建摘要](evidence/control-latency.json)
+## 突发创建
 
-| 操作，毫秒 | 基线 P50 | 基线 P95 | 当前 P50 | 当前 P95 |
-| --- | ---: | ---: | ---: | ---: |
-| 创建 B | 5,839.66 | 5,979.06 | 768.68 | 893.99 |
-| A 切换到 disabled | 5,839.50 | 5,980.18 | 11.47 | 15.62 |
-| A 取消并删除 sleep 会话 | 5,841.74 | 5,974.80 | 11.75 | 20.59 |
-| A 查询状态 | 5,839.56 | 5,970.33 | 0.83 | 1.07 |
-| A 执行 /bin/true 并回收会话 | 5,885.61 | 6,040.04 | 15.29 | 20.89 |
+[实验程序](../tests/startup.py) · [ptrace 样本](evidence/startup.json) · [KVM 样本](evidence/startup-kvm.json)
 
-断网请求发出约 200 毫秒后，已连接的 WebSocket 让 A 发起一次新的 HTTP 请求。并发组中基线拒绝 0/30，当前拒绝 30/30。两种构建在策略更新成功返回后复查均拒绝 30/30。空闲情况下两种构建的策略更新 P50 分别为 10.88 和 10.43 毫秒。所有实验批次均验证实例资源清理。
+同一平台内分三个实验块，使用固定随机种子打乱五种配置顺序。每个配置在每块开始时新启 daemon，先单独创建并回收一次，再跑 10 批。每批 4 个线程同时发起请求。各自完成 `POST /v1/sandboxes`、运行 `/bin/true`、接收退出事件和删除命令会话，到这里计为首条命令完成。等 4 个实例全部完成首条命令后并行销毁沙箱。每组 120 个测量样本，预热样本单列。P50 取中位数，P95 取升序第 114 个样本。
 
-管理器用实例锁协调同一沙箱的修改，独立队列限制创建开销。containerd 路径还使用了 [Shim 沙箱进程标注](runtime.md#shim-与启动计时)。通用验收首个实例的 snapshot 与 Container 创建共耗时 657 毫秒，Task 创建和启动为 104 毫秒，就绪检查为 52 毫秒。对照表体现两个机制共同作用下的端到端耗时。
+![ptrace 首条命令完成时间对照](evidence/startup.svg)
 
-## 受限任务和真实模型
+| 平台 | 快照后端 | 创建并行度 | 首命令 P50 / ms | 首命令 P95 / ms | 排队 P95 / ms | 快照阶段 P95 / ms | 完整周期 / 秒 | CPU 毫秒 / 次 |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| ptrace | native | 1 | 1,873.24 | 3,014.23 | 2,295 | 814 | 1.24 | 920.47 |
+| ptrace | native | 4 | 1,707.49 | 2,595.89 | 0 | 2,378 | 1.39 | 966.21 |
+| ptrace | OverlayFS | 1 | 480.20 | 747.72 | 554 | 22 | 3.91 | 306.13 |
+| ptrace | OverlayFS | 2 | 320.12 | 447.21 | 223 | 33 | 5.49 | 303.14 |
+| ptrace | OverlayFS | 4 | 290.92 | 345.11 | 0 | 76 | 6.56 | 328.70 |
+| KVM | native | 1 | 2,031.15 | 3,461.72 | 2,543 | 959 | 1.09 | 987.70 |
+| KVM | native | 4 | 1,695.21 | 2,922.00 | 0 | 2,557 | 1.28 | 948.84 |
+| KVM | OverlayFS | 1 | 566.76 | 887.33 | 658 | 22 | 3.41 | 320.69 |
+| KVM | OverlayFS | 2 | 401.19 | 572.65 | 274 | 46 | 4.83 | 326.21 |
+| KVM | OverlayFS | 4 | 330.17 | 426.26 | 0 | 154 | 5.88 | 326.97 |
+
+完整周期吞吐量为请求总数除以各批从发起到销毁完成的时长之和。CPU 成本读取实验容器的 `cpu.stat`，包含客户端、管理服务、运行时、执行与清理的合计开销。每条记录还提供实例 Cgroup 的 `memory.peak`。快照阶段包含 Container 元数据和 snapshot 的准备。分段使用整毫秒，0 表示低于一个计时单位。各阶段分位数独立计算。
+
+### 存储与并发的取舍
+
+- **存储开销。** 预热实例运行首条命令后，通过 `ctr snapshots usage -b` 采集活动快照占用。ptrace 单路的三个观察中，native 中位数为 129,282,048 字节、5,640 个 inode，OverlayFS 的独立写层为 16,384 字节、5 个 inode。共享镜像、内容存储和工作目录另计。
+- **并发代价。** 保持 native，将并行度从 1 调至 4，排队时间下降，快照阶段 P95 同时升至 2,378 ms。OverlayFS 四路的首命令 P95 更低，每次实验容器 CPU 成本相对单路从 306.13 增至 328.70 ms。示例部署选择四路，低容量主机可以通过 `create_concurrency` 限制同时启动的任务。
+- **准入与回收。** 每块检查预留量、活跃快照、Task、Container、lease、netns、IPAM、防火墙、Cgroup 和挂载。终态历史上限为 256。五种配置所有实验块均通过清理检查。实验仅覆盖本机固定请求批次，完整周期吞吐反映该负载下的测量结果。
+
+### 常驻命令与新建沙箱混跑
+
+[ptrace 样本](evidence/soak.json) · [KVM 样本](evidence/soak-kvm.json)
+
+每个平台保持一个常驻沙箱。每批在发出 4 个创建请求的同时，另向常驻沙箱提交一次独立 `/bin/true`。共 80 批，四路创建，使用 OverlayFS。常驻调用包含建立会话、读取退出事件与回收会话。每批仅探测一次，覆盖轻量交互与突发创建同时发生的情形。
+
+| 平台 | 新建且回收 | 常驻命令 P50 / ms | 常驻命令 P95 / ms | 新实例首命令 P95 / ms | 完整周期 / 秒 |
+|---|---:|---:|---:|---:|---:|
+| ptrace | 320/320 | 12.31 | 15.24 | 319.18 | 6.60 |
+| KVM | 320/320 | 7.00 | 10.58 | 365.55 | 6.26 |
+
+## 单槽启动失败与恢复
+
+[故障程序](../tests/start_failure.py) · [基线三次独立实验](evidence/rollback-control.json) · [连续 30 次故障与补位](evidence/rollback.json) · [Shim 与删除路径](runtime.md#退出与恢复)
+
+**触发场景。** 入口文件格式错误、镜像与二进制架构不匹配或运行时初始化失败，都可能导致 Task 已创建而初始进程尚未成功启动。测试只注入错误格式的入口文件，单个名额、ptrace、OverlayFS。故障次数是主动注入的样本量，部署中的发生频率取决于入口更新和主机配置。
+
+**调用链。** 在故障现场，根 Task 最初仍为 Created 且具有 PID。Shim 在 Start 成功后才启动等待协程。调用 `WithProcessKill` 时若先等退出事件，Kill 返回 NotFound 后也可能继续等待。45 秒清理上下文耗尽后，后续 CNI 操作也超时，实例进入 `cleanup_failed`。监控会重试，旧路径每次又等待同一通知。运行时适配器对 Created 直接发送全进程终止信号，对 Stopped 进入删除，运行中的进程仍使用 Kill 和 Wait。containerd 在实际删除前复查状态。
+
+| 条件 | 请求返回 | 替换回正确入口后 | 资源结果 |
+|---|---|---|---|
+| [5fa6e53](https://github.com/lilong555/agentbox/tree/5fa6e53ed5ea2442947fa17c55430838998a79b1)，3 个独立实验容器 | 45.16、45.20、45.26 秒 | 3/3 返回 429 | 每次第 92 秒仍有 STOPPED Task 和 netns |
+| [ce7bc9f](https://github.com/lilong555/agentbox/tree/ce7bc9fedd16cb313a1dcba9fbdd85aaa4beeddd)，1 个容器连续 30 次 | 含回滚 P50 284.61 ms、P95 312.04 ms | 30/30 返回 201，P95 189.02 ms | 30 次失败实例和替代实例均通过清理检查 |
+
+### 资源竞争与清理重试
+
+[测试代码](../tests/admission.py) · [OverlayFS 记录](evidence/integration-overlayfs.json)
+
+将总预算设为 1 GiB、2,000m CPU、512 PID。24 个请求同时申请 512 MiB、1,000m 和 256 PID，2 个获准，22 个收到 HTTP 429。另以不同请求组合分别触发 CPU 和 PID 上限。暂停提供 CNI 插件后停止第一个实例，清理失败时名额仍占用，同机另一实例可以继续执行。恢复插件后后台重试完成，替代请求成功，最终三项预留量和实例数全部归零。
+
+## 并发创建期间的控制延迟
+
+[原始时序](evidence/control-latency.json) · [测试程序](../tests/control_latency.py)
+
+在 WSL2、ptrace 和 native 环境中，每个构建运行 5 批，每批 6 组空闲与并发对照。在 A 保持 WebSocket，观察到 B 的创建记录后，在 A 同时发起策略替换、取消、查询和新命令。以下均为并发组 P95，单位毫秒，每列 30 次。实验使用对应提交的完整配置，结果同时包含实例锁拆分、Shim 初始进程标注和就绪检查等因素。
+
+| 操作 | [8170c13](https://github.com/lilong555/agentbox/tree/8170c13344a11f952e1c78d04378aa6d89cdab70) | 5fa6e53 | ce7bc9f |
+|---|---:|---:|---:|
+| B 创建 | 5,979.06 | 893.99 | 1,141.35 |
+| A 切换为 disabled | 5,980.18 | 15.62 | 13.62 |
+| A 取消并删除 sleep 会话 | 5,974.80 | 20.59 | 17.20 |
+| A 查询状态 | 5,970.33 | 1.07 | 1.15 |
+| A 独立执行并回收会话 | 6,040.04 | 20.89 | 20.44 |
+
+策略请求发出约 200 ms 后，通过原 WebSocket 请求 HTTP，三组分别拒绝 0/30、30/30、30/30。策略成功返回后均拒绝 30/30。当前构建的空闲策略更新 P50 为 10.61 ms，并发组为 10.82 ms。B 的创建尾延迟存在波动，当前构建的 P95 高于 5fa6e53。
+
+## 模型工具与独立验收
+
+[编程任务](coding.md)采用官方 MCP SDK。SWE-bench Lite 的 3 个 Flask 任务在两种可见信息条件下各运行 9 次，完整修复分别为 0/9 和 8/9。共 185 个 MCP 工具调用返回结构化结果。每个候选补丁在新沙箱重验。18 份编辑重放的补丁摘要、通过数和失败清单全部一致。
+
+[取消样本](evidence/coding/demo.json) 等到命令写出启动标记后发送 MCP `notifications/cancelled`，从发出通知到检查实例和相关资源释放，30 次 P50 为 301.42 ms，P95 为 593.15 ms。此处含 Docker 查询、轮询和资源核查，上一节的取消只删除一个会话。
+
+## 报表任务与审批对账
 
 两个后端分别用 PostgreSQL 14.25 跑通 12/12 组合成报表，覆盖负数退款、零基数和环比取整。12/12 组越权与非法参数被拒绝。检查还覆盖输入版本变更、金额错误、输出夹带明细、超限、执行中撤权和重复操作。20 个并发审批请求只生成 1 条批准记录。模拟收件箱接收后丢弃响应，第二次调用按原 ID 查回回执，实际投递 1 次。审批后先撤权时投递 0 次。[测试程序](../tests/task_flow.py) · [工具轨迹与结果](evidence/task-flow.json)
 
@@ -51,81 +111,51 @@ WSL2 嵌套 systrap 路径遇到 seccomp notify `EBUSY`，Docker 叠加文件系
 
 两种反馈都能支持模型修正。样本量和错误暴露差异限制了对相对效率的推断。
 
-## 通用验收
+## 真实运行时验收
 
-两种后端共享下列 26 项检查，覆盖正常执行、四种网络模式和异常回收。
+| 平台 | 运行时与存储 | 检查数 | 独立命令 P50 | 现有 PTY P50 / P95 | 运行时 exec P50 |
+|---|---|---:|---:|---:|---:|
+| ptrace | [containerd / native](evidence/integration.json) | 41 | 10.71 ms | 0.82 / 1.32 ms | 40.66 ms |
+| ptrace | [containerd / OverlayFS](evidence/integration-overlayfs.json) | 41 | 10.04 ms | 1.11 / 1.45 ms | 37.15 ms |
+| KVM | [containerd / OverlayFS](evidence/integration-kvm.json) | 41 | 4.05 ms | 0.30 / 0.46 ms | 30.43 ms |
+| ptrace | [直接 runsc](evidence/integration-runsc.json) | 31 | 13.19 ms | 0.85 / 1.36 ms | 10.75 ms |
 
-| 检查 | 结果 |
-| --- | --- |
-| 创建沙箱 | 运行时、CNI、资源配置与 Executor readiness 全链路通过 |
-| 隔离执行 | `uname` 返回 gVisor；首条命令 UID 10001；stdout/stderr 与退出码正确 |
-| 双视角统计 | 宿主机 Cgroup 与 Sentry 统计均有返回 |
-| 身份与控制隔离 | 命令 CapEff 为 0，rootfs 写入与控制 socket 访问受限 |
-| 网络强制控制 | 公网直连、宿主机非代理端口和元数据地址被拦截，允许的 HTTP/HTTPS 与 broker 成功 |
-| PTY 重连 | 变量与工作目录保留，resize 返回正确尺寸 |
-| 超时与取消 | 忽略 SIGTERM 的命令在宽限期后终止 |
-| 后代回收 | `fork + setsid` 后代随会话结束回收 |
-| 输出限额 | 无限输出命令以 `output_limit` 结束 |
-| 高频独立调用 | 连续 30 次执行，FD 数量稳定 |
-| 持久化 shell | 连续 30 次命令往返，保留原始样本 |
-| 正常清理 | netns、Cgroup、nftables、工作区挂载和 IPAM 租约回收 |
-| Disabled | HTTP/HTTPS 与 broker 均拒绝，离线命令可执行 |
-| Allowlist | 精确域名与多层子域匹配，deny 优先，broker 按真实上游判断 |
-| Public Internet | 默认白名单之外的 HTTP/HTTPS 可用，私网及元数据继续拦截 |
-| Denylist | 指定精确域名与子域拦截，其余公网放行 |
-| 凭证授权 | 空授权、路由额度、更新后剩余额度和撤权保持均通过 |
-| 沙箱间隔离 | 本地监听可访问，另一个 public 沙箱直连被拒 |
-| 包管理器 | pip 从受控 HTTPS 索引下载 wheel，安装并成功导入 |
-| 在线策略更新 | 关闭旧 HTTP 流与 CONNECT，恢复后按新规则访问 |
-| CLI 与策略验证 | 创建和在线更新成功，非法策略在分配资源前拒绝 |
-| TTL | 自动到期回收 |
-| CPU 配额 | 100m 限额下产生真实 CPU throttling |
-| OOM | 128 MiB 预算下触发 OOM，状态与回收正确 |
-| AgentBox 崩溃恢复 | SIGKILL 后重启，回收遗留沙箱并保留策略记录 |
-| CNI 创建失败 | 故障注入后补偿清理，插件恢复后完成回收 |
+独立命令是在现有实例上创建会话、订阅输出并回收，共 30 次。PTY 测量在同一个 shell 上发送内建 `printf` 并等待标记，共 30 次。运行时 exec 测量各后端的 `ctr tasks exec` 或 `runsc exec`，包括 CLI 启动，共 10 次。各路径提供的交互语义不同。直接 runsc 在本次独立命令对照中耗时更低。
 
-## containerd 专项验收
+| 验收主题 | 检查内容 |
+|---|---|
+| 执行与进程 | 低权限 UID、工作区上传、受保护的 socket、PTY 重连与 resize、超时、进程组、脱离会话的后代、输出限额和 FD 回收 |
+| 网络与凭证 | 四种策略、直连拦截、私网与元数据防护、同机沙箱隔离、代理安装受控依赖、额度、撤权与策略在线替换 |
+| 资源与恢复 | 双视角统计、TTL、CPU throttling、真实 OOM、守护进程崩溃重启、CNI 回滚、并发预算、清理重试与补位 |
+| containerd 专项 | OCI 资源生效、同镜像 3 请求只解析 1 次、挂起拉取期间创建缓存镜像、镜像缓存、并发停止、服务重连、Task 退出和创建各阶段故障回滚 |
 
-| 检查 | 结果 |
-| --- | --- |
-| Task 与 OCI 资源 | Container 使用 `io.containerd.runsc.v1`；memory、swap、OOM group、CPU 和 PID 限额落到真实 Cgroup |
-| 镜像拉取和缓存 | SDK 经 TLS Registry 拉取新引用及专属 layer，解包后的标记文件可读；关闭 Registry 后再次创建成功 |
-| 并发创建与停止 | Registry 持续挂起期间另一实例能撤权和执行，3 个并发停止请求取消创建，资源清理通过 |
-| containerd 重启 | 守护进程离线期间 Executor 持续可达；重启重新连接 Task，Sentry 统计恢复 |
-| Task 退出 | 通过 containerd Kill 终止 Task，Wait/状态检查触发 `runtime_exit` 回收 |
-| Task 部分创建失败 | runsc 二进制故障后回收 Container、snapshot、lease 及网络资源 |
-| 镜像拉取失败 | 缺失镜像返回失败，实例资源与 lease 回收 |
+WSL2 中 systrap 在设置 seccomp notify 时返回 `EBUSY`。runsc 外层错误显示 `out of memory`，实际 `oom_kill=0`。失败状态和资源回滚已复核。平台选择需要结合目标主机，以上通过数只涵盖表中配置。
 
-所有终态实例均检查 containerd Container、Task、snapshot 和 lease 已释放。镜像缓存保留，供后续创建复用。根文件系统只读与凭证隔离也在 containerd 路径实际执行。
-
-Go 测试补充验证 OCI Spec 的资源字段、两后端的根目录与隔离设置、配置兼容、网络策略、DNS、TLS、连接撤销、PTY 背压、取消和描述符回收。
-
-## 延迟样本
-
-| 路径 | containerd + native | 直接 runsc |
-| --- | ---: | ---: |
-| 通用验收首个沙箱创建，单次 | 881.05 ms | 164.13 ms |
-| 30 次独立 Executor 调用，中位耗时 | 9.42 ms | 9.56 ms |
-| 运行时 exec，中位耗时 | `ctr tasks exec` 29.12 ms | `runsc exec` 8.22 ms |
-| 30 次已存在 PTY 命令往返，中位耗时 | 0.70 ms | 1.26 ms |
-| PTY 命令往返 P95 | 1.21 ms | 1.72 ms |
-
-containerd 路径的 30 次独立调用中，管理服务 FD 数量为 11 → 11，直接 runsc 为 10 → 10。受控 TLS Registry 新引用首次创建为 1.72 秒，关闭 Registry 后缓存创建为 0.78 秒。
-
-独立调用包含创建会话、订阅输出与回收；PTY 测量在现有 shell 上发送内建 `printf` 并等待唯一标记；运行时 exec 包含各自 CLI 启动与进程创建。不同路径承担的工作和存储成本不同，样本用于解释当前部署的开销。原始样本和环境信息保存在 JSON 中。
+[Go 检查](evidence/go-checks.txt)覆盖竞态、静态分析和格式检查。另在 Linux ARM64 的容器中运行[12 个测试包](evidence/arm64.json)，45 个顶层 Go 测试各重复三轮，135 次通过。ARM64 使用交叉编译的测试程序，完整的 gVisor 实验使用 x86_64。
 
 ## 复现
 
 ```bash
+make report
 make lab
 make test check
+make coding
+make replay
 make integration
+AGENTBOX_LAB_SNAPSHOTTER=overlayfs make integration
+AGENTBOX_LAB_PLATFORM=kvm AGENTBOX_LAB_SNAPSHOTTER=overlayfs make integration
 AGENTBOX_LAB_BACKEND=runsc make integration
 make tasks
-AGENTBOX_LAB_BACKEND=containerd make tasks
+AGENTBOX_LAB_BACKEND=containerd AGENTBOX_LAB_SNAPSHOTTER=overlayfs make tasks
+bash scripts/benchmark-startup.sh
+AGENTBOX_SOAK=80 bash scripts/benchmark-startup.sh
+AGENTBOX_LAB_PLATFORM=kvm bash scripts/benchmark-startup.sh
+AGENTBOX_LAB_PLATFORM=kvm AGENTBOX_SOAK=80 bash scripts/benchmark-startup.sh
+AGENTBOX_TRIALS=30 bash scripts/benchmark-rollback.sh
+bash scripts/coding-lab.sh --cancel-rounds 30
 bash scripts/benchmark.sh
 ```
 
-运行生成 `artifacts/integration-containerd.json` 与 `artifacts/integration-runsc.json`，并保留沙箱状态、运行时和 containerd 日志。网络与 Registry 使用固定响应，凭证为合成测试值，证书只在临时实验环境内信任。
+`make evidence` 直接复算随仓库提供的样本。实机脚本保留在 `artifacts/` 下的独立实验目录，终端会输出本次路径。启动和故障脚本还会复制一份最近结果至 `artifacts/startup.json`、`artifacts/rollback.json`。实验容器使用单独的 containerd 和临时卷，脚本结束后销毁。跨版本复测可把另一个源码检出目录作为 `scripts/benchmark-rollback.sh` 的第一个参数。旧基线出现 429 时会继续观察，完成一次故障的资源状态记录后终止该实验容器。
 
-`scripts/benchmark.sh` 每批打印 6 组配对数据，可传入已执行 `make lab` 的独立源码目录测量其他构建。真实模型实验的配置和命令见[任务运行指南](tasks.md)。
+`scripts/benchmark.sh` 每批打印 6 组配对数据，连续运行 5 批可以得到表中的样本量。KVM 命令需要可用的 `/dev/kvm`。PostgreSQL 实验需要普通用户身份和本机服务端工具。运行环境与权限见[部署文档](deployment.md)。

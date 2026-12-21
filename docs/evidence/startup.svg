@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 928 350" width="928" height="350" role="img" aria-labelledby="title desc">
+  <title id="title">创建请求发出至首条命令完成的延迟</title>
+  <desc id="desc">同机对比不同快照后端及创建并行度，单位为毫秒。每批四个请求，每种配置一百二十次。</desc>
+  <style>text{font:15px system-ui,'Microsoft YaHei',sans-serif;fill:#173241}.n{text-anchor:end;font-variant-numeric:tabular-nums}.title{font-size:20px;font-weight:700}.note{font-size:13px;fill:#526976}</style>
+  <rect x=".5" y=".5" width="927" height="349" rx="14" fill="#fbfdfc" stroke="#ccdbde"/>
+  <text x="32" y="37" class="title">首条命令完成时间</text>
+  <text x="32" y="65" class="note">WSL2 · ptrace · 缓存镜像 · 每批 4 个请求 · 每种配置 120 次</text>
+  <rect x="706" y="53" width="13" height="12" rx="2" fill="#086b70"/>
+  <text x="790" y="64" class="n">P50 / ms</text>
+  <rect x="812" y="53" width="13" height="12" rx="2" fill="#b8d8da"/>
+  <text x="896" y="64" class="n">P95 / ms</text>
+  <path d="M32 78H896M32 312H896" stroke="#d2e1e2"/>
+  <g transform="translate(0,104)">
+    <text x="32" y="5">native · 1 路</text>
+    <rect x="174" y="-10" width="520.00" height="20" rx="3" fill="#b8d8da"/>
+    <rect x="174" y="-10" width="323.16" height="20" rx="3" fill="#086b70"/>
+    <text x="790" y="5" class="n">1,873.24</text><text x="896" y="5" class="n">3,014.23</text>
+  </g>
+  <g transform="translate(0,150)">
+    <text x="32" y="5">native · 4 路</text>
+    <rect x="174" y="-10" width="447.83" height="20" rx="3" fill="#b8d8da"/>
+    <rect x="174" y="-10" width="294.57" height="20" rx="3" fill="#086b70"/>
+    <text x="790" y="5" class="n">1,707.49</text><text x="896" y="5" class="n">2,595.89</text>
+  </g>
+  <g transform="translate(0,196)">
+    <text x="32" y="5">OverlayFS · 1 路</text>
+    <rect x="174" y="-10" width="128.99" height="20" rx="3" fill="#b8d8da"/>
+    <rect x="174" y="-10" width="82.84" height="20" rx="3" fill="#086b70"/>
+    <text x="790" y="5" class="n">480.20</text><text x="896" y="5" class="n">747.72</text>
+  </g>
+  <g transform="translate(0,242)">
+    <text x="32" y="5">OverlayFS · 2 路</text>
+    <rect x="174" y="-10" width="77.15" height="20" rx="3" fill="#b8d8da"/>
+    <rect x="174" y="-10" width="55.23" height="20" rx="3" fill="#086b70"/>
+    <text x="790" y="5" class="n">320.12</text><text x="896" y="5" class="n">447.21</text>
+  </g>
+  <g transform="translate(0,288)">
+    <text x="32" y="5">OverlayFS · 4 路</text>
+    <rect x="174" y="-10" width="59.54" height="20" rx="3" fill="#b8d8da"/>
+    <rect x="174" y="-10" width="50.19" height="20" rx="3" fill="#086b70"/>
+    <text x="790" y="5" class="n">290.92</text><text x="896" y="5" class="n">345.11</text>
+  </g>
+  <text x="32" y="336" class="note">包含创建、执行 /bin/true、读取退出事件与回收会话。沙箱销毁单独计时。</text>
+</svg>

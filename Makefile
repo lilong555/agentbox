@@ -1,4 +1,4 @@
-.PHONY: build test check lab integration tasks coding flask replay demo clean
+.PHONY: build test check evidence report lab integration tasks coding flask replay demo clean
 build:
 	CGO_ENABLED=0 go build -trimpath -o bin/agentbox ./cmd/agentbox
 	CGO_ENABLED=0 go build -trimpath -o bin/task-runner ./cmd/task-runner
@@ -9,6 +9,10 @@ check:
 	go vet ./...
 	test -z "$$(gofmt -l cmd internal tests)"
 	python3 -m unittest discover -s tests -p 'test_*.py'
+evidence:
+	python3 tests/check_evidence.py
+report: evidence
+	python3 scripts/report.py
 lab:
 	bash scripts/prepare-lab.sh
 integration: build

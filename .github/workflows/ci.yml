@@ -14,6 +14,6 @@ jobs:
         with:
           go-version: ${{ matrix.go }}
           cache: true
-      - run: make test check build
+      - run: make test check build report
       - run: for script in scripts/*.sh; do bash -n "$script"; done
-      - run: python3 -m py_compile tests/*.py examples/*.py
+      - run: python3 -m py_compile tests/*.py examples/*.py scripts/*.py

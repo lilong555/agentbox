@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>AgentBox · 沙箱执行实验</title>
+<style>
+:root{--ink:#112f39;--sub:#49666d;--muted:#68818a;--line:#d6e2e3;--green:#086760;--light:#e4f4ee;--rust:#9b431a}
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6f5;color:var(--ink);font:15px/1.65 system-ui,"Noto Sans CJK SC","Microsoft YaHei",sans-serif}
+[hidden]{display:none!important}
+body,button,select{font-variant-numeric:tabular-nums}
+header{background:#102f39;color:white}
+.wrap{width:min(1120px,92%);margin:auto}
+header .wrap,.row,.tabs,.toggle,.brand{display:flex;align-items:center}
+header .wrap,.row{justify-content:space-between;gap:14px}
+header .wrap{min-height:70px}
+.brand{gap:12px;font-size:21px;font-weight:700;letter-spacing:-.3px}
+.brand small{font-size:15px;font-weight:400;color:#cfdee0;padding-left:13px;border-left:1px solid #61777c}
+header a{font-size:14px;color:#d0e4e4;text-decoration:none}
+a{color:var(--green);text-underline-offset:4px}
+.tabs{gap:28px;border-bottom:1px solid #c7d6d7;margin-bottom:29px}
+button,select{font:inherit;cursor:pointer;color:inherit;border:0;background:transparent}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #dea135;outline-offset:3px}
+.tabs button{font-size:16px;font-weight:600;border-bottom:3px solid transparent;padding:17px 1px 13px;color:#596f77}
+.tabs button[aria-pressed=true]{border-color:var(--green);color:var(--green)}
+.toggle{gap:3px;background:#dee8e7;padding:4px;border-radius:10px;flex:none;white-space:nowrap}
+.toggle button{font-size:14px;padding:5px 15px;border-radius:7px;color:#526870}
+.toggle button[aria-pressed=true]{background:white;color:#123c40;box-shadow:0 1px 3px #092f331a;font-weight:650}
+h1,h2,p,dl,dd{margin:0}
+h1{font-size:29px;line-height:1.4;letter-spacing:-.7px}
+h2{font-size:17px;line-height:1.55;font-weight:650}
+p,.note,.lead{color:var(--sub)}
+.lead{margin-top:6px}
+.note{font-size:13px}
+.layout{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(255px,1fr);gap:17px;margin-top:22px}
+.card,.tiles{background:white;border:1px solid var(--line);border-radius:15px}
+.card{padding:22px 23px}
+.card>p{margin-top:10px}
+aside.card{background:#143b43;color:#fff;border-color:#143b43}
+aside .note,aside dt{color:#b9d6d5}
+aside b{font-size:32px;letter-spacing:-.6px;line-height:1.3}
+aside dl{margin-top:18px}
+dt{color:var(--muted)}
+aside dd{font-weight:600}
+aside dl .row{padding:9px 0;border-top:1px solid #ffffff26}
+aside .major{margin:18px 0}
+aside .row{font-size:14px}
+.chart{margin:18px 0}
+.bar{width:100%;display:grid;align-items:center;gap:11px;grid-template-columns:132px 1fr 77px;padding:12px 10px;border-radius:9px;text-align:left;font-size:14px;margin:4px 0}
+.bar b{text-align:right}
+.bar:hover,.bar[aria-pressed=true]{background:#eaf5f1}
+.track,.fill{display:block;height:19px;border-radius:4px}
+.track{background:#edf2f1}
+.fill{background:#7e9ca4;min-width:1px}
+.fill.overlay{background:#159183}
+.bar[aria-pressed=true] .fill{background:#075e57}
+.bar[aria-pressed=true]{color:var(--green);font-weight:700;box-shadow:inset 3px 0 0 #086760}
+.bar em{font-style:normal;color:var(--muted);font-size:12px;margin-left:5px}
+select{max-width:100%;padding:5px 10px;border-radius:8px;border:1px solid #c2d5d7;font-size:14px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:16px;padding:20px 0}
+.tile{padding:0 23px}
+.tile+.tile{border-left:1px solid var(--line)}
+.tile b,.headline{display:block;font-size:26px;letter-spacing:-.5px;line-height:1.5}
+.tile .note{margin-top:3px}
+.small-label{display:block;font-size:13px;color:var(--sub);font-weight:500}
+footer{display:flex;gap:20px;justify-content:space-between;color:var(--sub);font-size:13px;padding:18px 0 24px}
+details{font-size:14px;color:var(--sub);margin-top:16px}
+summary{cursor:pointer;font-weight:600}
+details p{margin:9px 0}
+.matrix{width:100%;border-collapse:collapse;font-size:14px;margin:15px 0;text-align:left}
+th{font-weight:550;color:#536d76}
+td,th{padding:11px 8px;border-bottom:1px solid var(--line)}
+td:first-child,th:first-child{padding-left:0}
+.status{width:30px;height:30px;border-radius:7px;display:inline-grid;place-items:center;color:var(--green);background:#daf2e9;line-height:1;font-weight:650}
+.status.fail{background:#f8e5db;color:var(--rust)}
+.status[aria-pressed=true]{outline:2px solid currentColor;outline-offset:2px}
+.status+.status{margin-left:10px}
+ol{padding-left:22px;margin:18px 0}
+li{padding-left:4px;margin:11px 0}
+li::marker{color:var(--green);font-weight:700}
+.code{font:13px/1.55 ui-monospace,monospace;overflow-wrap:anywhere;color:#d1e7df;margin-top:12px}
+.events{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.events span{font-size:13px;background:#22535a;border-radius:4px;line-height:1.5;padding:3px 7px}
+.events .error{background:#92421e}
+.tag{background:var(--light);border-radius:6px;color:var(--green);padding:5px 11px;font-size:13px;font-weight:600}
+.faultbars{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));align-items:end;gap:3px;height:115px;border-bottom:1px solid var(--line);margin:12px 0}
+.faultbars i{display:block;background:#3a9489;border-radius:3px 3px 0 0}
+.faultbars i:hover{background:var(--ink)}
+@media(max-width:860px){.layout{grid-template-columns:1fr}.tile{padding:0 14px}.bar{grid-template-columns:123px 1fr 70px}.tile b{font-size:22px}}
+@media(max-width:600px){body{font-size:14px}.brand{font-size:18px;gap:9px}.brand small{display:none}.tabs{gap:20px;justify-content:space-between;margin-bottom:20px}.tabs button{font-size:15px}.wrap{width:93%}h1{font-size:23px}.row{gap:8px}.top{align-items:flex-start;flex-direction:column}.card{padding:16px}.card h2{font-size:16px}.layout{gap:12px;margin-top:15px}.bar{grid-template-columns:99px minmax(22px,1fr) 60px;gap:5px;font-size:12px;padding:10px 6px}.bar em{font-size:11px;margin-left:3px}.track,.fill{height:15px}.tile{padding:0 16px}.tiles{grid-template-columns:1fr;gap:16px}.tile+.tile{border:0;border-top:1px solid var(--line);padding-top:14px}.status{width:24px;height:25px}.status+.status{margin-left:5px}.matrix{font-size:12px}.matrix td,.matrix th{padding:11px 4px}.matrix td:first-child span{display:block}.toggle button{padding:5px 11px}footer{display:block}footer a{display:block;margin-top:8px}}
+@media print{header{print-color-adjust:exact}.tabs,.toggle{display:none}.card,aside,.tiles,.status,.fill{print-color-adjust:exact}.wrap{width:100%}body{background:white}}
+</style>
+<header><div class="wrap">
+  <div class="brand"><svg viewBox="0 0 36 36" width="33" height="33" aria-hidden="true"><path d="M18 2 33 10.5v15L18 34 3 25.5v-15z" fill="none" stroke="#73d1b3" stroke-width="2"/><path d="m3 10.5 15 8.6 15-8.6M18 19v15M10.5 6.2l15 8.7" fill="none" stroke="#73d1b3" stroke-width="2"/></svg>AgentBox <small>沙箱执行实验</small></div>
+  <a id="source" target="_blank" rel="noopener">查看源码 ↗</a>
+</div></header>
+<main class="wrap">
+  <nav class="tabs" aria-label="实验"><button aria-pressed="true" data-view="perf">启动性能</button><button aria-pressed="false" data-view="recovery">故障回收</button><button aria-pressed="false" data-view="coding">仓库修复</button></nav>
+  <section id="perf">
+    <div class="row top">
+      <h1>从创建请求到首条命令完成</h1>
+      <div class="toggle" aria-label="gVisor 平台"><button data-platform="ptrace" aria-pressed="true">ptrace</button><button data-platform="kvm" aria-pressed="false">KVM</button></div>
+    </div>
+    <p class="lead">WSL2 · 每批同时创建 4 个沙箱 · 每种配置 30 批 · 同一平台使用同一份缓存镜像</p>
+    <div class="layout">
+      <div class="card">
+        <div class="row top"><h2>延迟对照 <span class="note">/ 毫秒</span></h2>
+          <div class="row">
+            <select aria-label="计时区间" id="metric"><option value="first_exec_ms">首条命令完成</option><option value="create_ms">创建就绪</option><option value="queue_ms">创建排队</option><option value="snapshot_ms">快照及元数据</option><option value="stop_ms">沙箱销毁</option></select>
+            <div class="toggle"><button data-p="p50" aria-pressed="false">P50</button><button data-p="p95" aria-pressed="true">P95</button></div>
+          </div>
+        </div>
+        <div id="chart" class="chart"></div>
+        <p class="note">选择任意一行查看该配置。条形从零开始，越短表示延迟越低。并行度指同时处理创建请求的上限。</p>
+      </div>
+      <aside class="card" aria-live="polite"><h2 id="profile"></h2><div class="major"><div id="measurement" class="note"></div><b id="value"></b></div><dl id="breakdown"></dl><p class="note">分段分位数分别计算。快照用量取每个实验块预热时的单实例增量中位数。</p></aside>
+    </div>
+    <div class="tiles">
+      <div class="tile"><span class="small-label">创建、执行与销毁吞吐量</span><b id="cps"></b><p class="note">当前所选配置，每批 4 个沙箱</p></div>
+      <div class="tile"><span class="small-label">单次请求的实验容器 CPU 成本</span><b id="cpu"></b><p class="note">包含运行时、客户程序和清理</p></div>
+      <div class="tile"><span class="small-label">混合负载的常驻命令 P95</span><b id="resident"></b><p class="note" id="resident-note"></p></div>
+    </div>
+    <details><summary>计时与采样方法</summary><p>首条命令完成时间包含创建、运行 /bin/true、读取退出事件和回收命令会话。沙箱销毁单独计时。每种配置测 120 次，分三个实验块交错运行，每块先做一次独立预热。P50 取中位数，P95 用最近秩。排队 0 ms 表示整毫秒计数为零。</p></details>
+  </section>
+  <section id="recovery" hidden>
+    <div class="row top"><h1>入口进程启动失败，容量何时恢复？</h1><span class="tag">单机 · 单个名额</span></div>
+    <p class="lead">对已创建的 containerd Task 提供错误格式的入口文件，再换回正确文件申请新实例。</p>
+    <div class="layout">
+      <div class="card">
+        <h2>失败响应时间，含回滚</h2>
+        <div id="faultbars" class="faultbars"></div>
+        <div class="row note"><span>按执行顺序排列的 30 次注入</span><span id="max"></span></div>
+        <ol>
+          <li>创建成功后，runsc 加载入口失败。根任务可短暂保留 Created 状态与 PID。</li>
+          <li>Shim 在启动成功后才建立退出等待器。此时等待退出通知会耗尽整个 45 秒清理期限。</li>
+          <li>根据 Task 状态终止进程，交由 containerd 复查删除条件。清理成功后释放资源预留。</li>
+        </ol>
+      </div>
+      <aside class="card"><h2>健康请求重新获准</h2><div class="major"><b>30 / 30</b><div class="note">每次回滚后都可以立即申请新实例</div></div><dl id="fault-stats"></dl><p class="note">旧实现的三次独立实验在第 92 秒仍保留停止的 Task 和网络命名空间。</p></aside>
+    </div>
+    <div class="tiles">
+      <div class="tile"><span class="small-label">竞争两份预算</span><b id="admit"></b><p class="note">其余请求收到 HTTP 429</p></div>
+      <div class="tile"><span class="small-label">CNI 删除故障期间</span><b>继续占用配额</b><p class="note">相邻实例可继续运行命令</p></div>
+      <div class="tile"><span class="small-label">插件恢复后</span><b>自动重试</b><p class="note">最终内存、CPU 和 PID 预留归零</p></div>
+    </div>
+  </section>
+  <section id="coding" hidden>
+    <div class="row top"><h1>同一任务，模型拿到了哪些信息？</h1><span class="tag" id="model"></span></div>
+    <p class="lead">SWE-bench Lite 的 3 个 Flask 任务 · 每题每组 3 次 · 按指定测试是否全部通过计分</p>
+    <div class="layout">
+      <div class="card">
+        <h2>逐次查看验收结果</h2>
+        <table class="matrix"><thead><tr><th>任务</th><th>原始仓库</th><th>含回归测试</th></tr></thead><tbody id="cases"></tbody></table>
+        <p class="note">两组均提供 issue 和原始源码。第二组还提供公开回归测试和用例名。每格按顺序列出三次尝试，✓ 表示全部通过，× 表示存在失败用例。</p>
+        <p class="note">先运行原始仓库组，再运行回归测试组。结果来自 AgentBox 自定义环境下的小样本实验。</p>
+      </div>
+      <aside class="card" aria-live="polite"><h2 id="attempt"></h2><div class="major"><b id="passed"></b><div class="note" id="judge"></div></div>
+        <div id="errors" class="code"></div><div id="events" class="events"></div><p class="note">方块按工具调用顺序排列，运行命令旁的数字为进程退出码。</p>
+      </aside>
+    </div>
+    <div class="tiles">
+      <div class="tile"><span class="small-label">模型发起的 MCP 调用</span><b id="calls"></b><p class="note">排除结束操作与监督程序调用</p></div>
+      <div class="tile"><span class="small-label">编辑重放结果一致</span><b id="replayed"></b><p class="note">核对补丁摘要和逐项失败清单</p></div>
+      <div class="tile"><span class="small-label">模型实验回收沙箱</span><b id="released"></b><p class="note">包含校准、命令试跑和独立验收</p></div>
+    </div>
+  </section>
+  <footer><span>AgentBox · containerd 2.2.1 · gVisor 20261130 · Linux x86_64</span><a href="https://github.com/lilong555/agentbox/tree/main/docs/evidence" target="_blank" rel="noopener">原始实验记录 ↗</a></footer>
+</main>
+<script id="data" type="application/json">__REPORT_DATA__</script>
+<script>
+"use strict";
+const D=JSON.parse(document.getElementById("data").textContent)
+const node=id=>document.getElementById(id)
+const show=(id,text)=>{node(id).textContent=text}
+const fmt=x=>x.toLocaleString("zh-CN",{minimumFractionDigits:2,maximumFractionDigits:2})
+const ms=x=>fmt(x)+" ms"
+const percentile=(xs,p)=>[...xs].sort((a,b)=>a-b)[Math.ceil(xs.length*p)-1]
+function pairs(id,values){
+  node(id).replaceChildren()
+  for(const [name,value] of values){
+    const row=document.createElement("div"),key=document.createElement("dt"),v=document.createElement("dd")
+    row.className="row";key.textContent=name;v.textContent=value
+    row.append(key,v);node(id).append(row)
+  }
+}
+function choose(key,callback){
+  const buttons=document.querySelectorAll("[data-"+key+"]")
+  for(const btn of buttons)btn.onclick=()=>{
+    for(const other of buttons)other.setAttribute("aria-pressed",String(other===btn))
+    callback(btn.dataset[key])
+  }
+}
+show("source","源码 "+D.commit.slice(0,7)+" ↗")
+node("source").href="https://github.com/lilong555/agentbox/tree/"+D.commit
+choose("view",name=>document.querySelectorAll("section").forEach(s=>s.hidden=s.id!==name))
+let platform="ptrace",q="p95",selected="overlayfs-4"
+function render(){
+  const rows=D[platform].profiles, metric=node("metric").value
+  const max=Math.max(...Object.values(rows).map(row=>row[metric][q]),1)
+  node("chart").replaceChildren()
+  for(const [key,stats] of Object.entries(rows)){
+    const [store,n]=key.split("-")
+    const btn=document.createElement("button")
+    btn.className="bar";btn.setAttribute("aria-pressed",String(selected===key))
+    btn.innerHTML='<span>'+(store==="native"?"native":"OverlayFS")+'<em>'+n+' 路</em></span><span class="track"><i class="fill '+(store==="native"?"":"overlay")+'" style="width:'+stats[metric][q]/max*100+'%"></i></span><b>'+fmt(stats[metric][q])+'</b>'
+    btn.onclick=()=>{selected=key;render();node("chart").querySelector('[aria-pressed="true"]').focus({preventScroll:true})}
+    node("chart").append(btn)
+  }
+  const row=rows[selected],parts=selected.split("-")
+  show("profile",(parts[0]==="native"?"native":"OverlayFS")+" · "+parts[1]+" 路创建")
+  show("measurement",node("metric").selectedOptions[0].textContent+" "+q.toUpperCase())
+  show("value",ms(row[metric][q]))
+  const disk=row.bytes>=1048576?fmt(row.bytes/1048576)+" MiB":fmt(row.bytes/1024)+" KiB"
+  pairs("breakdown",[["排队",ms(row.queue_ms[q])],["网络配置",ms(row.network_ms[q])],["快照及元数据",ms(row.snapshot_ms[q])],["Task 创建与启动",ms(row.task_ms[q])],["Executor 就绪",ms(row.ready_ms[q])],["活动快照用量",disk]])
+  show("cps",fmt(row.cycles_per_second)+" 次/秒")
+  show("cpu",ms(row.lab_cpu_ms_per_request))
+  show("resident",ms(D[platform].resident.p95))
+  show("resident-note","独立实验 · OverlayFS 四路，另建和销毁 "+D[platform].churn+" 个沙箱")
+}
+choose("platform",p=>{platform=p;render()})
+choose("p",p=>{q=p;render()})
+node("metric").onchange=render
+render()
+const peak=Math.max(...D.after)
+D.after.forEach((value,i)=>{
+  const bar=document.createElement("i")
+  bar.style.height=(value/peak*95)+"%";bar.title="第 "+(i+1)+" 次 · "+ms(value)
+  node("faultbars").append(bar)
+})
+show("max","最大 "+ms(peak))
+show("admit",D.admission.accepted+" / "+D.admission.attempts+" 获准")
+pairs("fault-stats",[["基线中位数",ms(percentile(D.before,.5))],["回滚 P95",ms(percentile(D.after,.95))],["替代请求 P95",ms(percentile(D.replacement,.95))]])
+const toolLabels={list_files:"目录",search:"搜索",read_file:"读取",replace_text:"编辑",run_command:"运行"}
+const all=D.issue.trials.concat(D.regression.trials)
+show("model",D.issue.model)
+show("calls",all.reduce((n,t)=>n+t.calls.length,0)+" 次")
+show("released",D.issue.released+D.regression.released+" 个")
+show("replayed",all.filter(t=>t.replayed).length+" / "+all.length)
+function inspect(btn,t){
+  document.querySelectorAll(".status").forEach(b=>b.setAttribute("aria-pressed",String(b===btn)))
+  show("attempt",btn.title);show("passed",t.passed+" / "+(t.passed+t.failed.length))
+  show("judge",t.resolved?"用例全部通过":"仍有 "+t.failed.length+" 项失败")
+  node("errors").replaceChildren()
+  for(const test of t.failed){
+    const item=document.createElement("div")
+    item.textContent=test.split("::").join("::\u200b");node("errors").append(item)
+  }
+  node("events").replaceChildren()
+  for(const [tool,code] of t.calls){
+    const badge=document.createElement("span")
+    badge.textContent=toolLabels[tool]+(code===null?"":" "+code)
+    if(code)badge.className="error"
+    node("events").append(badge)
+  }
+}
+let first
+for(const [id,label] of [["4045","蓝图命名"],["4992","配置文件"],["5063","路由输出"]]){
+  const tr=node("cases").insertRow()
+  tr.insertCell().innerHTML=id+" <span>"+label+"</span>"
+  for(const mode of ["issue","regression"]){
+    const td=tr.insertCell()
+    for(const t of D[mode].trials.filter(t=>t.case===id)){
+      const btn=document.createElement("button")
+      btn.className="status"+(t.resolved?"":" fail")
+      btn.textContent=t.resolved?"✓":"×";btn.title=id+" · "+(mode==="issue"?"原始仓库":"含回归测试")+" · 第 "+t.trial+" 次"
+      btn.setAttribute("aria-label",btn.title+(t.resolved?"通过":"失败"))
+      btn.onclick=()=>inspect(btn,t);td.append(btn)
+      if(mode==="regression"&&id==="5063"&&t.trial==="1")first=btn
+    }
+  }
+}
+const total=node("cases").insertRow();total.insertCell().textContent="完整通过"
+for(const mode of ["issue","regression"])total.insertCell().innerHTML="<b>"+D[mode].trials.filter(t=>t.resolved).length+" / "+D[mode].trials.length+"</b>"
+first.click()
+</script>
+</html>

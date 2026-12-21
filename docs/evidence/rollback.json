@@ -1,0 +1,400 @@
+{
+  "binary_sha256": "ff5c640eaf7fc91d0dfcca447d01c6c7564e64eec8150394c06b56d44954d90e",
+  "platform": "ptrace",
+  "snapshotter": "overlayfs",
+  "max_sandboxes": 1,
+  "trials": [
+    {
+      "response_ms": 452.35,
+      "error": "OCI runtime start failed: starting container: starting root container: starting sandbox: creating process: failed to load /agentbox: exec format error",
+      "after_failure": {
+        "manager": "stopped",
+        "task": "absent",
+        "netns": false,
+        "workspace": false
+      },
+      "replacement": 201,
+      "replacement_ms": 151.8,
+      "clean": true
+    },
+    {
+      "response_ms": 294.84,
+      "error": "OCI runtime start failed: starting container: starting root container: starting sandbox: creating process: failed to load /agentbox: exec format error",
+      "after_failure": {
+        "manager": "stopped",
+        "task": "absent",
+        "netns": false,
+        "workspace": false
+      },
+      "replacement": 201,
+      "replacement_ms": 178.73,
+      "clean": true
+    },
+    {
+      "response_ms": 291.97,
+      "error": "OCI runtime start failed: starting container: starting root container: starting sandbox: creating process: failed to load /agentbox: exec format error",
+      "after_failure": {
+        "manager": "stopped",
+        "task": "absent",
+        "netns": false,
+        "workspace": false
+      },
+      "replacement": 201,
+      "replacement_ms": 170.2,
+      "clean": true
+    },
+    {
+      "response_ms": 258.91,
+      "error": "OCI runtime start failed: starting container: starting root container: starting sandbox: creating process: failed to load /agentbox: exec format error",
+      "after_failure": {
+        "manager": "stopped",
+        "task": "absent",
+        "netns": false,
+        "workspace": false
+      },
+      "replacement": 201,
+      "replacement_ms": 170.92,
+      "clean": true
+    },
+    {
+      "response_ms": 273.06,
+      "error": "OCI runtime start failed: starting container: starting root container: starting sandbox: creating process: failed to load /agentbox: exec format error",
+      "after_failure": {
+        "manager": "stopped",
+        "task": "absent",
+        "netns": false,
+        "workspace": false
+      },
+      "replacement": 201,
+      "replacement_ms": 161.25,
+      "clean": true
+    },
+    {
+      "response_ms": 294.71,
+      "error": "OCI runtime start failed: starting container: starting root container: starting sandbox: creating process: failed to load /agentbox: exec format error",
+      "after_failure": {
+        "manager": "stopped",
+        "task": "absent",
+        "netns": false,
+        "workspace": false
+      },
+      "replacement": 201,
+      "replacement_ms": 161.16,
+      "clean": true
+    },
+    {
+      "response_ms": 296.88,
+      "error": "OCI runtime start failed: starting container: starting root container: starting sandbox: creating process: failed to load /agentbox: exec format error",
+      "after_failure": {
+        "manager": "stopped",
+        "task": "absent",
+        "netns": false,
+        "workspace": false
+      },
+      "replacement": 201,
+      "replacement_ms": 145.8,
+      "clean": true
+    },
+    {
+      "response_ms": 274.2,
+      "error": "OCI runtime start failed: starting container: starting root container: starting sandbox: creating process: failed to load /agentbox: exec format error",
+      "after_failure": {
+        "manager": "stopped",
+        "task": "absent",
+        "netns": false,
+        "workspace": false
+      },
+      "replacement": 201,
+      "replacement_ms": 159.93,
+      "clean": true
+    },
+    {
+      "response_ms": 274.26,
+      "error": "OCI runtime start failed: starting container: starting root container: starting sandbox: creating process: failed to load /agentbox: exec format error",
+      "after_failure": {
+        "manager": "stopped",
+        "task": "absent",
+        "netns": false,
+        "workspace": false
+      },
+      "replacement": 201,
+      "replacement_ms": 172.36,
+      "clean": true
+    },
+    {
+      "response_ms": 259.43,
+      "error": "OCI runtime start failed: starting container: starting root container: starting sandbox: creating process: failed to load /agentbox: exec format error",
+      "after_failure": {
+        "manager": "stopped",
+        "task": "absent",
+        "netns": false,
+        "workspace": false
+      },
+      "replacement": 201,
+      "replacement_ms": 172.25,
+      "clean": true
+    },
+    {
+      "response_ms": 308.51,
+      "error": "OCI runtime start failed: starting container: starting root container: starting sandbox: creating process: failed to load /agentbox: exec format error",
+      "after_failure": {
+        "manager": "stopped",
+        "task": "absent",
+        "netns": false,
+        "workspace": false
+      },
+      "replacement": 201,
+      "replacement_ms": 173.56,
+      "clean": true
+    },
+    {
+      "response_ms": 258.73,
+      "error": "OCI runtime start failed: starting container: starting root container: starting sandbox: creating process: failed to load /agentbox: exec format error",
+      "after_failure": {
+        "manager": "stopped",
+        "task": "absent",
+        "netns": false,
+        "workspace": false
+      },
+      "replacement": 201,
+      "replacement_ms": 175.76,
+      "clean": true
+    },
+    {
+      "response_ms": 273.84,
+      "error": "OCI runtime start failed: starting container: starting root container: starting sandbox: creating process: failed to load /agentbox: exec format error",
+      "after_failure": {
+        "manager": "stopped",
+        "task": "absent",
+        "netns": false,
+        "workspace": false
+      },
+      "replacement": 201,
+      "replacement_ms": 141.77,
+      "clean": true
+    },
+    {
+      "response_ms": 278.26,
+      "error": "OCI runtime start failed: starting container: starting root container: starting sandbox: creating process: failed to load /agentbox: exec format error",
+      "after_failure": {
+        "manager": "stopped",
+        "task": "absent",
+        "netns": false,
+        "workspace": false
+      },
+      "replacement": 201,
+      "replacement_ms": 157.52,
+      "clean": true
+    },
+    {
+      "response_ms": 282.32,
+      "error": "OCI runtime start failed: starting container: starting root container: starting sandbox: creating process: failed to load /agentbox: exec format error",
+      "after_failure": {
+        "manager": "stopped",
+        "task": "absent",
+        "netns": false,
+        "workspace": false
+      },
+      "replacement": 201,
+      "replacement_ms": 172.5,
+      "clean": true
+    },
+    {
+      "response_ms": 283.08,
+      "error": "OCI runtime start failed: starting container: starting root container: starting sandbox: creating process: failed to load /agentbox: exec format error",
+      "after_failure": {
+        "manager": "stopped",
+        "task": "absent",
+        "netns": false,
+        "workspace": false
+      },
+      "replacement": 201,
+      "replacement_ms": 161.69,
+      "clean": true
+    },
+    {
+      "response_ms": 286.13,
+      "error": "OCI runtime start failed: starting container: starting root container: starting sandbox: creating process: failed to load /agentbox: exec format error",
+      "after_failure": {
+        "manager": "stopped",
+        "task": "absent",
+        "netns": false,
+        "workspace": false
+      },
+      "replacement": 201,
+      "replacement_ms": 153.67,
+      "clean": true
+    },
+    {
+      "response_ms": 271.69,
+      "error": "OCI runtime start failed: starting container: starting root container: starting sandbox: creating process: failed to load /agentbox: exec format error",
+      "after_failure": {
+        "manager": "stopped",
+        "task": "absent",
+        "netns": false,
+        "workspace": false
+      },
+      "replacement": 201,
+      "replacement_ms": 161.91,
+      "clean": true
+    },
+    {
+      "response_ms": 290.66,
+      "error": "OCI runtime start failed: starting container: starting root container: starting sandbox: creating process: failed to load /agentbox: exec format error",
+      "after_failure": {
+        "manager": "stopped",
+        "task": "absent",
+        "netns": false,
+        "workspace": false
+      },
+      "replacement": 201,
+      "replacement_ms": 223.89,
+      "clean": true
+    },
+    {
+      "response_ms": 280.48,
+      "error": "OCI runtime start failed: starting container: starting root container: starting sandbox: creating process: failed to load /agentbox: exec format error",
+      "after_failure": {
+        "manager": "stopped",
+        "task": "absent",
+        "netns": false,
+        "workspace": false
+      },
+      "replacement": 201,
+      "replacement_ms": 180.52,
+      "clean": true
+    },
+    {
+      "response_ms": 297.51,
+      "error": "OCI runtime start failed: starting container: starting root container: starting sandbox: creating process: failed to load /agentbox: exec format error",
+      "after_failure": {
+        "manager": "stopped",
+        "task": "absent",
+        "netns": false,
+        "workspace": false
+      },
+      "replacement": 201,
+      "replacement_ms": 176.73,
+      "clean": true
+    },
+    {
+      "response_ms": 279.07,
+      "error": "OCI runtime start failed: starting container: starting root container: starting sandbox: creating process: failed to load /agentbox: exec format error",
+      "after_failure": {
+        "manager": "stopped",
+        "task": "absent",
+        "netns": false,
+        "workspace": false
+      },
+      "replacement": 201,
+      "replacement_ms": 167.46,
+      "clean": true
+    },
+    {
+      "response_ms": 269.81,
+      "error": "OCI runtime start failed: starting container: starting root container: starting sandbox: creating process: failed to load /agentbox: exec format error",
+      "after_failure": {
+        "manager": "stopped",
+        "task": "absent",
+        "netns": false,
+        "workspace": false
+      },
+      "replacement": 201,
+      "replacement_ms": 179.4,
+      "clean": true
+    },
+    {
+      "response_ms": 299.73,
+      "error": "OCI runtime start failed: starting container: starting root container: starting sandbox: creating process: failed to load /agentbox: exec format error",
+      "after_failure": {
+        "manager": "stopped",
+        "task": "absent",
+        "netns": false,
+        "workspace": false
+      },
+      "replacement": 201,
+      "replacement_ms": 168.24,
+      "clean": true
+    },
+    {
+      "response_ms": 268.83,
+      "error": "OCI runtime start failed: starting container: starting root container: starting sandbox: creating process: failed to load /agentbox: exec format error",
+      "after_failure": {
+        "manager": "stopped",
+        "task": "absent",
+        "netns": false,
+        "workspace": false
+      },
+      "replacement": 201,
+      "replacement_ms": 173.96,
+      "clean": true
+    },
+    {
+      "response_ms": 307.71,
+      "error": "OCI runtime start failed: starting container: starting root container: starting sandbox: creating process: failed to load /agentbox: exec format error",
+      "after_failure": {
+        "manager": "stopped",
+        "task": "absent",
+        "netns": false,
+        "workspace": false
+      },
+      "replacement": 201,
+      "replacement_ms": 161.37,
+      "clean": true
+    },
+    {
+      "response_ms": 307.46,
+      "error": "OCI runtime start failed: starting container: starting root container: starting sandbox: creating process: failed to load /agentbox: exec format error",
+      "after_failure": {
+        "manager": "stopped",
+        "task": "absent",
+        "netns": false,
+        "workspace": false
+      },
+      "replacement": 201,
+      "replacement_ms": 142.44,
+      "clean": true
+    },
+    {
+      "response_ms": 302.37,
+      "error": "OCI runtime start failed: starting container: starting root container: starting sandbox: creating process: failed to load /agentbox: exec format error",
+      "after_failure": {
+        "manager": "stopped",
+        "task": "absent",
+        "netns": false,
+        "workspace": false
+      },
+      "replacement": 201,
+      "replacement_ms": 157.85,
+      "clean": true
+    },
+    {
+      "response_ms": 312.04,
+      "error": "OCI runtime start failed: starting container: starting root container: starting sandbox: creating process: failed to load /agentbox: exec format error",
+      "after_failure": {
+        "manager": "stopped",
+        "task": "absent",
+        "netns": false,
+        "workspace": false
+      },
+      "replacement": 201,
+      "replacement_ms": 189.02,
+      "clean": true
+    },
+    {
+      "response_ms": 287.7,
+      "error": "OCI runtime start failed: starting container: starting root container: starting sandbox: creating process: failed to load /agentbox: exec format error",
+      "after_failure": {
+        "manager": "stopped",
+        "task": "absent",
+        "netns": false,
+        "workspace": false
+      },
+      "replacement": 201,
+      "replacement_ms": 186.35,
+      "clean": true
+    }
+  ],
+  "complete": true,
+  "source_commit": "ce7bc9fedd16cb313a1dcba9fbdd85aaa4beeddd"
+}

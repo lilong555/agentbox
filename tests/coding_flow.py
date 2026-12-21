@@ -2,20 +2,20 @@
 
 import argparse
 import asyncio
-import difflib
 import json
 import os
-from pathlib import Path
 import shutil
 import subprocess
 import sys
 import time
 import urllib.error
+from pathlib import Path
 
 from flask_cases import dataset, sha, stage
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "examples"))
 from coding_agent import connect, invoke, solve  # noqa: E402
+from review import unified  # noqa: E402
 
 
 def docker(*args):
@@ -140,10 +140,7 @@ def candidate(base, dest, changes, grants):
             raise ValueError("checkout changed")
         after = f["text"]
         (dest / name).write_bytes(after.encode())
-        for line in difflib.unified_diff(
-            before.decode().splitlines(True), after.splitlines(True), fromfile="a/" + name, tofile="b/" + name
-        ):
-            patch.append(line if line.endswith("\n") else line + "\n\\ No newline at end of file\n")
+        patch.append(unified(name, before.decode(), after))
     return "".join(patch)
 
 

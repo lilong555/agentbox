@@ -1,19 +1,28 @@
 go test -race -count=1 ./...
-ok  	github.com/lilong555/agentbox/cmd/agentbox	1.027s
+ok  	github.com/lilong555/agentbox/cmd/agentbox	1.034s
+ok  	github.com/lilong555/agentbox/cmd/agentbox-mcp	1.024s
 ?   	github.com/lilong555/agentbox/cmd/task-runner	[no test files]
 ?   	github.com/lilong555/agentbox/internal/api	[no test files]
 ?   	github.com/lilong555/agentbox/internal/cgroup	[no test files]
-ok  	github.com/lilong555/agentbox/internal/client	1.263s
-ok  	github.com/lilong555/agentbox/internal/config	1.036s
-ok  	github.com/lilong555/agentbox/internal/egress	1.140s
-ok  	github.com/lilong555/agentbox/internal/executor	3.467s
-ok  	github.com/lilong555/agentbox/internal/manager	1.077s
+ok  	github.com/lilong555/agentbox/internal/client	1.279s
+ok  	github.com/lilong555/agentbox/internal/coding	1.205s
+ok  	github.com/lilong555/agentbox/internal/config	1.057s
+ok  	github.com/lilong555/agentbox/internal/egress	1.162s
+ok  	github.com/lilong555/agentbox/internal/executor	3.479s
+ok  	github.com/lilong555/agentbox/internal/manager	1.189s
 ?   	github.com/lilong555/agentbox/internal/network	[no test files]
-ok  	github.com/lilong555/agentbox/internal/policy	1.014s
-?   	github.com/lilong555/agentbox/internal/protocol	[no test files]
-ok  	github.com/lilong555/agentbox/internal/runtime	1.022s
-ok  	github.com/lilong555/agentbox/internal/task	1.017s
+ok  	github.com/lilong555/agentbox/internal/policy	1.020s
+ok  	github.com/lilong555/agentbox/internal/protocol	1.234s
+ok  	github.com/lilong555/agentbox/internal/runtime	1.069s
+ok  	github.com/lilong555/agentbox/internal/task	1.025s
 go vet ./...
 test -z "$(gofmt -l cmd internal tests)"
+python3 -m unittest discover -s tests -p 'test_*.py'
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.002s
+
+OK
 CGO_ENABLED=0 go build -trimpath -o bin/agentbox ./cmd/agentbox
 CGO_ENABLED=0 go build -trimpath -o bin/task-runner ./cmd/task-runner
+CGO_ENABLED=0 go build -trimpath -o bin/agentbox-mcp ./cmd/agentbox-mcp

@@ -1,14 +1,21 @@
 """Host-side checks for evaluation integrity. No Docker, model, or network."""
 
 import json
-from pathlib import Path
 import tempfile
 import unittest
+from pathlib import Path
+from unittest.mock import AsyncMock, patch
 
 from coding_flow import candidate, grade, manifest
+from review import original, unified
 
 
 class GradeTests(unittest.TestCase):
+    def test_patch_with_spaces(self):
+        data = unified("src/价格 key.py", "old\n", "new")
+        self.assertTrue(data.startswith("--- a/src/价格 key.py\t\n+++ b/src/价格 key.py\t\n"))
+        self.assertIn("-old\n+new\n\\ No newline at end of file", data)
+
     def test_reject_incomplete_reports(self):
         passing = {
             "output": 'AGENTBOX_RESULT [["test","passed"]]\n',
@@ -59,6 +66,17 @@ class GradeTests(unittest.TestCase):
             self.assertEqual((base / "src.py").read_text(), "hello")
             with self.assertRaises(ValueError):
                 candidate(base, dest, {"files": [good]}, grants)
+
+
+class MCPBaselineTests(unittest.IsolatedAsyncioTestCase):
+    async def test_pages_and_cursor(self):
+        valid = [{"next": 2, "revision": 1, "text": "a\n"}, {"next": 0, "revision": 1, "text": "b"}]
+        with patch("review.invoke", new=AsyncMock(side_effect=valid)):
+            self.assertEqual(await original(None, "code.py"), "a\nb")
+        for page in [{"next": 1, "revision": 1}, {"next": 0, "revision": 2}]:
+            with patch("review.invoke", new=AsyncMock(return_value=page)):
+                with self.assertRaises(ValueError):
+                    await original(None, "code.py")
 
 
 if __name__ == "__main__":

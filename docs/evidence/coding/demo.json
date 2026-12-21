@@ -1,0 +1,153 @@
+{
+  "time": "2026-12-21T10:46:10Z",
+  "image_digest": "sha256:864042725219e42d3e4ebd10d6dac42345722e2443aed7879046bb7232864d06",
+  "model": null,
+  "mcp_sha256": "a5a7dbb161bf3174b1dffeb36325feab254098363c124db0ee2d28702ef964dc",
+  "agentbox_sha256": "ff5c640eaf7fc91d0dfcca447d01c6c7564e64eec8150394c06b56d44954d90e",
+  "demo": {
+    "tools": [
+      "changes",
+      "list_files",
+      "read_file",
+      "replace_text",
+      "run_command",
+      "search"
+    ],
+    "denials": 5,
+    "exit_before": 1,
+    "exit_after": 0,
+    "held_out": 50,
+    "cancellation": [
+      {
+        "run_id": "075cdf0caa29aca5",
+        "cancel_through_cleanup_ms": 292.39
+      },
+      {
+        "run_id": "1fd580ab2e00e88c",
+        "cancel_through_cleanup_ms": 267.76
+      },
+      {
+        "run_id": "7fb326669abe7f92",
+        "cancel_through_cleanup_ms": 258.68
+      },
+      {
+        "run_id": "e9d5170929efabe7",
+        "cancel_through_cleanup_ms": 264.99
+      },
+      {
+        "run_id": "ea03427cc50a5fb4",
+        "cancel_through_cleanup_ms": 262.32
+      },
+      {
+        "run_id": "c280436ee5e28c29",
+        "cancel_through_cleanup_ms": 250.7
+      },
+      {
+        "run_id": "8085f5118eae3486",
+        "cancel_through_cleanup_ms": 253.43
+      },
+      {
+        "run_id": "f68464cb0bdcae21",
+        "cancel_through_cleanup_ms": 564.04
+      },
+      {
+        "run_id": "9c8789b6fbd2d600",
+        "cancel_through_cleanup_ms": 446.18
+      },
+      {
+        "run_id": "c61afb2008bf51fb",
+        "cancel_through_cleanup_ms": 480.81
+      },
+      {
+        "run_id": "d9e10d26aef9b021",
+        "cancel_through_cleanup_ms": 593.15
+      },
+      {
+        "run_id": "a1ca4a6f8079e2d1",
+        "cancel_through_cleanup_ms": 505.53
+      },
+      {
+        "run_id": "387cefa818f3cbfd",
+        "cancel_through_cleanup_ms": 262.7
+      },
+      {
+        "run_id": "c9e9d23150dd8c97",
+        "cancel_through_cleanup_ms": 456.59
+      },
+      {
+        "run_id": "a2b689dfe408b3cd",
+        "cancel_through_cleanup_ms": 319.2
+      },
+      {
+        "run_id": "848bc62f831744d6",
+        "cancel_through_cleanup_ms": 606.53
+      },
+      {
+        "run_id": "2b22bf52f3b58888",
+        "cancel_through_cleanup_ms": 434.34
+      },
+      {
+        "run_id": "424a9d6a5ecfcfbd",
+        "cancel_through_cleanup_ms": 422.92
+      },
+      {
+        "run_id": "e3b8c4c4a0b58a5e",
+        "cancel_through_cleanup_ms": 343.76
+      },
+      {
+        "run_id": "e4f6f9e65ee8fced",
+        "cancel_through_cleanup_ms": 475.19
+      },
+      {
+        "run_id": "5d12d5a95a5f1c71",
+        "cancel_through_cleanup_ms": 314.17
+      },
+      {
+        "run_id": "4d1b88d4fb852314",
+        "cancel_through_cleanup_ms": 284.56
+      },
+      {
+        "run_id": "2b4ab7660d57ab5f",
+        "cancel_through_cleanup_ms": 281.42
+      },
+      {
+        "run_id": "1c6d794432db2798",
+        "cancel_through_cleanup_ms": 301.35
+      },
+      {
+        "run_id": "5a861a16bae6606a",
+        "cancel_through_cleanup_ms": 260.98
+      },
+      {
+        "run_id": "beb23e678360585c",
+        "cancel_through_cleanup_ms": 301.49
+      },
+      {
+        "run_id": "495e4287159ca3bd",
+        "cancel_through_cleanup_ms": 298.8
+      },
+      {
+        "run_id": "0adea87b82c9cfc5",
+        "cancel_through_cleanup_ms": 299.22
+      },
+      {
+        "run_id": "393203ceed569743",
+        "cancel_through_cleanup_ms": 283.58
+      },
+      {
+        "run_id": "2712df21f0c682c1",
+        "cancel_through_cleanup_ms": 504.52
+      }
+    ],
+    "independent_runs": [
+      "3739de47a5cbf094",
+      "11cee22ee017e3ad",
+      "8a4416b8066e8c2e",
+      "e51f70bfc5404407"
+    ],
+    "trace": [],
+    "patch_sha256": "af163db8a7219d8cccdfc9192743e738558757a65fd10843f8e85970444c3b71"
+  },
+  "released": 34,
+  "source_commit": "ce7bc9fedd16cb313a1dcba9fbdd85aaa4beeddd"
+}

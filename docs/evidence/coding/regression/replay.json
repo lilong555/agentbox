@@ -1,0 +1,241 @@
+{
+  "time": "2026-12-21T10:47:43Z",
+  "image_digest": "sha256:157f8f5f97b22f8b0384f18cea0beb28125aa15ce73ccbd137306b2c4655e32a",
+  "model": null,
+  "mcp_sha256": "a5a7dbb161bf3174b1dffeb36325feab254098363c124db0ee2d28702ef964dc",
+  "agentbox_sha256": "ff5c640eaf7fc91d0dfcca447d01c6c7564e64eec8150394c06b56d44954d90e",
+  "with_regressions": true,
+  "cases": [
+    {
+      "id": "pallets__flask-4045",
+      "commit": "d8c37f43724cd9fb0870f77877b7c4c7e38a19e0",
+      "base": {
+        "passed": 50,
+        "failed": [
+          "tests/test_blueprints.py::test_dotted_name_not_allowed",
+          "tests/test_blueprints.py::test_route_decorator_custom_endpoint_with_dots"
+        ],
+        "run_id": "90e510a0b1de2e05"
+      },
+      "reference": {
+        "passed": 52,
+        "failed": [],
+        "run_id": "804c255e1333fb8c"
+      },
+      "fail_to_pass": 2,
+      "pass_to_pass": 50,
+      "trials": [
+        {
+          "id": "pallets__flask-4045-1",
+          "trace": [],
+          "state": "replayed",
+          "patch_sha256": "1307a085253c4b06058943ef10b24bfe82b4054b575eb2d9a5ce04efc64e9f14",
+          "files": [
+            "src/flask/blueprints.py"
+          ],
+          "tokens": 0,
+          "grade": {
+            "passed": 52,
+            "failed": [],
+            "run_id": "4f78fe8390779d0b"
+          },
+          "resolved": true,
+          "matches_recording": true,
+          "seconds": 3.64
+        },
+        {
+          "id": "pallets__flask-4045-2",
+          "trace": [],
+          "state": "replayed",
+          "patch_sha256": "88a66099453bfbea4baad3a5e7dc73401f7c1053d201092029ab7a6b0868fb5e",
+          "files": [
+            "src/flask/blueprints.py"
+          ],
+          "tokens": 0,
+          "grade": {
+            "passed": 52,
+            "failed": [],
+            "run_id": "1c8625b8f3304f12"
+          },
+          "resolved": true,
+          "matches_recording": true,
+          "seconds": 2.89
+        },
+        {
+          "id": "pallets__flask-4045-3",
+          "trace": [],
+          "state": "replayed",
+          "patch_sha256": "3c4cbdab99bd5baed8cac1437d38c943319b47782ced1841641013414a132dfa",
+          "files": [
+            "src/flask/blueprints.py"
+          ],
+          "tokens": 0,
+          "grade": {
+            "passed": 52,
+            "failed": [],
+            "run_id": "faefd0e4b6a5b3bd"
+          },
+          "resolved": true,
+          "matches_recording": true,
+          "seconds": 2.93
+        }
+      ]
+    },
+    {
+      "id": "pallets__flask-4992",
+      "commit": "4c288bc97ea371817199908d0d9b12de9dae327e",
+      "base": {
+        "passed": 18,
+        "failed": [
+          "tests/test_config.py::test_config_from_file_toml"
+        ],
+        "run_id": "c7a5c93b42d1f328"
+      },
+      "reference": {
+        "passed": 19,
+        "failed": [],
+        "run_id": "9057e1ca702b4fe7"
+      },
+      "fail_to_pass": 1,
+      "pass_to_pass": 18,
+      "trials": [
+        {
+          "id": "pallets__flask-4992-1",
+          "trace": [],
+          "state": "replayed",
+          "patch_sha256": "e05db983532d27de53c72bf06d3baece5afabe3d25ca05b6c68bedb1b0a7b38e",
+          "files": [
+            "src/flask/config.py"
+          ],
+          "tokens": 0,
+          "grade": {
+            "passed": 19,
+            "failed": [],
+            "run_id": "2db8e6e0ccd58c13"
+          },
+          "resolved": true,
+          "matches_recording": true,
+          "seconds": 2.53
+        },
+        {
+          "id": "pallets__flask-4992-2",
+          "trace": [],
+          "state": "replayed",
+          "patch_sha256": "d2e12a9707d4a272826199cf3787de2104745c8731240f4a31d7aaa0f674f271",
+          "files": [
+            "src/flask/config.py"
+          ],
+          "tokens": 0,
+          "grade": {
+            "passed": 19,
+            "failed": [],
+            "run_id": "9b304b4b39b5d92f"
+          },
+          "resolved": true,
+          "matches_recording": true,
+          "seconds": 2.46
+        },
+        {
+          "id": "pallets__flask-4992-3",
+          "trace": [],
+          "state": "replayed",
+          "patch_sha256": "2a04a817bb8daf8df741e2336f713ac2ebd7f66bb961a7ef5459ddc77a62daa3",
+          "files": [
+            "src/flask/config.py"
+          ],
+          "tokens": 0,
+          "grade": {
+            "passed": 19,
+            "failed": [],
+            "run_id": "fd2fd50666b5eb61"
+          },
+          "resolved": true,
+          "matches_recording": true,
+          "seconds": 2.51
+        }
+      ]
+    },
+    {
+      "id": "pallets__flask-5063",
+      "commit": "182ce3dd15dfa3537391c3efaf9c3ff407d134d4",
+      "base": {
+        "passed": 55,
+        "failed": [
+          "tests/test_cli.py::TestRoutes::test_subdomain",
+          "tests/test_cli.py::TestRoutes::test_host"
+        ],
+        "run_id": "893a16d1e13761d9"
+      },
+      "reference": {
+        "passed": 57,
+        "failed": [],
+        "run_id": "bc62ee7e866ebb11"
+      },
+      "fail_to_pass": 2,
+      "pass_to_pass": 54,
+      "trials": [
+        {
+          "id": "pallets__flask-5063-1",
+          "trace": [],
+          "state": "replayed",
+          "patch_sha256": "aefdb8fbdfbf1d8aacd97b2068e5af630ec5f09c37e3021c943b4e793977ebef",
+          "files": [
+            "src/flask/cli.py"
+          ],
+          "tokens": 0,
+          "grade": {
+            "passed": 55,
+            "failed": [
+              "tests/test_cli.py::TestRoutes::test_simple",
+              "tests/test_cli.py::TestRoutes::test_sort"
+            ],
+            "run_id": "edc3c7c7e6ddf735"
+          },
+          "resolved": false,
+          "matches_recording": true,
+          "seconds": 2.94
+        },
+        {
+          "id": "pallets__flask-5063-2",
+          "trace": [],
+          "state": "replayed",
+          "patch_sha256": "d20281badf7e050bd5c6f6f9afbdb8db90dd1a4ce4c72f56d9049ac6b479212c",
+          "files": [
+            "src/flask/cli.py"
+          ],
+          "tokens": 0,
+          "grade": {
+            "passed": 57,
+            "failed": [],
+            "run_id": "87aa376b5c312696"
+          },
+          "resolved": true,
+          "matches_recording": true,
+          "seconds": 2.82
+        },
+        {
+          "id": "pallets__flask-5063-3",
+          "trace": [],
+          "state": "replayed",
+          "patch_sha256": "3a14e5a01542962c779337dc98213cf14c1c8223d96c8588687cb033d07a6167",
+          "files": [
+            "src/flask/cli.py"
+          ],
+          "tokens": 0,
+          "grade": {
+            "passed": 57,
+            "failed": [],
+            "run_id": "453f538534a77fe3"
+          },
+          "resolved": true,
+          "matches_recording": true,
+          "seconds": 3.41
+        }
+      ]
+    }
+  ],
+  "resolved": 8,
+  "attempted": 9,
+  "released": 15,
+  "source_commit": "ce7bc9fedd16cb313a1dcba9fbdd85aaa4beeddd"
+}

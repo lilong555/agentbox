@@ -1,48 +1,55 @@
 {
-  "timestamp": "2026-12-21T06:04:41Z",
+  "timestamp": "2026-12-21T10:46:05Z",
   "runtime_backend": "runsc",
+  "snapshotter": null,
+  "create_concurrency": 4,
   "containerd": null,
   "platform": "ptrace",
   "runsc": "runsc version release-20261130.0\nspec: 1.2.1",
   "kernel": "6.18.58.1-microsoft-standard-WSL2",
-  "binary_sha256": "f9bf892eba079c90395a7e12ff10b505e68cbedc5d06489fa07d59a3b5277cc5",
+  "binary_sha256": "ff5c640eaf7fc91d0dfcca447d01c6c7564e64eec8150394c06b56d44954d90e",
   "network_targets": "controlled HTTP/TLS fixture at 93.184.216.34 in the lab namespace",
   "checks": [
     {
       "name": "sandbox_create",
-      "seconds": 0.16413404699960665,
-      "id": "b2b0a9877399ccd2"
+      "seconds": 0.15263747399876593,
+      "id": "fbde4f46d0ab056d"
     },
     {
       "name": "isolated_execution",
-      "output": "uid=10001 gid=65532 groups=65532\nstderr\nLinux agentbox-b2b0a987 4.19.0-gvisor #1 SMP Sun Jan 10 15:06:54 PST 2016 x86_64 GNU/Linux\nhello-agentbox\n"
+      "output": "uid=10001 gid=65532 groups=65532\nstderr\nLinux agentbox-fbde4f46 4.19.0-gvisor #1 SMP Sun Jan 10 15:06:54 PST 2016 x86_64 GNU/Linux\nhello-agentbox\n"
+    },
+    {
+      "name": "workspace_seed",
+      "before_first_session_only": true,
+      "file": "src/a.py"
     },
     {
       "name": "dual_stats",
       "stats": {
         "host": {
-          "memory_current_bytes": 19521536,
-          "memory_peak_bytes": 19697664,
+          "memory_current_bytes": 20320256,
+          "memory_peak_bytes": 23707648,
           "memory_max": "536870912",
-          "cpu_usage_usec": 151979,
+          "cpu_usage_usec": 226268,
           "cpu_throttled_usec": 0,
-          "pids_current": 61,
+          "pids_current": 66,
           "oom_kill": 0,
           "oom": 0
         },
         "sentry": {
           "type": "stats",
-          "id": "b2b0a9877399ccd2",
+          "id": "fbde4f46d0ab056d",
           "data": {
             "cpu": {
               "usage": {
-                "total": 153886000
+                "total": 230073000
               }
             },
             "memory": {
               "usage": {
                 "limit": 0,
-                "usage": 22102016,
+                "usage": 22257664,
                 "failcnt": 0
               },
               "swap": {
@@ -59,7 +66,7 @@
               }
             },
             "pids": {
-              "current": 7
+              "current": 8
             },
             "network_interfaces": [
               {
@@ -75,8 +82,8 @@
               },
               {
                 "Name": "eth0",
-                "RxBytes": 76,
-                "RxPackets": 1,
+                "RxBytes": 148,
+                "RxPackets": 2,
                 "RxErrors": 0,
                 "RxDropped": 0,
                 "TxBytes": 0,
@@ -99,14 +106,14 @@
     },
     {
       "name": "pty_reconnect_resize",
-      "output": "$ echo value:$VALUE; pwd; stty size; exit\r\nREADY\r\n$ value:42\r\n/tmp\r\n37 111\r\n"
+      "output": "READY\r\n$ echo value:$VALUE; pwd; stty size; exit\r\nvalue:42\r\n/tmp\r\n37 111\r\n"
     },
     {
       "name": "timeout_process_group",
       "exit": {
         "seq": 2,
         "type": "exit",
-        "code": 1,
+        "code": 137,
         "reason": "timeout"
       }
     },
@@ -121,93 +128,93 @@
     {
       "name": "repeated_calls",
       "calls": 30,
-      "daemon_fd_before": 10,
-      "daemon_fd_after": 10,
+      "daemon_fd_before": 13,
+      "daemon_fd_after": 11,
       "executor_ms": [
-        10.444016000292322,
-        9.871831000054954,
-        10.495363999325491,
-        22.823397000138357,
-        9.204668999700516,
-        8.547280999664508,
-        9.092145999602508,
-        9.861270999863336,
-        9.524695000436623,
-        10.087399999974878,
-        9.170364000055997,
-        32.28882900020835,
-        8.721414000319783,
-        9.326757999588153,
-        9.588025000084599,
-        8.817633999569807,
-        8.735299000363739,
-        9.072897999431007,
-        8.686307000061788,
-        8.632602999568917,
-        9.48270600019896,
-        9.795154999665101,
-        8.481048000248848,
-        12.725057000352535,
-        10.3842500002429,
-        9.131849000368675,
-        9.84163900011481,
-        12.053043000378239,
-        10.74258100015868,
-        10.133247999874584
+        15.918928000246524,
+        13.577694999185042,
+        12.29591899937077,
+        12.133208001614548,
+        14.43280100102129,
+        13.294055999722332,
+        30.929632999686874,
+        11.280555001576431,
+        11.392717000489938,
+        13.089922998915426,
+        12.316971999098314,
+        11.489699001685949,
+        12.06312300018908,
+        11.01521300006425,
+        11.787663999712095,
+        10.923069001364638,
+        12.06330399872968,
+        12.05642899913073,
+        12.142352999944706,
+        13.026552998780971,
+        13.943828000265057,
+        15.280411000276217,
+        17.011813999488368,
+        16.17839800019283,
+        17.505031999462517,
+        15.53837199935515,
+        18.863342000258854,
+        27.881210000487044,
+        15.671110999392113,
+        15.27953900040302
       ],
-      "executor_p50_ms": 9.55636000026061,
+      "executor_p50_ms": 13.191989499318879,
       "runtime_exec_command": "runsc exec",
       "runtime_exec_ms": [
-        9.08434099983424,
-        8.908927999982552,
-        7.995237000613997,
-        8.110282000416191,
-        8.3311850003156,
-        8.368253000298864,
-        7.758236999507062,
-        7.899926000391133,
-        7.167550000303891,
-        8.378802000152064
+        20.085060999917914,
+        11.356789000274148,
+        11.551116000191541,
+        12.538842000139994,
+        8.054377998632845,
+        8.564612000554916,
+        9.219260000463692,
+        10.647658999005216,
+        10.861291999390232,
+        9.75914999980887
       ],
-      "runtime_exec_p50_ms": 8.220733500365895
+      "runtime_exec_p50_ms": 10.754475499197724
     },
     {
       "name": "persistent_shell_calls",
       "calls": 30,
       "roundtrip_ms": [
-        3.9092090000849566,
-        1.5721480003776378,
-        1.448865000384103,
-        1.375185999677342,
-        1.423115999386937,
-        1.043966999532131,
-        1.2433740002961713,
-        1.7170529999930295,
-        0.7674440003029304,
-        1.5329349998864927,
-        1.2790210003004177,
-        1.3306030004969216,
-        1.1742849992515403,
-        0.9688449999885052,
-        1.1578789999475703,
-        1.224313000420807,
-        0.9000150002975715,
-        1.4076369998292648,
-        1.2868469993918552,
-        1.0303509998266236,
-        1.2027989996568067,
-        1.138026000262471,
-        1.2945520002176636,
-        1.2741489999825717,
-        1.19276900022669,
-        0.9766839993972098,
-        1.3071169996692333,
-        1.240178999978525,
-        1.1863139998240513,
-        1.2753670007441542
+        4.237818000547122,
+        1.1605030013015494,
+        0.9888280001177918,
+        0.6831410009908723,
+        0.7806619996699737,
+        0.7918589999462711,
+        0.89254699923913,
+        0.8177559993782779,
+        0.7091790012054844,
+        0.7355990001087775,
+        0.8454479993815767,
+        1.120251999964239,
+        0.7431369995174464,
+        1.3566540001193061,
+        1.2214369999128394,
+        1.2542770000436576,
+        0.908730000446667,
+        0.8626700000604615,
+        0.9921050004777499,
+        0.7155179991968907,
+        0.7516730001952965,
+        0.8397759993385989,
+        0.6368400008796016,
+        1.2975350000488106,
+        1.0661339983926155,
+        0.9499210009380477,
+        1.1154809999425197,
+        0.7034480004222132,
+        0.7871069992688717,
+        0.823946000309661
       ],
-      "p50_ms": 1.2587615001393715,
-      "p95_ms": 1.7170529999930295
+      "p50_ms": 0.8540589997210191,
+      "p95_ms": 1.3566540001193061
     },
     {
       "name": "cleanup",
@@ -215,14 +222,15 @@
         "credential_routes": null,
         "startup": {
           "queue_ms": 0,
-          "task_ms": 58,
-          "ready_ms": 53
+          "network_ms": 22,
+          "task_ms": 66,
+          "ready_ms": 32
         },
         "runtime_backend": "runsc",
-        "id": "b2b0a9877399ccd2",
+        "id": "fbde4f46d0ab056d",
         "state": "stopped",
-        "created_at": "2026-12-21T06:04:17.628179484Z",
-        "expires_at": "2026-12-21T07:04:17.628179484Z",
+        "created_at": "2026-12-21T10:45:38.629756418Z",
+        "expires_at": "2026-12-21T11:45:38.629756418Z",
         "limits": {
           "memory_bytes": 536870912,
           "cpu_millis": 1000,
@@ -405,7 +413,7 @@
         "http",
         "https_connect"
       ],
-      "update_to_stream_exit_seconds": 0.06050795000010112,
+      "update_to_stream_exit_seconds": 0.07651672799875087,
       "invalid_update_preserved_policy": true
     },
     {
@@ -420,12 +428,12 @@
     {
       "name": "cpu_quota",
       "host": {
-        "memory_current_bytes": 18862080,
-        "memory_peak_bytes": 23056384,
+        "memory_current_bytes": 19927040,
+        "memory_peak_bytes": 23945216,
         "memory_max": "536870912",
-        "cpu_usage_usec": 305373,
-        "cpu_throttled_usec": 3404879,
-        "pids_current": 61,
+        "cpu_usage_usec": 308077,
+        "cpu_throttled_usec": 4136177,
+        "pids_current": 60,
         "oom_kill": 0,
         "oom": 0
       }
@@ -436,14 +444,15 @@
         "credential_routes": null,
         "startup": {
           "queue_ms": 0,
-          "task_ms": 47,
-          "ready_ms": 52
+          "network_ms": 18,
+          "task_ms": 55,
+          "ready_ms": 32
         },
         "runtime_backend": "runsc",
-        "id": "0118c1ba3293b8bd",
+        "id": "585220dfe588a32b",
         "state": "oom_killed",
-        "created_at": "2026-12-21T06:04:40.056917955Z",
-        "expires_at": "2026-12-21T07:04:40.056917955Z",
+        "created_at": "2026-12-21T10:46:01.370312483Z",
+        "expires_at": "2026-12-21T11:46:01.370312483Z",
         "limits": {
           "memory_bytes": 134217728,
           "cpu_millis": 1000,
@@ -451,7 +460,7 @@
         },
         "ip": "10.83.0.12",
         "gateway": "10.83.0.1",
-        "oom_kills": 4,
+        "oom_kills": 5,
         "stop_reason": "oom",
         "network_policy": {
           "mode": "allowlist",
@@ -473,13 +482,13 @@
       },
       "stats": {
         "host": {
-          "memory_current_bytes": 1867776,
+          "memory_current_bytes": 2117632,
           "memory_peak_bytes": 134217728,
           "memory_max": "134217728",
-          "cpu_usage_usec": 228011,
+          "cpu_usage_usec": 274373,
           "cpu_throttled_usec": 0,
           "pids_current": 2,
-          "oom_kill": 4,
+          "oom_kill": 5,
           "oom": 1
         }
       }
@@ -490,14 +499,15 @@
         "credential_routes": null,
         "startup": {
           "queue_ms": 0,
-          "task_ms": 38,
-          "ready_ms": 52
+          "network_ms": 18,
+          "task_ms": 46,
+          "ready_ms": 32
         },
         "runtime_backend": "runsc",
-        "id": "74e9a9afdb70f54e",
+        "id": "2a6b5830b350db36",
         "state": "stopped",
-        "created_at": "2026-12-21T06:04:40.6717868Z",
-        "expires_at": "2026-12-21T07:04:40.6717868Z",
+        "created_at": "2026-12-21T10:46:02.281460967Z",
+        "expires_at": "2026-12-21T11:46:02.281460967Z",
         "limits": {
           "memory_bytes": 536870912,
           "cpu_millis": 1000,
@@ -522,6 +532,46 @@
     {
       "name": "partial_creation_rollback",
       "state": "stopped"
+    },
+    {
+      "name": "aggregate_admission",
+      "attempts": 24,
+      "accepted": 2,
+      "metrics": {
+        "agentbox_admission_rejected_total": 22,
+        "agentbox_reserved_sandboxes": 2,
+        "agentbox_reserved_memory_bytes": 1073741824,
+        "agentbox_reserved_cpu_millis": 2000,
+        "agentbox_reserved_pids": 512
+      },
+      "budget": {
+        "memory_bytes": 1073741824,
+        "cpu_millis": 2000,
+        "pids": 512
+      }
+    },
+    {
+      "name": "aggregate_limit_cpu_millis",
+      "rejection": "sandbox capacity reached: cpu_millis"
+    },
+    {
+      "name": "aggregate_limit_pids",
+      "rejection": "sandbox capacity reached: pids"
+    },
+    {
+      "name": "cleanup_retry_budget",
+      "recovery_ms": 301.45,
+      "peer_exec": true,
+      "admission_while_cleanup_failed": 429,
+      "replacement": 201,
+      "after_cleanup": {
+        "agentbox_admission_rejected_total": 25,
+        "agentbox_reserved_sandboxes": 0,
+        "agentbox_reserved_memory_bytes": 0,
+        "agentbox_reserved_cpu_millis": 0,
+        "agentbox_reserved_pids": 0
+      }
     }
-  ]
+  ],
+  "source_commit": "ce7bc9fedd16cb313a1dcba9fbdd85aaa4beeddd"
 }

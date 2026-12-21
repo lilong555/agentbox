@@ -1,0 +1,125 @@
+{
+  "platform": "Linux 5.10 / ARM64",
+  "command": "CGO_ENABLED=0 GOARCH=arm64 GOOS=linux go test -c -trimpath -p 3 -ldflags='-s -w' -o OUT/ ./cmd/... ./internal/...",
+  "toolchain": "go1.27.4",
+  "repetitions": 3,
+  "packages": [
+    {
+      "binary": "agentbox-mcp.test",
+      "sha256": "d3ddca07ba31ce76a6e9d3d67e0d64bda6a4e3589a7cf0cd100630de84334ded",
+      "tests": [
+        "TestIssueAndUse"
+      ]
+    },
+    {
+      "binary": "agentbox.test",
+      "sha256": "650991e3586f3441f3722a020906e8530da6e5a0dfb21ae2115672809b404e9c",
+      "tests": [
+        "TestNetworkFlags"
+      ]
+    },
+    {
+      "binary": "client.test",
+      "sha256": "9c76f68c012313fa8d043a91daba9dd7c4656e9a5c5ef66c66327d3e9a8b7e1d",
+      "tests": [
+        "TestRunStreamFailsClosed",
+        "TestRunStreamResume"
+      ]
+    },
+    {
+      "binary": "coding.test",
+      "sha256": "46110be802f88a1e7d527b5ae9301cd94be018adaa77da364b093e29cc0303b3",
+      "tests": [
+        "TestInputRestrictions",
+        "TestMCPCommandCancellation",
+        "TestMCPWithOfficialClient",
+        "TestRunIsBoundToApprovedProfile",
+        "TestSnapshotEdits"
+      ]
+    },
+    {
+      "binary": "config.test",
+      "sha256": "988bf3cc332969a02b5227fed89a0ada10b5598c94921cbd936a40ea5c3ffbb0",
+      "tests": [
+        "TestAdmissionConfig",
+        "TestNetworkDefaults",
+        "TestRuntimeConfiguration"
+      ]
+    },
+    {
+      "binary": "egress.test",
+      "sha256": "c277773455c126081cad0940ea2c8c2509ab5567a09cccfe8d045934ed2134ed",
+      "tests": [
+        "FuzzClientHello",
+        "TestBrokerIsolation",
+        "TestConcurrentPolicyUpdates",
+        "TestGrantLifetimeAndIPReuse",
+        "TestPerSandboxPoliciesAndConnectionPools",
+        "TestPolicyAndDNSPinning",
+        "TestPublicIP",
+        "TestSensitiveDNSInEveryConnectedMode",
+        "TestTLSNameAndFragmentation",
+        "TestUpdateCancelsHTTPStream",
+        "TestUpdateCancelsPendingDNS",
+        "TestUpdateClosesLiveCONNECT"
+      ]
+    },
+    {
+      "binary": "executor.test",
+      "sha256": "ad1de00cbfc19708700d810f9bcaa914622bdb84b45f5e15a3522d12105abc92",
+      "tests": [
+        "TestBoundedReplayAndOutputLimit",
+        "TestCancellationAndTimeout",
+        "TestClosedStdin",
+        "TestFailedSeedStopsSessions",
+        "TestOneSeedBeforeExecution",
+        "TestPTYInputDeadlineAfterResize",
+        "TestPersistentPTY",
+        "TestRepeatedCallsReleaseDescriptors",
+        "TestStreamsAndExit"
+      ]
+    },
+    {
+      "binary": "manager.test",
+      "sha256": "1b3fb8774dddfaef051f4f6c3d17716905881d85280ed93a9200b697ff6f3429",
+      "tests": [
+        "TestConcurrentBudgetReservation",
+        "TestIndependentControlDuringCreate",
+        "TestPruneBeforeConcurrentPublication",
+        "TestQueuedCancellationReleasesBudget"
+      ]
+    },
+    {
+      "binary": "policy.test",
+      "sha256": "2d42afbf14fcafac0c1b84519fb15403e825e8c363a701fd6b1de70fe8428d7b",
+      "tests": [
+        "TestInvalidPolicies",
+        "TestPolicyModes"
+      ]
+    },
+    {
+      "binary": "protocol.test",
+      "sha256": "23b827170b2ec0cb6eaf8b75ebf972459d196d18792928e9e4ddb28736bb4a77",
+      "tests": [
+        "TestWorkspaceValidation"
+      ]
+    },
+    {
+      "binary": "runtime.test",
+      "sha256": "f0f00a14bb5b50eb1e7e582812d9c6f2bca54411e16db2a77ddb8f158f1e7623",
+      "tests": [
+        "TestImageLocks",
+        "TestKillIfLive",
+        "TestSpecEnforcesOCIResourcesAndIsolation"
+      ]
+    },
+    {
+      "binary": "task.test",
+      "sha256": "53856feb1a07af8934764e1282acc2cdb4dd30833472e5d1872bd11582594f74",
+      "tests": [
+        "TestRejectSpecialInput",
+        "TestVerifiedSales"
+      ]
+    }
+  ]
+}
