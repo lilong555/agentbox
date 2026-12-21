@@ -83,6 +83,19 @@ curl --unix-socket /run/agentbox/api.sock -X PUT -H 'Content-Type: application/j
 
 ## 凭证与敏感任务
 
-固定 broker 路由先匹配管理员配置，再校验当前策略是否允许真实上游域名。Public Internet 可调用已配置的固定路由；Allowlist 需要允许真实上游；Denylist 对真实上游应用 deny；Disabled 拒绝所有代发。凭证读取与认证头注入始终发生在宿主机。
+Broker 固定上游 URL、方法和认证头。代理校验网络策略对真实上游域名的访问权限，再核对该沙箱的路由授权与剩余额度。`disabled` 拒绝所有代发。凭证读取与认证头注入始终发生在宿主机。
 
-Public Internet 与 Denylist 允许代码向开放的公网目标发送数据。敏感任务可采用 Disabled，或通过 Allowlist 仅授权处理所需的可信服务。
+以下创建请求允许公网访问，并且仅能使用管理员预先配置的 `model` 路由 2 次。
+
+```json
+{
+  "network_policy": {"mode": "public"},
+  "credential_routes": [{"name": "model", "max_calls": 2}]
+}
+```
+
+- `credential_routes: []` 关闭所有代发。旧管理客户端省略字段或传 `null` 时，按真实上游域名授予已配置的路由。受限任务固定传空数组。
+- 名称必须有效且唯一，`max_calls` 为正整数。代理在放行时原子扣减额度，上游调用失败也会占用一次。沙箱查询展示初始授权，网络策略更新保留已有消耗。
+- `DELETE /v1/sandboxes/{id}/credential-routes` 撤销全部代发权限，关闭原绑定的连接和隧道。重新开放公网仍保持空授权。授权随实例到期失效。
+
+Public Internet 与 Denylist 允许代码向获准公网目标发送数据。敏感任务可采用 Disabled，或通过 Allowlist 仅授权处理所需的可信服务。

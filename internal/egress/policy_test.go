@@ -20,7 +20,7 @@ import (
 
 func register(t *testing.T, p *Proxy, ip string, s policy.Spec) {
 	t.Helper()
-	if err := p.Register(ip, s); err != nil {
+	if err := p.Register(ip, s, nil); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -84,12 +84,12 @@ func TestPerSandboxPoliciesAndConnectionPools(t *testing.T) {
 	if dials.Load() != 4 {
 		t.Fatal("policy replacement retained old pool")
 	}
-	p.Revoke("10.83.0.2")
+	p.Revoke("10.83.0.2", nil)
 	register(t, p, "10.83.0.2", policy.Spec{Mode: policy.Allowlist})
 	if got := request(p, "10.83.0.2", "http://any.example.net/"); got != 403 {
 		t.Fatal("IP reuse inherited old policy")
 	}
-	if err = p.Register("10.83.0.5", policy.Spec{Mode: "typo"}); err == nil {
+	if err = p.Register("10.83.0.5", policy.Spec{Mode: "typo"}, nil); err == nil {
 		t.Fatal("invalid replacement accepted")
 	}
 	if got := request(p, "10.83.0.5", "http://api.example.com/"); got != 403 {
@@ -224,9 +224,9 @@ func TestConcurrentPolicyUpdates(t *testing.T) {
 		go func() {
 			defer wg.Done()
 			for j := 0; j < 50; j++ {
-				_ = p.Register("10.83.0.2", policy.Spec{Mode: policy.Disabled})
+				_ = p.Register("10.83.0.2", policy.Spec{Mode: policy.Disabled}, nil)
 				request(p, "10.83.0.2", "http://example.com/")
-				p.Revoke("10.83.0.2")
+				p.Revoke("10.83.0.2", nil)
 			}
 		}()
 	}

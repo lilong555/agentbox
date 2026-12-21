@@ -73,6 +73,68 @@ print(json.dumps(observed,sort_keys=True))
             assert event["code"] == 0, (mode, event, output)
             results.append({"name": "network_mode_"+mode, "policy": specs[mode], "observed": json.loads(output)})
 
+        broker_code = """
+import urllib.request, urllib.error
+try:
+    with urllib.request.urlopen('http://broker.agentbox/test', data=b'{}', timeout=5) as response:
+        print(response.status)
+except urllib.error.HTTPError as error:
+    print(error.code)
+"""
+        public = {"mode": "public"}
+        for routes in [[{"name": "absent", "max_calls": 1}], [{"name": "test", "max_calls": 0}]]:
+            api("POST", "/v1/sandboxes", {"credential_routes": routes}, 400)
+        boxes["scoped"] = create(network_policy=public, credential_routes=[{"name": "test", "max_calls": 2}])
+        boxes["empty"] = create(network_policy=public, credential_routes=[])
+        scoped, empty = boxes["scoped"], boxes["empty"]
+        assert py(empty, broker_code)[1].strip() == "403"
+        assert py(scoped, broker_code)[1].strip() == "200"
+        api("PUT", f"/v1/sandboxes/{scoped}/network-policy", public)
+        assert py(scoped, broker_code)[1].strip() == "200"
+        assert py(scoped, broker_code)[1].strip() == "403"
+        revoked = api("DELETE", f"/v1/sandboxes/{boxes['public']}/credential-routes")
+        assert revoked["credential_routes"] == []
+        api("PUT", f"/v1/sandboxes/{boxes['public']}/network-policy", public)
+        assert py(boxes["public"], broker_code)[1].strip() == "403"
+        results.append({"name": "credential_grants", "budget": 2, "empty_denied": True, "revoked_denied": True})
+
+        # Prove the service is reachable inside its own sandbox before
+        # checking that a second public sandbox cannot connect to it.
+        listener = """
+import socket
+with socket.socket() as server:
+    server.bind(('0.0.0.0', 18765))
+    server.listen()
+    with socket.create_connection(('127.0.0.1', 18765), 2):
+        server.accept()[0].close()
+    open('/work/listening', 'w').close()
+    server.accept()
+"""
+        peer = api("POST", f"/v1/sandboxes/{empty}/sessions", {
+            "args": ["/usr/local/bin/python3", "-c", listener], "timeout_ms": 15000}, 201)
+        for _ in range(20):
+            if py(empty, "open('/work/listening')")[0]["code"] == 0:
+                break
+            time.sleep(.05)
+        else:
+            raise AssertionError("peer listener failed")
+        peer_ip = api("GET", f"/v1/sandboxes/{empty}")["ip"]
+        probe = f"""
+import socket
+try:
+    socket.create_connection(({peer_ip!r}, 18765), .5)
+except OSError:
+    pass
+else:
+    raise AssertionError('unexpected direct connection')
+"""
+        event, output = py(scoped, probe)
+        assert event["code"] == 0, output
+        peer_path = f"/v1/sandboxes/{empty}/sessions/{peer['id']}"
+        assert not api("GET", peer_path)["done"]
+        api("DELETE", peer_path, status=204)
+        results.append({"name": "peer_isolation", "local_reachable": True, "peer_blocked": True})
+
         # A real package manager uses a domain absent from the default allowlist.
         event, output = py(boxes["public"], r'''
 import os,subprocess,sys

@@ -155,6 +155,11 @@ func (r Runtime) Spec(s protocol.Sandbox) *specs.Spec {
 			ReadonlyPaths: []string{"/proc/sys", "/proc/irq", "/proc/bus", "/proc/sysrq-trigger"},
 		},
 	}
+	if r.Config.RuntimeBackend == "containerd" {
+		// The runsc shim attaches the task's stdio to the initial sandbox
+		// process only when the OCI container type identifies it as such.
+		spec.Annotations = map[string]string{"io.kubernetes.cri.container-type": "sandbox"}
+	}
 	return spec
 }
 
@@ -176,7 +181,9 @@ func (r Runtime) Start(ctx context.Context, s *protocol.Sandbox) error {
 	if err = os.WriteFile(filepath.Join(r.Dir(s.ID), "bundle", "config.json"), b, 0600); err != nil {
 		return err
 	}
+	taskStart := time.Now()
 	_, err = r.Run(ctx, "run", "--detach", "--bundle", filepath.Join(r.Dir(s.ID), "bundle"), s.ID)
+	s.Startup.TaskMS = time.Since(taskStart).Milliseconds()
 	return err
 }
 func (r Runtime) State(ctx context.Context, id string) (string, error) {

@@ -37,7 +37,7 @@ func TestPolicyAndDNSPinning(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer p.Close()
-	if err = p.Register("10.83.0.2", policy.AllowDomains([]string{"example.com"})); err != nil {
+	if err = p.Register("10.83.0.2", policy.AllowDomains([]string{"example.com"}), nil); err != nil {
 		t.Fatal(err)
 	}
 	resolved := 0
@@ -86,7 +86,7 @@ func TestPolicyAndDNSPinning(t *testing.T) {
 	if _, err = p.dialPublic(context.Background(), "tcp", "example.com:443"); err == nil {
 		t.Error("mixed DNS answer accepted")
 	}
-	p.Revoke("10.83.0.2")
+	p.Revoke("10.83.0.2", nil)
 	w = httptest.NewRecorder()
 	p.ServeHTTP(w, r)
 	if w.Code != 403 {
@@ -165,7 +165,7 @@ func TestBrokerIsolation(t *testing.T) {
 	p.Dial = func(ctx context.Context, _, _ string) (net.Conn, error) {
 		return (&net.Dialer{}).DialContext(ctx, "tcp", up.Listener.Addr().String())
 	}
-	if err = p.Register("10.83.0.2", policy.AllowDomains([]string{"api.example.com"})); err != nil {
+	if err = p.Register("10.83.0.2", policy.AllowDomains([]string{"api.example.com"}), &Grants{expires: time.Now().Add(time.Minute)}); err != nil {
 		t.Fatal(err)
 	}
 	r := httptest.NewRequest("POST", "http://broker.agentbox/model", strings.NewReader(`{}`))

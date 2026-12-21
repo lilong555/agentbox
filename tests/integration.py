@@ -355,8 +355,9 @@ print('setsid descendant reclaimed')
         if BACKEND == "containerd":
             results.extend(run_containerd_checks(api, create, py, assert_clean, CTR, wait_state))
 
-        sid = create(ttl_seconds=1)
+        sid = create(ttl_seconds=12 if BACKEND == "containerd" else 1)
         state = wait_state(sid, "stopped")
+        assert state["stop_reason"] in ("expired", "runtime_exit"), state
         assert_clean(sid)
         results.append({"name": "ttl_cleanup", "state": state["state"]})
 

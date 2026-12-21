@@ -51,7 +51,7 @@ func (c *Client) Do(ctx context.Context, method, path string, in, out any) error
 	defer resp.Body.Close()
 	if resp.StatusCode >= 300 {
 		b, _ := io.ReadAll(io.LimitReader(resp.Body, 16<<10))
-		return fmt.Errorf("HTTP %d: %s", resp.StatusCode, b)
+		return &HTTPError{Status: resp.StatusCode, Body: string(b)}
 	}
 	if out != nil {
 		return json.NewDecoder(io.LimitReader(resp.Body, 8<<20)).Decode(out)

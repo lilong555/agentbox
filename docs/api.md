@@ -11,6 +11,7 @@
 | DELETE | `/v1/sandboxes/{id}` | 停止并回收资源，终态重复调用返回 204 |
 | GET | `/v1/sandboxes/{id}/stats` | 宿主机与 Sentry 资源数据 |
 | PUT | `/v1/sandboxes/{id}/network-policy` | 完整替换运行沙箱的网络策略并回收旧策略连接 |
+| DELETE | `/v1/sandboxes/{id}/credential-routes` | 撤销该实例全部凭证代发权限，返回更新后的沙箱状态 |
 | POST | `/v1/sandboxes/{id}/sessions` | 启动命令或 PTY 会话 |
 | GET | `/v1/sandboxes/{id}/sessions/{sid}` | 查询命令状态 |
 | DELETE | `/v1/sandboxes/{id}/sessions/{sid}` | 取消并删除会话 |
@@ -18,6 +19,8 @@
 | GET | `/v1/sandboxes/{id}/sessions/{sid}/events?after=N` | NDJSON 输出流 |
 | GET | `/v1/sandboxes/{id}/sessions/{sid}/ws?after=N` | WebSocket 双向流 |
 | GET | `/metrics` | Prometheus 代理计数与沙箱状态 |
+
+此 socket 面向可信管理员。模型工具接入使用独立的[任务 API](tasks.md)。创建时可设置 [credential_routes](network-policy.md#凭证与敏感任务)。无效路由返回 400，容量耗尽返回 429，服务关闭期间返回 503。查询结果中的 [startup](runtime.md#shim-与启动计时) 包含分阶段计时。
 
 ## 创建与执行
 

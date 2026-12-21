@@ -1,6 +1,6 @@
 # 架构与生命周期
 
-Agentbox 面向单机、单管理员控制的 Agent 执行环境。推荐运行路径采用 containerd、runsc Shim 和 gVisor，每个沙箱拥有独立 Task、rootfs snapshot、Sentry、Gofer、网络命名空间、Cgroup、256 MiB 工作区和常驻 Executor。管理调用通过宿主机 Unix Socket，执行调用再经过挂载到沙箱的专用 Unix Socket。
+AgentBox 面向单机、单管理员控制的 Agent 执行环境。推荐运行路径采用 containerd、runsc Shim 和 gVisor，每个沙箱拥有独立 Task、rootfs snapshot、Sentry、Gofer、网络命名空间、Cgroup、256 MiB 工作区和常驻 Executor。管理调用通过宿主机 Unix Socket，执行调用再经过挂载到沙箱的专用 Unix Socket。
 
 ## 资源创建与恢复
 
@@ -55,4 +55,12 @@ Executor 以沙箱内 root 运行，保留 `SETUID`、`SETGID`、`KILL` 三项�
 
 OCI Spec 传递 CPU、内存、swap 和 PID 预算，runsc 负责创建叶子 Cgroup 与应用限制。`cpu.max` 控制 CPU，`memory.max` 限制内存，`memory.swap.max=0` 禁用交换，`memory.oom.group=1` 将 OOM 处理为整个 Cgroup 的终止事件。`pids.max` 约束宿主机任务，命令 `RLIMIT_NPROC` 取请求的 PID 配额。宿主机 PID 数与 Sentry 任务数分别监控。
 
-监控循环每 500 ms 读取资源与运行状态，结合 Task.Wait 退出通知清理实例，捕获 OOM 后保留计数。containerd 暂时离线时重试状态和 Wait，Executor 数据面持续可用。管理层操作由互斥锁串行化，流式 IO 由 Executor 独立处理；当前默认并发上限为 8。镜像首次拉取和解包也在创建事务内，其耗时会影响同时提交的管理请求。
+监控循环每 500 ms 读取资源与运行状态，结合 Task.Wait 退出通知清理实例，捕获 OOM 后保留计数。containerd 暂时离线时重试状态和 Wait，Executor 数据面持续可用。每个沙箱最多有一个在途巡检。运行时状态查询和清理重试各限 4 路并发，查询返回时复核实例状态。
+
+## 并发与资源准入
+
+管理器的全局锁保护索引、已发布的状态副本和关服准入。单独的创建队列限制镜像准备到启动的并发数为 1，等待者可以通过请求上下文退出。默认最多容纳 8 个活动实例。创建中、运行中、停止中和清理失败的实例都占用名额，最终状态落盘后释放名额。
+
+每个沙箱的生命周期锁负责创建、修改权限、停止与回收。停止请求会先取消该实例的创建上下文。创建者在就绪和落盘后检查期限、取消和关服状态，再发布运行态。其他沙箱的查询和会话转发可以从已发布状态取得信息。策略替换和清理重试会核对代理绑定的归属，确保 IP 复用后旧任务的清理只影响原实例。
+
+关服关闭准入，取消排队与进行中的创建，等待监控任务及已准入操作退出，最后回收实例并关闭运行时客户端与目录锁。

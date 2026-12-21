@@ -38,6 +38,7 @@ func (r Runtime) startTask(ctx context.Context, s *protocol.Sandbox) error {
 	if err != nil {
 		return err
 	}
+	imageStart := time.Now()
 	image, err := r.client.GetImage(leaseCtx, s.Image)
 	if errdefs.IsNotFound(err) {
 		image, err = r.client.Pull(leaseCtx, s.Image, containerd.WithPullUnpack, containerd.WithPullSnapshotter(r.Config.Snapshotter))
@@ -55,6 +56,7 @@ func (r Runtime) startTask(ctx context.Context, s *protocol.Sandbox) error {
 		}
 	}
 	s.ImageDigest = image.Target().Digest.String()
+	s.Startup.ImageMS = time.Since(imageStart).Milliseconds()
 	// The shim consumes the containerd runtimeoptions envelope, and reads its
 	// runsc flags from a private per-sandbox TOML file.
 	options := filepath.Join(r.Dir(s.ID), "runsc.toml")
@@ -65,6 +67,7 @@ func (r Runtime) startTask(ctx context.Context, s *protocol.Sandbox) error {
 	if err = os.WriteFile(options, []byte(flags), 0600); err != nil {
 		return err
 	}
+	snapshotStart := time.Now()
 	c, err := r.client.NewContainer(leaseCtx, s.ID,
 		containerd.WithImage(image), containerd.WithSnapshotter(r.Config.Snapshotter),
 		// A writable snapshot lets the runtime prepare mount points for arbitrary
@@ -77,11 +80,15 @@ func (r Runtime) startTask(ctx context.Context, s *protocol.Sandbox) error {
 	if err != nil {
 		return fmt.Errorf("create container metadata: %w", err)
 	}
+	s.Startup.SnapshotMS = time.Since(snapshotStart).Milliseconds()
+	taskStart := time.Now()
 	task, err := c.NewTask(leaseCtx, cio.NullIO)
 	if err != nil {
 		return fmt.Errorf("create task: %w", err)
 	}
-	return task.Start(leaseCtx)
+	err = task.Start(leaseCtx)
+	s.Startup.TaskMS = time.Since(taskStart).Milliseconds()
+	return err
 }
 
 func (r Runtime) container(ctx context.Context, id string) (containerd.Container, error) {

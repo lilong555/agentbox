@@ -31,6 +31,11 @@ func TestSpecEnforcesOCIResourcesAndIsolation(t *testing.T) {
 			root := cfg.RootFS
 			if backend == "containerd" {
 				root = "rootfs"
+				if spec.Annotations["io.kubernetes.cri.container-type"] != "sandbox" {
+					t.Fatal("the shim needs an explicit sandbox type for NullIO")
+				}
+			} else if len(spec.Annotations) != 0 {
+				t.Fatal("unexpected CRI annotation on direct runsc bundle")
 			}
 			if spec.Root.Path != root {
 				t.Fatal(spec.Root.Path)

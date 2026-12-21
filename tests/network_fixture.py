@@ -29,6 +29,14 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self.send_header('Content-Length','0')
             self.end_headers()
             return True
+        if path.startswith('/v2/paused/'):
+            Path('/tmp/paused-pull').touch()
+            for _ in range(200):
+                if not Path('/tmp/paused-pull').exists():
+                    break
+                time.sleep(.05)
+            self.send_error(404)
+            return True
         if not path.startswith('/v2/agentbox-lab/'):
             self.send_error(404)
             return True

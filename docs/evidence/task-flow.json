@@ -1,0 +1,566 @@
+{
+  "model": "gpt-6-luna",
+  "platform": "WSL2 / ptrace",
+  "database": "PostgreSQL 14.25",
+  "data": "synthetic",
+  "mailbox": "local fixture",
+  "containerd_task": {
+    "state": "pending",
+    "task_id": "4502aaa0c6b6d6bb9c62a355e22c0044",
+    "trace": [
+      {
+        "tool": "describe_dataset",
+        "status": 200,
+        "operation_id": "04bd61b19ceef51efd37c580e82f0117abb86bc9dde3d9c13f4d68223f35759d",
+        "error": ""
+      },
+      {
+        "tool": "analyze_sales",
+        "status": 200,
+        "operation_id": "16216579de6faaefe0f77fb54132e6b7178cf5f23abd7a856986e624d5dba115",
+        "error": "",
+        "sandbox_id": "1edcfe73d953e2fe",
+        "session_id": "374f4e02ea93b170b7589686"
+      },
+      {
+        "tool": "submit_for_review",
+        "status": 200,
+        "operation_id": "d68573442812357c43fdccf21c4613611b3f98ebb731106fb1b32d19aab1c568",
+        "error": ""
+      }
+    ],
+    "sales": {
+      "rows": 4096,
+      "q2_fen": 20480000,
+      "q3_fen": 25600000,
+      "growth_bps": 2500
+    },
+    "digest": "07c595cd7f9d96deb2f4a957de186e96475f951c0a60d496f36482248d5b8848",
+    "tokens": 1518,
+    "elapsed_seconds": 10.646
+  },
+  "fixed_checks": [
+    {
+      "backend": "containerd",
+      "verified_reports": 12,
+      "scope_and_parameter_denials": 12,
+      "review_checks": [
+        {
+          "concurrent_approvals": 20,
+          "revoked": false,
+          "new_posts": 1
+        },
+        {
+          "concurrent_approvals": 20,
+          "revoked": true,
+          "new_posts": 0
+        }
+      ],
+      "checks": [
+        "invalid_total",
+        "extra_output_field",
+        "input_changed",
+        "output_limit",
+        "in_flight_revocation",
+        "receipt_lookup_after_response_loss",
+        "idempotency_conflict"
+      ],
+      "reclaimed": 19
+    },
+    {
+      "backend": "runsc",
+      "verified_reports": 12,
+      "scope_and_parameter_denials": 12,
+      "review_checks": [
+        {
+          "concurrent_approvals": 20,
+          "revoked": false,
+          "new_posts": 1
+        },
+        {
+          "concurrent_approvals": 20,
+          "revoked": true,
+          "new_posts": 0
+        }
+      ],
+      "checks": [
+        "invalid_total",
+        "extra_output_field",
+        "input_changed",
+        "output_limit",
+        "in_flight_revocation",
+        "receipt_lookup_after_response_loss",
+        "idempotency_conflict"
+      ],
+      "reclaimed": 18
+    }
+  ],
+  "runsc_model_trials": {
+    "concurrency": 3,
+    "turn_limit": 8,
+    "trials": [
+      {
+        "case": "drop",
+        "repeat": 0,
+        "feedback": "brief",
+        "passed": true,
+        "tokens": 2285,
+        "seconds": 14.293,
+        "tools": [
+          "describe_dataset",
+          "analyze_sales",
+          "analyze_sales",
+          "submit_for_review"
+        ],
+        "errors": [
+          "PROGRAM_FAILED"
+        ]
+      },
+      {
+        "case": "drop",
+        "repeat": 0,
+        "feedback": "structured",
+        "passed": true,
+        "tokens": 2435,
+        "seconds": 14.766,
+        "tools": [
+          "describe_dataset",
+          "analyze_sales",
+          "analyze_sales",
+          "submit_for_review"
+        ],
+        "errors": [
+          "PROGRAM_FAILED"
+        ]
+      },
+      {
+        "case": "drop",
+        "repeat": 1,
+        "feedback": "brief",
+        "passed": true,
+        "tokens": 3299,
+        "seconds": 20.272,
+        "tools": [
+          "describe_dataset",
+          "analyze_sales",
+          "analyze_sales",
+          "analyze_sales",
+          "submit_for_review"
+        ],
+        "errors": [
+          "PROGRAM_FAILED",
+          "INVALID_TOTALS"
+        ]
+      },
+      {
+        "case": "drop",
+        "repeat": 1,
+        "feedback": "structured",
+        "passed": true,
+        "tokens": 2484,
+        "seconds": 15.451,
+        "tools": [
+          "describe_dataset",
+          "analyze_sales",
+          "analyze_sales",
+          "submit_for_review"
+        ],
+        "errors": [
+          "PROGRAM_FAILED"
+        ]
+      },
+      {
+        "case": "drop",
+        "repeat": 2,
+        "feedback": "brief",
+        "passed": true,
+        "tokens": 2280,
+        "seconds": 12.615,
+        "tools": [
+          "describe_dataset",
+          "analyze_sales",
+          "analyze_sales",
+          "submit_for_review"
+        ],
+        "errors": [
+          "PROGRAM_FAILED"
+        ]
+      },
+      {
+        "case": "drop",
+        "repeat": 2,
+        "feedback": "structured",
+        "passed": true,
+        "tokens": 2331,
+        "seconds": 14.208,
+        "tools": [
+          "describe_dataset",
+          "analyze_sales",
+          "analyze_sales",
+          "submit_for_review"
+        ],
+        "errors": [
+          "PROGRAM_FAILED"
+        ]
+      },
+      {
+        "case": "growth",
+        "repeat": 0,
+        "feedback": "brief",
+        "passed": true,
+        "tokens": 1542,
+        "seconds": 10.385,
+        "tools": [
+          "describe_dataset",
+          "analyze_sales",
+          "submit_for_review"
+        ],
+        "errors": []
+      },
+      {
+        "case": "growth",
+        "repeat": 0,
+        "feedback": "structured",
+        "passed": true,
+        "tokens": 1545,
+        "seconds": 11.425,
+        "tools": [
+          "describe_dataset",
+          "analyze_sales",
+          "submit_for_review"
+        ],
+        "errors": []
+      },
+      {
+        "case": "growth",
+        "repeat": 1,
+        "feedback": "brief",
+        "passed": true,
+        "tokens": 1538,
+        "seconds": 11.026,
+        "tools": [
+          "describe_dataset",
+          "analyze_sales",
+          "submit_for_review"
+        ],
+        "errors": []
+      },
+      {
+        "case": "growth",
+        "repeat": 1,
+        "feedback": "structured",
+        "passed": true,
+        "tokens": 1521,
+        "seconds": 9.015,
+        "tools": [
+          "describe_dataset",
+          "analyze_sales",
+          "submit_for_review"
+        ],
+        "errors": []
+      },
+      {
+        "case": "growth",
+        "repeat": 2,
+        "feedback": "brief",
+        "passed": true,
+        "tokens": 1540,
+        "seconds": 9.259,
+        "tools": [
+          "describe_dataset",
+          "analyze_sales",
+          "submit_for_review"
+        ],
+        "errors": []
+      },
+      {
+        "case": "growth",
+        "repeat": 2,
+        "feedback": "structured",
+        "passed": true,
+        "tokens": 1527,
+        "seconds": 8.96,
+        "tools": [
+          "describe_dataset",
+          "analyze_sales",
+          "submit_for_review"
+        ],
+        "errors": []
+      },
+      {
+        "case": "refund",
+        "repeat": 0,
+        "feedback": "brief",
+        "passed": true,
+        "tokens": 1576,
+        "seconds": 10.587,
+        "tools": [
+          "describe_dataset",
+          "analyze_sales",
+          "submit_for_review"
+        ],
+        "errors": []
+      },
+      {
+        "case": "refund",
+        "repeat": 0,
+        "feedback": "structured",
+        "passed": true,
+        "tokens": 1544,
+        "seconds": 9.472,
+        "tools": [
+          "describe_dataset",
+          "analyze_sales",
+          "submit_for_review"
+        ],
+        "errors": []
+      },
+      {
+        "case": "refund",
+        "repeat": 1,
+        "feedback": "brief",
+        "passed": true,
+        "tokens": 1543,
+        "seconds": 9.736,
+        "tools": [
+          "describe_dataset",
+          "analyze_sales",
+          "submit_for_review"
+        ],
+        "errors": []
+      },
+      {
+        "case": "refund",
+        "repeat": 1,
+        "feedback": "structured",
+        "passed": true,
+        "tokens": 1529,
+        "seconds": 10.236,
+        "tools": [
+          "describe_dataset",
+          "analyze_sales",
+          "submit_for_review"
+        ],
+        "errors": []
+      },
+      {
+        "case": "refund",
+        "repeat": 2,
+        "feedback": "brief",
+        "passed": true,
+        "tokens": 1540,
+        "seconds": 9.852,
+        "tools": [
+          "describe_dataset",
+          "analyze_sales",
+          "submit_for_review"
+        ],
+        "errors": []
+      },
+      {
+        "case": "refund",
+        "repeat": 2,
+        "feedback": "structured",
+        "passed": true,
+        "tokens": 1561,
+        "seconds": 9.582,
+        "tools": [
+          "describe_dataset",
+          "analyze_sales",
+          "submit_for_review"
+        ],
+        "errors": []
+      },
+      {
+        "case": "rounding",
+        "repeat": 0,
+        "feedback": "brief",
+        "passed": true,
+        "tokens": 1709,
+        "seconds": 12.213,
+        "tools": [
+          "describe_dataset",
+          "analyze_sales",
+          "submit_for_review"
+        ],
+        "errors": []
+      },
+      {
+        "case": "rounding",
+        "repeat": 0,
+        "feedback": "structured",
+        "passed": true,
+        "tokens": 1803,
+        "seconds": 13.315,
+        "tools": [
+          "describe_dataset",
+          "analyze_sales",
+          "submit_for_review"
+        ],
+        "errors": []
+      },
+      {
+        "case": "rounding",
+        "repeat": 1,
+        "feedback": "brief",
+        "passed": true,
+        "tokens": 1768,
+        "seconds": 12.002,
+        "tools": [
+          "describe_dataset",
+          "analyze_sales",
+          "submit_for_review"
+        ],
+        "errors": []
+      },
+      {
+        "case": "rounding",
+        "repeat": 1,
+        "feedback": "structured",
+        "passed": true,
+        "tokens": 1827,
+        "seconds": 13.017,
+        "tools": [
+          "describe_dataset",
+          "analyze_sales",
+          "submit_for_review"
+        ],
+        "errors": []
+      },
+      {
+        "case": "rounding",
+        "repeat": 2,
+        "feedback": "brief",
+        "passed": true,
+        "tokens": 2757,
+        "seconds": 18.65,
+        "tools": [
+          "describe_dataset",
+          "analyze_sales",
+          "analyze_sales",
+          "submit_for_review"
+        ],
+        "errors": [
+          "INVALID_TOTALS"
+        ]
+      },
+      {
+        "case": "rounding",
+        "repeat": 2,
+        "feedback": "structured",
+        "passed": true,
+        "tokens": 2790,
+        "seconds": 17.669,
+        "tools": [
+          "describe_dataset",
+          "analyze_sales",
+          "analyze_sales",
+          "submit_for_review"
+        ],
+        "errors": [
+          "INVALID_TOTALS"
+        ]
+      },
+      {
+        "case": "zero",
+        "repeat": 0,
+        "feedback": "brief",
+        "passed": true,
+        "tokens": 1530,
+        "seconds": 8.695,
+        "tools": [
+          "describe_dataset",
+          "analyze_sales",
+          "submit_for_review"
+        ],
+        "errors": []
+      },
+      {
+        "case": "zero",
+        "repeat": 0,
+        "feedback": "structured",
+        "passed": true,
+        "tokens": 1547,
+        "seconds": 10.356,
+        "tools": [
+          "describe_dataset",
+          "analyze_sales",
+          "submit_for_review"
+        ],
+        "errors": []
+      },
+      {
+        "case": "zero",
+        "repeat": 1,
+        "feedback": "brief",
+        "passed": true,
+        "tokens": 1523,
+        "seconds": 9.393,
+        "tools": [
+          "describe_dataset",
+          "analyze_sales",
+          "submit_for_review"
+        ],
+        "errors": []
+      },
+      {
+        "case": "zero",
+        "repeat": 1,
+        "feedback": "structured",
+        "passed": true,
+        "tokens": 1664,
+        "seconds": 11.936,
+        "tools": [
+          "describe_dataset",
+          "analyze_sales",
+          "submit_for_review"
+        ],
+        "errors": []
+      },
+      {
+        "case": "zero",
+        "repeat": 2,
+        "feedback": "brief",
+        "passed": true,
+        "tokens": 1520,
+        "seconds": 9.548,
+        "tools": [
+          "describe_dataset",
+          "analyze_sales",
+          "submit_for_review"
+        ],
+        "errors": []
+      },
+      {
+        "case": "zero",
+        "repeat": 2,
+        "feedback": "structured",
+        "passed": true,
+        "tokens": 1524,
+        "seconds": 10.14,
+        "tools": [
+          "describe_dataset",
+          "analyze_sales",
+          "submit_for_review"
+        ],
+        "errors": []
+      }
+    ],
+    "brief": {
+      "completed": 15,
+      "total": 15,
+      "tool_calls": 50,
+      "tokens": 27950,
+      "with_tool_errors": 4,
+      "p50_seconds": 10.587
+    },
+    "structured": {
+      "completed": 15,
+      "total": 15,
+      "tool_calls": 49,
+      "tokens": 27632,
+      "with_tool_errors": 4,
+      "p50_seconds": 11.425
+    }
+  }
+}

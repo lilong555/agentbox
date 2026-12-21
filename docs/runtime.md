@@ -19,6 +19,12 @@ AgentBox 的推荐部署路径采用 containerd Go SDK → runsc Shim → gVisor
 
 镜像中的默认命令和环境由 Executor 的显式配置覆盖。SDK 仅使用镜像文件系统，Executor 静态二进制通过只读挂载进入沙箱。镜像拉取由宿主机控制面执行，镜像仓库连通性与认证由管理员管理；沙箱网络策略应用于 Agent 执行流量。
 
+## Shim 与启动计时
+
+每个 containerd Task 都独占一个 gVisor 沙箱。OCI 注解 `io.kubernetes.cri.container-type=sandbox` 让官方 Shim 按初始沙箱进程处理标准流，使用 Task 的 `cio.NullIO`。Executor 会话数据通过独立的 Unix Socket 传输。指定的 gVisor 版本会在缺省标准流的创建路径中捕获命令输出，子进程持有输出管道时可能等待 5 秒才关闭。相关实现见 [Shim 进程类型](https://github.com/google/gvisor/blob/release-20261130.0/pkg/shim/v1/runsc/service.go#L858)、[初始进程 IO](https://github.com/google/gvisor/blob/release-20261130.0/pkg/shim/v1/proc/init.go#L169) 和 [runsc 命令等待期限](https://github.com/google/gvisor/blob/release-20261130.0/pkg/shim/v1/runsccmd/runsc.go#L760)。
+
+沙箱状态中的 `startup` 记录创建队列、镜像准备、Container 与 snapshot 创建、Task 创建与启动、Executor 就绪检查的毫秒耗时，字段分别是 `queue_ms`、`image_ms`、`snapshot_ms`、`task_ms` 和 `ready_ms`。直接 runsc 的 `task_ms` 记录启动命令耗时。网络配置、工作区和状态写入单独消耗时间，端到端延迟以客户端时钟为准。
+
 ## 创建与回收
 
 创建流程先写入 AgentBox 所有权记录，然后准备 CNI 与防火墙、有限额工作区、代理策略，再调用 containerd：

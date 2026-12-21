@@ -153,8 +153,9 @@ func stripHop(h http.Header) {
 }
 
 func (p *Proxy) broker(w http.ResponseWriter, r *http.Request, binding *binding) {
-	b, ok := p.brokers[strings.TrimPrefix(r.URL.Path, "/")]
-	if !ok || r.URL.RawQuery != "" || r.URL.RawPath != "" || r.Method != b.cfg.Method || !binding.spec.Allows(b.target.Hostname()) {
+	route := strings.TrimPrefix(r.URL.Path, "/")
+	b, ok := p.brokers[route]
+	if !ok || r.URL.RawQuery != "" || r.URL.RawPath != "" || r.Method != b.cfg.Method || !binding.spec.Allows(b.target.Hostname()) || binding.grants == nil || !binding.grants.take(route) {
 		p.deny(w, 403)
 		return
 	}

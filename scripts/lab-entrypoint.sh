@@ -48,4 +48,7 @@ agentbox doctor --config "$AGENTBOX_CONFIG"
 if [ "${AGENTBOX_LAB_MODE:-test}" = serve ]; then
   exec agentbox serve --config "$AGENTBOX_CONFIG"
 fi
+if [ "${AGENTBOX_LAB_MODE:-test}" = benchmark ]; then
+  exec python3 -u tests/control_latency.py
+fi
 exec python3 tests/integration.py

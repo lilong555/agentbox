@@ -1,48 +1,48 @@
 {
-  "timestamp": "2026-12-10T13:36:27Z",
+  "timestamp": "2026-12-21T06:04:41Z",
   "runtime_backend": "runsc",
   "containerd": null,
   "platform": "ptrace",
   "runsc": "runsc version release-20261130.0\nspec: 1.2.1",
   "kernel": "6.18.58.1-microsoft-standard-WSL2",
-  "binary_sha256": "4e78879db75e81eaa2c7120a2a2e3767e5f42b52f4cdc2e911cc7497bd8b6e3c",
+  "binary_sha256": "f9bf892eba079c90395a7e12ff10b505e68cbedc5d06489fa07d59a3b5277cc5",
   "network_targets": "controlled HTTP/TLS fixture at 93.184.216.34 in the lab namespace",
   "checks": [
     {
       "name": "sandbox_create",
-      "seconds": 0.15639490600005956,
-      "id": "9e7657e9425647d1"
+      "seconds": 0.16413404699960665,
+      "id": "b2b0a9877399ccd2"
     },
     {
       "name": "isolated_execution",
-      "output": "uid=10001 gid=65532 groups=65532\nstderr\nLinux agentbox-9e7657e9 4.19.0-gvisor #1 SMP Sun Jan 10 15:06:54 PST 2016 x86_64 GNU/Linux\nhello-agentbox\n"
+      "output": "uid=10001 gid=65532 groups=65532\nstderr\nLinux agentbox-b2b0a987 4.19.0-gvisor #1 SMP Sun Jan 10 15:06:54 PST 2016 x86_64 GNU/Linux\nhello-agentbox\n"
     },
     {
       "name": "dual_stats",
       "stats": {
         "host": {
-          "memory_current_bytes": 17543168,
-          "memory_peak_bytes": 17653760,
+          "memory_current_bytes": 19521536,
+          "memory_peak_bytes": 19697664,
           "memory_max": "536870912",
-          "cpu_usage_usec": 128742,
+          "cpu_usage_usec": 151979,
           "cpu_throttled_usec": 0,
-          "pids_current": 62,
+          "pids_current": 61,
           "oom_kill": 0,
           "oom": 0
         },
         "sentry": {
           "type": "stats",
-          "id": "9e7657e9425647d1",
+          "id": "b2b0a9877399ccd2",
           "data": {
             "cpu": {
               "usage": {
-                "total": 130467000
+                "total": 153886000
               }
             },
             "memory": {
               "usage": {
                 "limit": 0,
-                "usage": 21991424,
+                "usage": 22102016,
                 "failcnt": 0
               },
               "swap": {
@@ -63,9 +63,9 @@
             },
             "network_interfaces": [
               {
-                "Name": "eth0",
-                "RxBytes": 76,
-                "RxPackets": 1,
+                "Name": "lo",
+                "RxBytes": 0,
+                "RxPackets": 0,
                 "RxErrors": 0,
                 "RxDropped": 0,
                 "TxBytes": 0,
@@ -74,9 +74,9 @@
                 "TxDropped": 0
               },
               {
-                "Name": "lo",
-                "RxBytes": 0,
-                "RxPackets": 0,
+                "Name": "eth0",
+                "RxBytes": 76,
+                "RxPackets": 1,
                 "RxErrors": 0,
                 "RxDropped": 0,
                 "TxBytes": 0,
@@ -99,14 +99,14 @@
     },
     {
       "name": "pty_reconnect_resize",
-      "output": "READY\r\n$ echo value:$VALUE; pwd; stty size; exit\r\nvalue:42\r\n/tmp\r\n37 111\r\n"
+      "output": "$ echo value:$VALUE; pwd; stty size; exit\r\nREADY\r\n$ value:42\r\n/tmp\r\n37 111\r\n"
     },
     {
       "name": "timeout_process_group",
       "exit": {
         "seq": 2,
         "type": "exit",
-        "code": 137,
+        "code": 1,
         "reason": "timeout"
       }
     },
@@ -124,99 +124,105 @@
       "daemon_fd_before": 10,
       "daemon_fd_after": 10,
       "executor_ms": [
-        10.827234000316821,
-        9.296072999859462,
-        9.798764000152005,
-        9.331751996796811,
-        9.02173699796549,
-        9.267192999686813,
-        9.75135399858118,
-        9.208387000398943,
-        14.49403600054211,
-        10.631695000483887,
-        10.89219899949967,
-        10.113172000274062,
-        11.208366999198915,
-        9.620651999284746,
-        9.520130999590037,
-        9.850334998191101,
-        8.923156001401367,
-        10.485124999831896,
-        10.577842000202509,
-        9.733030998177128,
-        9.444203999009915,
-        10.45793500088621,
-        10.008844998083077,
-        10.373214001447195,
-        10.010997000790667,
-        9.543211999698542,
-        10.097330999997212,
-        9.195552000164753,
-        9.949647999746958,
-        8.852496001054533
+        10.444016000292322,
+        9.871831000054954,
+        10.495363999325491,
+        22.823397000138357,
+        9.204668999700516,
+        8.547280999664508,
+        9.092145999602508,
+        9.861270999863336,
+        9.524695000436623,
+        10.087399999974878,
+        9.170364000055997,
+        32.28882900020835,
+        8.721414000319783,
+        9.326757999588153,
+        9.588025000084599,
+        8.817633999569807,
+        8.735299000363739,
+        9.072897999431007,
+        8.686307000061788,
+        8.632602999568917,
+        9.48270600019896,
+        9.795154999665101,
+        8.481048000248848,
+        12.725057000352535,
+        10.3842500002429,
+        9.131849000368675,
+        9.84163900011481,
+        12.053043000378239,
+        10.74258100015868,
+        10.133247999874584
       ],
-      "executor_p50_ms": 9.824549499171553,
+      "executor_p50_ms": 9.55636000026061,
       "runtime_exec_command": "runsc exec",
       "runtime_exec_ms": [
-        8.15475899798912,
-        7.958266000059666,
-        7.03614799931529,
-        6.889880998642184,
-        7.441146000928711,
-        7.332910998229636,
-        7.1349559984810185,
-        7.325978000153555,
-        7.474018999346299,
-        7.250132999615744
+        9.08434099983424,
+        8.908927999982552,
+        7.995237000613997,
+        8.110282000416191,
+        8.3311850003156,
+        8.368253000298864,
+        7.758236999507062,
+        7.899926000391133,
+        7.167550000303891,
+        8.378802000152064
       ],
-      "runtime_exec_p50_ms": 7.329444499191595
+      "runtime_exec_p50_ms": 8.220733500365895
     },
     {
       "name": "persistent_shell_calls",
       "calls": 30,
       "roundtrip_ms": [
-        3.4970550004800316,
-        0.9119030000874773,
-        0.6990250003582332,
-        0.6198150003910996,
-        0.7757499988656491,
-        1.0234610017505474,
-        0.992100998701062,
-        0.9874880015559029,
-        1.1488210002426058,
-        1.041594001435442,
-        0.9373459979542531,
-        1.0262569994665682,
-        1.0712809998949524,
-        1.0736350013758056,
-        1.081629998225253,
-        1.0199600001215003,
-        0.9798510000109673,
-        1.0213570021733176,
-        0.9785149995877873,
-        1.0406529981992207,
-        0.9618029980629217,
-        1.0310150028089993,
-        0.9893749993352685,
-        1.0521850017539691,
-        1.095503001124598,
-        1.0256040004605893,
-        1.0836690016731154,
-        0.7201039989013225,
-        0.6249270008993335,
-        1.0129799993592314
+        3.9092090000849566,
+        1.5721480003776378,
+        1.448865000384103,
+        1.375185999677342,
+        1.423115999386937,
+        1.043966999532131,
+        1.2433740002961713,
+        1.7170529999930295,
+        0.7674440003029304,
+        1.5329349998864927,
+        1.2790210003004177,
+        1.3306030004969216,
+        1.1742849992515403,
+        0.9688449999885052,
+        1.1578789999475703,
+        1.224313000420807,
+        0.9000150002975715,
+        1.4076369998292648,
+        1.2868469993918552,
+        1.0303509998266236,
+        1.2027989996568067,
+        1.138026000262471,
+        1.2945520002176636,
+        1.2741489999825717,
+        1.19276900022669,
+        0.9766839993972098,
+        1.3071169996692333,
+        1.240178999978525,
+        1.1863139998240513,
+        1.2753670007441542
       ],
-      "p50_ms": 1.020658501147409,
-      "p95_ms": 1.1488210002426058
+      "p50_ms": 1.2587615001393715,
+      "p95_ms": 1.7170529999930295
     },
     {
       "name": "cleanup",
       "state": {
+        "credential_routes": null,
+        "startup": {
+          "queue_ms": 0,
+          "task_ms": 58,
+          "ready_ms": 53
+        },
         "runtime_backend": "runsc",
-        "id": "9e7657e9425647d1",
+        "id": "b2b0a9877399ccd2",
         "state": "stopped",
-        "created_at": "2026-12-10T13:36:06.429215326Z",
-        "expires_at": "2026-12-10T14:36:06.429215326Z",
+        "created_at": "2026-12-21T06:04:17.628179484Z",
+        "expires_at": "2026-12-21T07:04:17.628179484Z",
         "limits": {
           "memory_bytes": 536870912,
           "cpu_millis": 1000,
@@ -378,6 +384,17 @@
       }
     },
     {
+      "name": "credential_grants",
+      "budget": 2,
+      "empty_denied": true,
+      "revoked_denied": true
+    },
+    {
+      "name": "peer_isolation",
+      "local_reachable": true,
+      "peer_blocked": true
+    },
+    {
       "name": "public_package_install",
       "index": "https://new.example.org/simple/",
       "output": "Looking in indexes: https://new.example.org/simple/\nCollecting agentbox-policy-fixture==1.0\n  Downloading agentbox_policy_fixture-1.0-py3-none-any.whl (807 bytes)\nInstalling collected packages: agentbox-policy-fixture\nSuccessfully installed agentbox-policy-fixture-1.0\ninstalled package imported: VALUE=42\n"
@@ -388,7 +405,7 @@
         "http",
         "https_connect"
       ],
-      "update_to_stream_exit_seconds": 0.13532527499774005,
+      "update_to_stream_exit_seconds": 0.06050795000010112,
       "invalid_update_preserved_policy": true
     },
     {
@@ -403,12 +420,12 @@
     {
       "name": "cpu_quota",
       "host": {
-        "memory_current_bytes": 18432000,
-        "memory_peak_bytes": 22556672,
+        "memory_current_bytes": 18862080,
+        "memory_peak_bytes": 23056384,
         "memory_max": "536870912",
-        "cpu_usage_usec": 313639,
-        "cpu_throttled_usec": 4098546,
-        "pids_current": 60,
+        "cpu_usage_usec": 305373,
+        "cpu_throttled_usec": 3404879,
+        "pids_current": 61,
         "oom_kill": 0,
         "oom": 0
       }
@@ -416,17 +433,23 @@
     {
       "name": "oom_recovery",
       "state": {
+        "credential_routes": null,
+        "startup": {
+          "queue_ms": 0,
+          "task_ms": 47,
+          "ready_ms": 52
+        },
         "runtime_backend": "runsc",
-        "id": "1aa8893aa4987c5e",
+        "id": "0118c1ba3293b8bd",
         "state": "oom_killed",
-        "created_at": "2026-12-10T13:36:25.970977269Z",
-        "expires_at": "2026-12-10T14:36:25.970977269Z",
+        "created_at": "2026-12-21T06:04:40.056917955Z",
+        "expires_at": "2026-12-21T07:04:40.056917955Z",
         "limits": {
           "memory_bytes": 134217728,
           "cpu_millis": 1000,
           "pids": 256
         },
-        "ip": "10.83.0.10",
+        "ip": "10.83.0.12",
         "gateway": "10.83.0.1",
         "oom_kills": 4,
         "stop_reason": "oom",
@@ -450,10 +473,10 @@
       },
       "stats": {
         "host": {
-          "memory_current_bytes": 2871296,
+          "memory_current_bytes": 1867776,
           "memory_peak_bytes": 134217728,
           "memory_max": "134217728",
-          "cpu_usage_usec": 216077,
+          "cpu_usage_usec": 228011,
           "cpu_throttled_usec": 0,
           "pids_current": 2,
           "oom_kill": 4,
@@ -464,17 +487,23 @@
     {
       "name": "daemon_crash_recovery",
       "state": {
+        "credential_routes": null,
+        "startup": {
+          "queue_ms": 0,
+          "task_ms": 38,
+          "ready_ms": 52
+        },
         "runtime_backend": "runsc",
-        "id": "b07ef611ad004464",
+        "id": "74e9a9afdb70f54e",
         "state": "stopped",
-        "created_at": "2026-12-10T13:36:26.4962373Z",
-        "expires_at": "2026-12-10T14:36:26.4962373Z",
+        "created_at": "2026-12-21T06:04:40.6717868Z",
+        "expires_at": "2026-12-21T07:04:40.6717868Z",
         "limits": {
           "memory_bytes": 536870912,
           "cpu_millis": 1000,
           "pids": 256
         },
-        "ip": "10.83.0.11",
+        "ip": "10.83.0.13",
         "gateway": "10.83.0.1",
         "error": "daemon restart: sandbox reclaimed",
         "oom_kills": 0,

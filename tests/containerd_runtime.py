@@ -1,4 +1,5 @@
 """Image, task, shim and recovery checks on the isolated containerd daemon."""
+from concurrent.futures import ThreadPoolExecutor
 import os
 import signal
 import subprocess
@@ -32,6 +33,30 @@ def run_containerd_checks(api, create, py, assert_clean, ctr, wait_state):
 
     event, output = py(sid, "open('/work/preserved','w').write('alive')")
     assert event["code"] == 0, output
+    # A registry response is held open while a second sandbox is controlled.
+    paused = Path("/tmp/paused-pull")
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        pending = pool.submit(api, "POST", "/v1/sandboxes", {"image": "new.example.org/paused:latest"}, 409)
+        try:
+            for _ in range(150):
+                if paused.exists():
+                    break
+                time.sleep(.02)
+            assert paused.exists(), "registry fixture did not receive the pull"
+            boxes = api("GET", "/v1/sandboxes")
+            creating, = [box for box in boxes if box["state"] == "creating"]
+            api("PUT", f"/v1/sandboxes/{sid}/network-policy", {"mode": "disabled"})
+            assert py(sid, "print(42)")[1].strip() == "42"
+            assert not pending.done()
+            stops = [pool.submit(api, "DELETE", "/v1/sandboxes/" + creating["id"], status=204) for _ in range(3)]
+            for stop in stops:
+                stop.result(timeout=5)
+            pending.result(timeout=5)
+        finally:
+            paused.unlink(missing_ok=True)
+    assert_clean(creating["id"])
+    results.append({"name": "concurrent_create_stop", "concurrent_stops": 3})
+
     old_pid = int(Path("/tmp/agentbox-containerd.pid").read_text())
     os.kill(old_pid, signal.SIGTERM)
     for _ in range(100):

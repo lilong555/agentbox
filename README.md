@@ -1,10 +1,15 @@
-# Agentbox
+# AgentBox
 
 基于 containerd 与 gVisor 的单机 AI Agent 安全执行引擎。containerd 管理 OCI 镜像、rootfs snapshot 与 Container/Task，runsc Shim 负责运行时适配，gVisor 提供安全隔离。AgentBox 协调生命周期、强制出站网络、凭证代发和资源治理；沙箱内常驻 Executor 提供流式命令、持久化 PTY 与重连。
 
+在 WSL2、ptrace、native snapshotter 的 30 组实测中，使用已缓存镜像创建沙箱的中位耗时为 **769 毫秒**。创建期间对另一沙箱执行断网和命令取消，P95 分别为 **15.62 毫秒**和 **20.59 毫秒**。可用 `bash scripts/benchmark.sh` 复测。[实验条件与原始数据](docs/validation.md)
+
 ```mermaid
 flowchart LR
-  A[Agent / CLI] -->|HTTP over Unix Socket| D[agentbox daemon]
+  A[Agent Harness] -->|任务凭据与 Unix UID| T[task-runner]
+  T -->|任务与回执| DB[(PostgreSQL)]
+  T -->|管理 Unix Socket| D[agentbox daemon]
+  CLI[管理员 CLI] --> D
   D -->|Go SDK| T[containerd Image / Snapshot / Container / Task]
   T --> S[containerd-shim-runsc-v1]
   S --> R[runsc / Sentry]
@@ -23,12 +28,13 @@ flowchart LR
 
 | 能力 | 实现 |
 | --- | --- |
+| 受限工具 | 独立任务 socket、短期凭据、租户与区域校验、断网 Python、结果复算、审批和模拟投递对账 |
 | 镜像与运行时 | containerd Go SDK；镜像拉取和缓存；Snapshotter；runsc Shim；Task 退出事件和守护进程重连 |
 | 隔离执行 | runsc `network=sandbox`；只读根文件系统；每个会话独立 UID；空工作进程 capabilities；`noNewPrivileges` |
 | 网络控制 | CNI `ptp` + `host-local`；每沙箱独立 netns/veth；nftables 默认拦截该接口的直连与转发，仅开放指定代理端口 |
 | 网络策略 | Disabled / Allowlist / Public Internet / Denylist；精确域名与子域通配符；按沙箱配置、查询和在线替换，回收旧策略连接 |
 | 地址安全 | 所有联网模式统一拦截私网、回环、链路本地和元数据地址；DNS 全结果校验；固定解析 IP 建连；HTTPS CONNECT 校验 TLS SNI |
-| 凭证隔离 | 宿主机读取环境变量；固定 HTTPS URL、方法和 Header 的代发路由；沙箱通过 `broker.agentbox` 调用 |
+| 凭证隔离 | 宿主机代发固定 HTTPS 请求，支持按沙箱授权路由、限制次数和在线撤权 |
 | 资源限制 | 通过 OCI Spec 交给 runsc 应用内存、swap、OOM group、CPU、PID 限额；256 MiB 工作区；命令期限与输出配额 |
 | 双视角监控 | 宿主机 Cgroup 内存、CPU throttling、任务数、OOM；Task Metrics 经 runsc Shim 提供 Sentry 内部统计 |
 | 交互执行 | WebSocket / NDJSON 输出；PTY resize；重连游标；1 MiB 回放缓冲；32 MiB 单命令输出限额；输入与输出写入期限 |
@@ -42,13 +48,21 @@ flowchart LR
 make lab              # 准备固定版本的 containerd、runsc、CNI 和测试镜像
 make test check       # 竞态检测、静态检查、格式检查
 make integration      # 完整的真实 gVisor 验收
-make demo             # 在独立容器中演示 CLI；交互终端中可进入 PTY
+make demo             # 在独立容器中演示 CLI 和 PTY
+make tasks            # 合成数据、断网计算、审批和丢响应对账，需本机 PostgreSQL 服务端工具
+bash scripts/benchmark.sh  # 测量并发创建期间的撤权和取消延迟
 AGENTBOX_LAB_BACKEND=runsc make integration  # 直接 runsc 后端回归
 ```
 
 验收输出位于 `artifacts/integration.json`，包含运行环境、二进制 SHA-256、每项检查和原始延迟样本。可提交的参考结果位于 [验证报告](docs/validation.md)。
 
 实验环境默认 `ptrace`，适配当前 WSL2 的嵌套 seccomp 条件。原生 Linux 示例配置采用 `systrap`，可通过 `AGENTBOX_LAB_PLATFORM=systrap make integration` 验证对应环境。平台由配置显式指定；启动失败会触发资源回收。
+
+## 用 Agent 生成季度报告
+
+`make tasks` 使用临时 PostgreSQL 和本机 gVisor 实验镜像。它把多个租户、多个区域的合成数据放在同一份 CSV，先按授权筛选输入，再让断网沙箱计算。Runner 复算汇总值，提交报告给主管审批。模拟收件箱在写入后主动断开连接，投递服务按原投递 ID 查回回执。
+
+接入支持 Responses API 的模型时，给示例进程配置 `AGENTBOX_MODEL_URL`、`AGENTBOX_MODEL`、`AGENTBOX_MODEL_KEY`，执行 `bash scripts/task-lab.sh --model`。模型只通过受限接口调用三个工具。具体权限、部署和失败恢复见[任务运行指南](docs/tasks.md)。
 
 ## 使用 CLI
 
@@ -67,11 +81,11 @@ agentbox stop SANDBOX_ID
 
 `exec` 默认运行并显示输出，退出时回收该命令会话。`exec --detach` 创建保留会话；`attach` 中按 `Ctrl+]` 断开连接，随后可再次连接并继续使用环境变量和工作目录。PTY 中 `Ctrl+C` 传递给终端前台进程组。普通命令支持独立 stdout/stderr 与退出码。
 
-Agent 可直接调用 [HTTP 与 WebSocket API](docs/api.md)，通过 `args` 数组传入命令；shell 解释由显式的 `/bin/sh -c` 请求启用。
+可信管理程序可通过 [HTTP 与 WebSocket API](docs/api.md) 的 `args` 数组传入命令，使用 `/bin/sh -c` 显式启用 shell 解释。
 
 示例配置使用 `containerd` 后端。创建时 `--image` 选择镜像，省略时使用管理员默认镜像。镜像、解包层和快照由 containerd 管理，状态返回镜像目标 digest。原有配置省略 `runtime_backend` 时使用直接 `runsc` 后端与预备 rootfs。两条路径共享网络与 Executor，具体安装和生命周期约定见 [运行时设计](docs/runtime.md)。
 
-[Python 工具适配示例](examples/agent_tool.py) 展示 Agent 的命令参数如何转换为沙箱请求，并返回 stdout、stderr、退出码和结束原因。
+[管理端 Python 示例](examples/agent_tool.py) 展示命令与流式输出。[受限 Agent 示例](examples/sales_agent.py) 使用独立的任务 socket，按模型调用 ID 回填工具结果。
 
 ## 四种网络模式
 
@@ -116,7 +130,7 @@ agentbox network --network disabled SANDBOX_ID
 }
 ```
 
-沙箱内通过 HTTP 代理访问 `http://broker.agentbox/model`。代理检查该沙箱策略对真实上游 `api.example.com` 的访问权限，再构造固定请求，仅转发 `Content-Type`、`Accept` 与正文，并注入宿主机凭证。Disabled 会拒绝代发请求。配置用于可信管理员管理；应为对应上游账号设置独立权限、预算和调用配额。
+沙箱内通过 HTTP 代理访问 `http://broker.agentbox/model`。代理检查该沙箱策略对真实上游 `api.example.com` 的访问权限，再构造固定请求，仅转发 `Content-Type`、`Accept` 与正文，并注入宿主机凭证。Disabled 会拒绝代发请求。创建参数 `credential_routes` 可为每个沙箱分配路由和调用额度。空数组关闭全部代发，省略时沿用管理员配置的域名授权。详见[凭证授权](docs/network-policy.md#凭证与敏感任务)。
 
 ## 设计与代码
 

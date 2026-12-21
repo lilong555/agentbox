@@ -2,6 +2,7 @@ package api
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -22,8 +23,15 @@ func jsonReply(w http.ResponseWriter, status int, v any) {
 }
 func failure(w http.ResponseWriter, err error) {
 	status := 409
-	if err == os.ErrNotExist {
-		status = 404
+	switch {
+	case err == os.ErrNotExist:
+		status = http.StatusNotFound
+	case errors.Is(err, egress.ErrInvalidGrant):
+		status = http.StatusBadRequest
+	case errors.Is(err, manager.ErrCapacity):
+		status = http.StatusTooManyRequests
+	case errors.Is(err, manager.ErrClosing):
+		status = http.StatusServiceUnavailable
 	}
 	jsonReply(w, status, map[string]string{"error": err.Error()})
 }
@@ -101,6 +109,14 @@ func Handler(m *manager.Manager, p *egress.Proxy) http.Handler {
 			return
 		}
 		jsonReply(w, 200, s)
+	})
+	mux.HandleFunc("DELETE /v1/sandboxes/{id}/credential-routes", func(w http.ResponseWriter, r *http.Request) {
+		updated, err := m.RevokeCredentials(r.PathValue("id"))
+		if err != nil {
+			failure(w, err)
+			return
+		}
+		jsonReply(w, 200, updated)
 	})
 	bridge := func(w http.ResponseWriter, r *http.Request) {
 		if r.Header.Get("Origin") != "" {

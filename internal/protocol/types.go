@@ -1,8 +1,9 @@
 package protocol
 
 import (
-	"github.com/lilong555/agentbox/internal/policy"
 	"time"
+
+	"github.com/lilong555/agentbox/internal/policy"
 )
 
 const MaxFrame = 64 << 10
@@ -51,26 +52,44 @@ type Limits struct {
 	Pids        int64 `json:"pids"`
 }
 
+// An explicit empty credential_routes list denies every broker route.
+// A missing list preserves the original administrator API's domain-only policy.
+type CredentialRoute struct {
+	Name     string `json:"name"`
+	MaxCalls int64  `json:"max_calls"`
+}
+
 type Create struct {
-	Image         string       `json:"image,omitempty"`
-	Limits        Limits       `json:"limits"`
-	TTLSeconds    int          `json:"ttl_seconds"`
-	NetworkPolicy *policy.Spec `json:"network_policy,omitempty"`
+	CredentialRoutes []CredentialRoute `json:"credential_routes"`
+	Image            string            `json:"image,omitempty"`
+	Limits           Limits            `json:"limits"`
+	TTLSeconds       int               `json:"ttl_seconds"`
+	NetworkPolicy    *policy.Spec      `json:"network_policy,omitempty"`
+}
+
+type Startup struct {
+	QueueMS    int64 `json:"queue_ms"`
+	ImageMS    int64 `json:"image_ms,omitempty"`
+	SnapshotMS int64 `json:"snapshot_ms,omitempty"`
+	TaskMS     int64 `json:"task_ms"`
+	ReadyMS    int64 `json:"ready_ms"`
 }
 
 type Sandbox struct {
-	RuntimeBackend string      `json:"runtime_backend"`
-	Image          string      `json:"image,omitempty"`
-	ImageDigest    string      `json:"image_digest,omitempty"`
-	ID             string      `json:"id"`
-	State          string      `json:"state"`
-	CreatedAt      time.Time   `json:"created_at"`
-	ExpiresAt      time.Time   `json:"expires_at"`
-	Limits         Limits      `json:"limits"`
-	IP             string      `json:"ip,omitempty"`
-	Gateway        string      `json:"gateway,omitempty"`
-	Error          string      `json:"error,omitempty"`
-	OOMKills       uint64      `json:"oom_kills"`
-	StopReason     string      `json:"stop_reason,omitempty"`
-	NetworkPolicy  policy.Spec `json:"network_policy"`
+	CredentialRoutes []CredentialRoute `json:"credential_routes"`
+	Startup          Startup           `json:"startup"`
+	RuntimeBackend   string            `json:"runtime_backend"`
+	Image            string            `json:"image,omitempty"`
+	ImageDigest      string            `json:"image_digest,omitempty"`
+	ID               string            `json:"id"`
+	State            string            `json:"state"`
+	CreatedAt        time.Time         `json:"created_at"`
+	ExpiresAt        time.Time         `json:"expires_at"`
+	Limits           Limits            `json:"limits"`
+	IP               string            `json:"ip,omitempty"`
+	Gateway          string            `json:"gateway,omitempty"`
+	Error            string            `json:"error,omitempty"`
+	OOMKills         uint64            `json:"oom_kills"`
+	StopReason       string            `json:"stop_reason,omitempty"`
+	NetworkPolicy    policy.Spec       `json:"network_policy"`
 }

@@ -1,11 +1,11 @@
-# 基于 gVisor 的 AI Agent 安全执行沙箱｜独立开发
+# 基于 gVisor 的 AI Agent 安全执行与运行时管控｜独立开发
 
-面向 Coding Agent 的不可信代码执行场景，使用 Go 构建单机沙箱执行引擎，提供隔离进程、受控出站网络、资源限制与持久化交互终端，并以真实 gVisor 验收验证故障回收和安全策略。
+使用 Go 构建单机沙箱执行引擎，为 Agent 提供隔离进程、可撤销的出站访问和持久化终端。通过真实模型生成的销售分析程序验证受限工具调用、数据授权和报告审批。
 
-**技术栈：** Go / containerd / gVisor / OCI / CNI / Cgroups v2 / Unix Socket / PTY / WebSocket
+**技术栈** Go / containerd / gVisor / OCI / CNI / nftables / Cgroups v2 / Unix Socket / PTY / PostgreSQL
 
-- **网络隔离与安全访问：** 基于 gVisor Netstack、Network Namespace 和 CNI 构建独立网络，结合 nftables 与 Egress Proxy 实现强制出站控制；提供按沙箱生效的断网、白名单、公网和黑名单四种策略，支持域名通配符与在线替换，并通过 DNS 地址校验、HTTPS SNI 校验和宿主机凭证代发保护访问链路。
-- **运行时与资源治理：** 基于 containerd Go SDK 管理镜像、Snapshotter 与 Container/Task，通过 runsc Shim 接入 gVisor；使用 OCI Spec 传递资源限额，结合 Task 退出事件、Cgroups v2 和 Sentry 统计实现双视角监控、OOM 回收、TTL、失败回滚和守护进程重连。
-- **交互式命令执行：** 实现沙箱内常驻 Executor，通过 Unix Socket、PTY 与 WebSocket 提供持久化终端和流式输出；以事件序号与有界回放支持重连，处理取消超时、输出背压、描述符回收和脱离进程组的后代清理。
+- **并发与生命周期** 基于 containerd 和 runsc Shim 管理 Task，按沙箱串行化状态变更，支持创建取消、OOM 回收和失败补偿。在 WSL2、ptrace 与 native 的 30 组并发创建实验中，网络撤权 P95 从 5.98 秒降至 15.62 毫秒，命令取消 P95 从 5.97 秒降至 20.59 毫秒。
+- **网络与权限** 通过 Netstack、独立 netns、CNI 和 nftables 强制出站流量经过代理，支持四种网络策略在线切换、DNS 和 SNI 校验、按沙箱授权的凭证代发及额度控制。
+- **执行与审计** 通过常驻 Executor、Unix Socket、PTY 和 WebSocket 实现交互终端与断线回放。使用 PostgreSQL 保存工具回执和审批记录，按租户和区域筛选输入，独立复算报告。模拟投递丢响应后按原投递 ID 对账，20 个并发审批请求产生一次投递。
 
-可演示入口：CLI、HTTP/WebSocket API、独立环境验收脚本。实验平台与数值依据见 [验证报告](validation.md)。
+[实验环境与原始数据](validation.md) · [真实模型示例](tasks.md)
