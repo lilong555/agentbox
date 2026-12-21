@@ -3,15 +3,19 @@
 import json
 from pathlib import Path
 import statistics
+import sys
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tests"))
+from recordings import rebuild  # noqa: E402
+
 DATA = ROOT / "docs/evidence"
 OUTPUT = ROOT / "artifacts"
 PROFILES = ["native-1", "native-4", "overlayfs-1", "overlayfs-2", "overlayfs-4"]
 
 
 def read(name):
-    return json.loads((DATA / name).read_text())
+    return json.loads((DATA / name).read_bytes())
 
 
 def runtime(suffix):
@@ -44,6 +48,11 @@ def experiment(name):
                     "replayed": checked[t["id"]],
                     "passed": t["grade"]["passed"],
                     "failed": t["grade"]["failed"],
+                    "initial": case["base"]["failed"],
+                    "patch": rebuild(name, case, t),
+                    "sha256": t["patch_sha256"],
+                    "commit": case["commit"],
+                    "path": t["files"][0],
                     "calls": [[e["tool"], e.get("exit_code")] for e in t["trace"] if e["tool"] != "finish"],
                 }
             )
@@ -57,6 +66,7 @@ def summary():
         "kvm": runtime("-kvm"),
         "issue": experiment("issue"),
         "regression": experiment("regression"),
+        "license": (DATA / "coding/FLASK-LICENSE.txt").read_text(encoding="utf-8"),
         "before": [row["response_ms"] for row in read("rollback-control.json")["trials"]],
         "after": [row["response_ms"] for row in read("rollback.json")["trials"]],
         "replacement": [row["replacement_ms"] for row in read("rollback.json")["trials"]],
@@ -107,8 +117,8 @@ if __name__ == "__main__":
     data = summary()
     OUTPUT.mkdir(exist_ok=True)
     target = OUTPUT / "agentbox-report.html"
-    template = Path(__file__).with_name("report.html.in").read_text()
+    template = Path(__file__).with_name("report.html.in").read_text(encoding="utf-8")
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
-    target.write_text(template.replace("__REPORT_DATA__", payload))
-    (OUTPUT / "startup.svg").write_text(svg(data))
+    target.write_text(template.replace("__REPORT_DATA__", payload), encoding="utf-8", newline="\n")
+    (OUTPUT / "startup.svg").write_text(svg(data), encoding="utf-8", newline="\n")
     print(target)

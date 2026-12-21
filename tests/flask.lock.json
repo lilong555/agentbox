@@ -6,16 +6,28 @@
   "flask": {
     "pallets__flask-4045": {
       "commit": "d8c37f43724cd9fb0870f77877b7c4c7e38a19e0",
+      "source": {
+        "path": "src/flask/blueprints.py",
+        "sha256": "4491da7637d5d262c95fb1992fccf5d8236a9608b8934e6f607821098436569c"
+      },
       "sha256": "844fa3af247aa5004e4691f56ced6cbb1a26c6e6484385d1026ce970f28f273e",
       "werkzeug": "2.0.3"
     },
     "pallets__flask-4992": {
       "commit": "4c288bc97ea371817199908d0d9b12de9dae327e",
+      "source": {
+        "path": "src/flask/config.py",
+        "sha256": "51ba3f8eecd262c00aa83daf0f7be6ea68ec3e8dc43890dd484cd8abc94a4c92"
+      },
       "sha256": "3643d985acd981e2787a937fe773d8912c95988a28e8ee79832f4c5530e29896",
       "werkzeug": "2.3.8"
     },
     "pallets__flask-5063": {
       "commit": "182ce3dd15dfa3537391c3efaf9c3ff407d134d4",
+      "source": {
+        "path": "src/flask/cli.py",
+        "sha256": "a4b9a758e6defc6e3f640150761ee4830a8f3314579b8a1485a51206924c7aae"
+      },
       "sha256": "65ad2f841eab91d6f8711f4ddcf5fdf972aad0a62f300b422af56a9628e4e2ed",
       "werkzeug": "2.3.8"
     }

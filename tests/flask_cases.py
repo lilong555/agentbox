@@ -11,7 +11,7 @@ import urllib.request
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
 
-LOCK = json.loads(Path(__file__).with_name("flask.lock.json").read_text())
+LOCK = json.loads(Path(__file__).with_name("flask.lock.json").read_bytes())
 CACHE = Path(".cache/coding")
 GUEST = Path("/var/lib/agentbox/rootfs/opt/agentbox-python")
 
@@ -98,6 +98,8 @@ def stage(row, root, *, tests=False, reference=False):
             dest = root.joinpath(*path.parts[1:])
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_bytes(archive.extractfile(item).read())
+    source = LOCK["flask"][name]["source"]
+    checked(source["path"], source, root)
     for patch in (row["test_patch"] if tests else "", row["patch"] if reference else ""):
         if patch:
             subprocess.run(

@@ -80,6 +80,19 @@ ol{padding-left:22px;margin:18px 0}
 li{padding-left:4px;margin:11px 0}
 li::marker{color:var(--green);font-weight:700}
 .code{font:13px/1.55 ui-monospace,monospace;overflow-wrap:anywhere;color:#d1e7df;margin-top:12px}
+.code div+div{margin-top:5px}
+.code em{color:#ffe3bf;font:13px system-ui,sans-serif;margin-right:6px}
+.review{margin-top:16px;scroll-margin-top:12px;overflow-wrap:anywhere}
+.review h2{font-size:16px}
+.review .note,.review a{font-size:13px}
+.review pre{font:13px/1.6 ui-monospace,Consolas,monospace;white-space:pre-wrap;tab-size:4}
+.review code{display:block;margin-top:12px}
+#diff{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fafcfc;margin:12px 0 4px}
+#diff span{display:block;padding:0 12px}
+#diff .del{background:#ffede4;color:#843510}
+#diff .add{background:#def3e9;color:#074e45}
+#diff .meta{background:#e5eff4;color:#31516a}
+.jump{color:#e2fbf3;font-size:14px;display:inline-block;margin-top:12px}
 .events{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
 .events span{font-size:13px;background:#22535a;border-radius:4px;line-height:1.5;padding:3px 7px}
 .events .error{background:#92421e}
@@ -156,14 +169,25 @@ li::marker{color:var(--green);font-weight:700}
         <p class="note">先运行原始仓库组，再运行回归测试组。结果来自 AgentBox 自定义环境下的小样本实验。</p>
       </div>
       <aside class="card" aria-live="polite"><h2 id="attempt"></h2><div class="major"><b id="passed"></b><div class="note" id="judge"></div></div>
-        <div id="errors" class="code"></div><div id="events" class="events"></div><p class="note">方块按工具调用顺序排列，运行命令旁的数字为进程退出码。</p>
+        <div id="errors" class="code"></div><div id="events" class="events"></div><p class="note">按调用顺序展示工具。运行旁的数字是模型试跑的退出码，上方计分来自独立验收。</p>
+        <a class="jump" href="#review">查看这次尝试的补丁 ↓</a>
       </aside>
     </div>
     <div class="tiles">
       <div class="tile"><span class="small-label">模型发起的 MCP 调用</span><b id="calls"></b><p class="note">排除结束操作与监督程序调用</p></div>
-      <div class="tile"><span class="small-label">编辑重放结果一致</span><b id="replayed"></b><p class="note">核对补丁摘要和逐项失败清单</p></div>
+      <div class="tile"><span class="small-label">编辑重放结果一致</span><b id="replayed"></b><p class="note" id="unique"></p></div>
       <div class="tile"><span class="small-label">模型实验回收沙箱</span><b id="released"></b><p class="note">包含校准、命令试跑和独立验收</p></div>
     </div>
+    <article id="review" tabindex="-1" class="card review">
+      <div class="row top"><h2 id="diff-title"></h2><a id="base-link" target="_blank" rel="noopener"></a></div>
+      <p id="compare" class="note"></p>
+      <pre id="diff" aria-label="候选补丁"></pre>
+      <code class="note" id="digest"></code>
+      <details><summary>复验方法与 Flask 许可证</summary>
+        <p>按版本逐次执行记录中的文本替换，核对每次编辑的 MCP 返回摘要，再从原始文件重建统一差异并核对 SHA-256。运行 make report 可在本地完成这些检查。用例结果来自独立沙箱的执行记录，运行 make replay 可重新执行验收。</p>
+        <pre id="license"></pre>
+      </details>
+    </article>
   </section>
   <footer><span>AgentBox · containerd 2.2.1 · gVisor 20261130 · Linux x86_64</span><a href="https://github.com/lilong555/agentbox/tree/main/docs/evidence" target="_blank" rel="noopener">原始实验记录 ↗</a></footer>
 </main>
@@ -237,14 +261,36 @@ show("model",D.issue.model)
 show("calls",all.reduce((n,t)=>n+t.calls.length,0)+" 次")
 show("released",D.issue.released+D.regression.released+" 个")
 show("replayed",all.filter(t=>t.replayed).length+" / "+all.length)
+show("unique","按内容去重后共 "+new Set(all.map(t=>t.sha256)).size+" 份补丁")
+show("license",D.license)
+function showPatch(title,t){
+  show("diff-title",title+" · 候选补丁")
+  show("base-link",t.path+" @ "+t.commit.slice(0,7)+" ↗")
+  node("base-link").href="https://github.com/pallets/flask/blob/"+t.commit+"/"+t.path
+  show("digest","SHA-256  "+t.sha256)
+  const fixed=t.initial.filter(test=>!t.failed.includes(test))
+  show("compare",fixed.length?"本次修复了 "+fixed.map(test=>test.split("::").pop()).join("、")+"。":"原有失败用例仍未通过。")
+  const lines=t.patch.split("\n")
+  node("diff").replaceChildren()
+  for(const [i,text] of lines.slice(0,-1).entries()){
+    const line=document.createElement("span")
+    line.className=i<2||text.startsWith("@@")?"meta":text.startsWith("+")?"add":text.startsWith("-")?"del":""
+    line.textContent=text+"\n"
+    node("diff").append(line)
+  }
+}
 function inspect(btn,t){
   document.querySelectorAll(".status").forEach(b=>b.setAttribute("aria-pressed",String(b===btn)))
   show("attempt",btn.title);show("passed",t.passed+" / "+(t.passed+t.failed.length))
-  show("judge",t.resolved?"用例全部通过":"仍有 "+t.failed.length+" 项失败")
+  const regressions=t.failed.filter(test=>!t.initial.includes(test)).length
+  const fixed=t.initial.length-t.failed.length+regressions
+  show("judge","修复原有失败 "+fixed+" / "+t.initial.length+" · 新增回归 "+regressions+" 项")
+  showPatch(btn.title,t)
   node("errors").replaceChildren()
   for(const test of t.failed){
-    const item=document.createElement("div")
-    item.textContent=test.split("::").join("::\u200b");node("errors").append(item)
+    const item=document.createElement("div"),label=document.createElement("em")
+    label.textContent=t.initial.includes(test)?"仍失败":"新回归"
+    item.append(label,test.split("::").join("::\u200b"));node("errors").append(item)
   }
   node("events").replaceChildren()
   for(const [tool,code] of t.calls){

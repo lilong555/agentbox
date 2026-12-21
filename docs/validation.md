@@ -5,7 +5,7 @@
 **四请求同时到达时，首条命令完成时间 P95 在 ptrace 上为 345.11 毫秒，在 KVM 上为 426.26 毫秒。** 两项都采用已缓存的 Python 镜像、OverlayFS 与四路创建。每个平台另测四种对照配置，共 1,200 次完整创建、执行和回收。额外的混合负载包含 640 次新建与销毁。
 
 ```bash
-make evidence    # 用 Python 标准库复算样本、检查回收状态和模型重放
+make evidence    # 用 Python 标准库复算样本、重建源码补丁、核对回收状态和重放记录
 make report      # 生成 artifacts/agentbox-report.html 和 artifacts/startup.svg
 ```
 
@@ -92,7 +92,7 @@ make report      # 生成 artifacts/agentbox-report.html 和 artifacts/startup.s
 
 ## 模型工具与独立验收
 
-[编程任务](coding.md)采用官方 MCP SDK。SWE-bench Lite 的 3 个 Flask 任务在两种可见信息条件下各运行 9 次，完整修复分别为 0/9 和 8/9。共 185 个 MCP 工具调用返回结构化结果。每个候选补丁在新沙箱重验。18 份编辑重放的补丁摘要、通过数和失败清单全部一致。
+[编程任务](coding.md)采用官方 MCP SDK。SWE-bench Lite 的 3 个 Flask 任务在两种可见信息条件下各运行 9 次，完整修复分别为 0/9 和 8/9。共 185 个 MCP 工具调用返回结构化结果。每个候选补丁在新沙箱重验。18 份编辑记录对应 17 份不同补丁。重放的补丁摘要、通过数和失败清单全部一致。模型采集与独立重放使用各自的构建，完整摘要和口径见[编程任务记录](coding.md#在公开项目上验证)。
 
 [取消样本](evidence/coding/demo.json) 等到命令写出启动标记后发送 MCP `notifications/cancelled`，从发出通知到检查实例和相关资源释放，30 次 P50 为 301.42 ms，P95 为 593.15 ms。此处含 Docker 查询、轮询和资源核查，上一节的取消只删除一个会话。
 

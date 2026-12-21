@@ -4,12 +4,13 @@ import json
 from pathlib import Path
 
 from load_stats import percentiles, summarize
+from recordings import rebuild
 
 EVIDENCE = Path(__file__).resolve().parents[1] / "docs/evidence"
 
 
 def read(name):
-    return json.loads((EVIDENCE / name).read_text())
+    return json.loads((EVIDENCE / name).read_bytes())
 
 
 def integrations():
@@ -133,40 +134,56 @@ def coding(binary):
     print(
         "MCP 取消至资源检查完成，毫秒", percentiles([c["cancel_through_cleanup_ms"] for c in cancellations])
     )
+    patches = set()
+    run_ids = set()
     for mode in ("issue", "regression"):
         source = "coding/" + mode + "/"
         original, replay = (read(source + f + ".json") for f in ("report", "replay"))
+        assert original["model"] and original.get("with_regressions", False) == (mode == "regression")
         assert replay["agentbox_sha256"] == binary and not replay["model"]
         assert replay["mcp_sha256"] == demo["mcp_sha256"]
         assert replay["with_regressions"] == (mode == "regression")
         cases = {c["id"]: c for c in original["cases"]}
-        assert len(cases) == 3 and sum(c["reference"]["passed"] for c in cases.values()) == 128
-        assert all(
-            len(c["base"]["failed"]) == c["fail_to_pass"] and not c["reference"]["failed"]
-            for c in cases.values()
-        )
+        assert len(cases) == len(original["cases"]) == len(replay["cases"]) == 3
+        assert sum(c["reference"]["passed"] for c in cases.values()) == 128
+        for profile in (original, replay):
+            ids = []
+            assert {c["id"] for c in profile["cases"]} == set(cases)
+            for case in profile["cases"]:
+                original_case = cases[case["id"]]
+                assert case["commit"] == original_case["commit"]
+                assert len(case["base"]["failed"]) == case["fail_to_pass"]
+                assert not case["reference"]["failed"]
+                assert len(case["trials"]) == 3
+                reports = [case["base"], case["reference"], *(t["grade"] for t in case["trials"])]
+                for report in reports:
+                    assert report["passed"] + len(report["failed"]) == original_case["reference"]["passed"]
+                    ids.append(report["run_id"])
+                for t in case["trials"]:
+                    ids.extend(e["run_id"] for e in t["trace"] if e["tool"] == "run_command")
+            assert len(set(ids)) == len(ids) == profile["released"] and run_ids.isdisjoint(ids)
+            run_ids.update(ids)
         repeated = {t["id"]: t for c in replay["cases"] for t in c["trials"]}
         trials = [t for case in cases.values() for t in case["trials"]]
-        assert len(repeated) == len(trials) == original["attempted"] == 9
+        assert set(repeated) == {t["id"] for t in trials}
+        assert len(repeated) == len(trials) == original["attempted"] == replay["attempted"] == 9
         events = [e for t in trials for e in t["trace"] if e["tool"] != "finish"]
+        assert all(e["status"] == "ok" for e in events)
+        for case in cases.values():
+            for trial in case["trials"]:
+                patches.add(rebuild(mode, case, trial))
         for trial in trials:
             expected = trial["grade"]
             duplicate = repeated[trial["id"]]
-            assert trial["state"] == "submitted"
-            assert trial["resolved"] == (not expected["failed"])
+            assert trial["state"] == "submitted" and duplicate["state"] == "replayed"
+            assert trial["resolved"] == duplicate["resolved"] == (not expected["failed"])
             assert duplicate["matches_recording"] and trial["patch_sha256"] == duplicate["patch_sha256"]
             assert duplicate["grade"]["passed"] == expected["passed"]
             assert sorted(duplicate["grade"]["failed"]) == sorted(expected["failed"])
-            tape = read(source + trial["id"] + ".edits.json")
-            assert len(tape["edits"]) == sum(
-                e.get("status") == "ok" and e["tool"] == "replace_text" for e in trial["trace"]
-            )
         solved = sum(t["resolved"] for t in trials)
         assert solved == original["resolved"] == replay["resolved"]
-        assert original["released"] == 6 + len(trials) + sum(
-            e["tool"] == "run_command" and "run_id" in e for e in events
-        )
         print(mode, f"修复 {solved}/{len(trials)}，MCP 调用 {len(events)} 次，编辑重放 {len(repeated)} 份")
+    print(f"离线重建并核对 18 份编辑记录，共 {len(patches)} 份不同补丁，实验与重放共 {len(run_ids)} 个独立沙箱")
 
 
 if __name__ == "__main__":

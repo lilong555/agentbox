@@ -8,13 +8,13 @@
 
 - **突发启动。** 在 WSL2、ptrace、镜像已缓存的环境中，每批同时创建 4 个沙箱。首条命令完成时间 P95 从 native 单路的 **3,014 ms** 降至 OverlayFS 单路的 **748 ms**，四路并行时为 **345 ms**。每种配置 120 次，五种配置共 600 次。
 - **资源回收。** 只开放一个名额，让 runsc 启动错误格式的入口文件。基线在第 92 秒仍占用名额。按 Task 状态处理退出等待后，**30/30** 次故障均可立即创建替代实例，失败请求含回滚 P95 为 **312 ms**。
-- **仓库修复。** 真实模型通过 MCP 尝试 SWE-bench Lite 中全部 3 个 Flask 任务，每题每种条件各 3 次。只提供 issue 和原始仓库时通过 **0/9**，再提供公开回归测试和用例名时通过 **8/9**。18 份编辑记录均可复现补丁摘要与失败用例。详见[实验条件和失败分析](docs/coding.md#在公开项目上验证)。
+- **仓库修复。** 真实模型通过 MCP 尝试 SWE-bench Lite 中全部 3 个 Flask 任务，每题每种条件各 3 次。只提供 issue 和原始仓库时通过 **0/9**，再提供公开回归测试和用例名时通过 **8/9**。18 次尝试产生了 17 份不同的补丁，重放均复现了补丁摘要与验收结果。详见[实验条件和失败分析](docs/coding.md#在公开项目上验证)。
 
 ![单机四请求突发条件下，五种快照与创建并行度配置的首命令完成时间](docs/evidence/startup.svg)
 
 ## 快速验证
 
-只看数据需要 Python 3.10+ 和 make。可在本地浏览器打开生成的交互报告，切换 ptrace 与 KVM、查看失败回收和模型调用轨迹。
+离线复算只需要 Python 3.10+ 和 make。用浏览器打开生成的报告，可以切换 ptrace 与 KVM、查看故障回收、逐次检查模型调用和源码差异。在“仓库修复”里选中 5063 的回归测试组第一次尝试，可以看到模型试跑退出码为 0，独立验收发现两项回归。
 
 ```bash
 make report          # 复算公开样本并生成 artifacts/agentbox-report.html
@@ -147,4 +147,4 @@ agentbox network --network disabled SANDBOX_ID
 
 [运行时设计](docs/runtime.md) · [网络策略](docs/network-policy.md) · [报表与审批](docs/tasks.md) · [实验原始数据](docs/evidence) · [项目简介](docs/resume.md)
 
-AgentBox 使用 [MIT 许可证](LICENSE)。实验中的 Flask 代码片段沿用 [Pallets 许可证](docs/evidence/coding/FLASK-LICENSE.txt)。
+AgentBox 使用 [MIT 许可证](LICENSE)。实验中的 Flask 源码与片段沿用 [Pallets 许可证](docs/evidence/coding/FLASK-LICENSE.txt)。
