@@ -3,11 +3,12 @@
 import json
 import tempfile
 import unittest
+from contextlib import asynccontextmanager
 from pathlib import Path
 from unittest.mock import AsyncMock, patch
 
 from coding_flow import candidate, grade, manifest
-from review import original, unified
+from review import build_patch, digest, recording, review, unified
 
 
 class GradeTests(unittest.TestCase):
@@ -68,15 +69,63 @@ class GradeTests(unittest.TestCase):
                 candidate(base, dest, {"files": [good]}, grants)
 
 
-class MCPBaselineTests(unittest.IsolatedAsyncioTestCase):
-    async def test_pages_and_cursor(self):
-        valid = [{"next": 2, "revision": 1, "text": "a\n"}, {"next": 0, "revision": 1, "text": "b"}]
-        with patch("review.invoke", new=AsyncMock(side_effect=valid)):
-            self.assertEqual(await original(None, "code.py"), "a\nb")
-        for page in [{"next": 1, "revision": 1}, {"next": 0, "revision": 2}]:
-            with patch("review.invoke", new=AsyncMock(return_value=page)):
-                with self.assertRaises(ValueError):
-                    await original(None, "code.py")
+class ReviewTests(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        self.src = {"path": "src.py", "text": "one\n", "base_sha256": digest("one\n")}
+        self.dst = self.src | {"text": "two\n"}
+        self.edits = [{"path": "src.py", "revision": 1, "old": "one", "new": "two"}]
+
+    def test_recording(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "review.json"
+            doc = {"edits": self.edits}
+            path.write_text(json.dumps(doc))
+            self.assertEqual(recording(path, "m"), (self.edits, None))
+            doc.update(patch_sha256=digest("patch"), manifest_sha256="m")
+            path.write_text(json.dumps(doc))
+            self.assertEqual(recording(path, "m"), (self.edits, digest("patch")))
+            with self.assertRaisesRegex(ValueError, "manifest"):
+                recording(path, "new")
+            path.write_text(json.dumps(doc | {"patch_sha256": None}))
+            with self.assertRaisesRegex(ValueError, "digest"):
+                recording(path, "m")
+
+    def test_reject_unpaired_or_unexpected_files(self):
+        for before, after in (
+            ([self.src], []),
+            ([], [self.dst]),
+            ([self.src], [self.src]),
+            ([self.src, self.src], [self.dst]),
+            ([self.src], [self.dst, self.dst]),
+            ([self.src | {"text": "stale"}], [self.dst]),
+            ([self.src], [self.dst | {"base_sha256": "wrong"}]),
+            ([self.src | {"path": "other.py"}], [self.dst | {"path": "other.py"}]),
+        ):
+            with self.assertRaises(ValueError):
+                build_patch({"files": before}, {"files": after}, {"src.py"})
+
+    async def test_pin_diff_before_running_command(self):
+        @asynccontextmanager
+        async def connection(*_):
+            yield object()
+
+        expected = unified("src.py", self.src["text"], self.dst["text"])
+        responses = [{}, {"files": [self.dst]}, {"files": [self.src]}, {"exit_code": 0}]
+        for pin in [digest("other"), digest(expected)]:
+            invoke = AsyncMock(side_effect=responses)
+            with patch("review.connect", connection), patch("review.invoke", invoke):
+                call = review("server", [], ["check"], edits=self.edits, expected_patch=pin)
+                tools = ["replace_text", "changes", "changes"]
+                if pin == digest(expected):
+                    diff, result = await call
+                    self.assertEqual(diff, expected)
+                    self.assertEqual(result["patch_sha256"], pin)
+                    tools.append("run_command")
+                else:
+                    with self.assertRaisesRegex(ValueError, "differs"):
+                        await call
+                self.assertEqual([a.args[1] for a in invoke.await_args_list], tools)
+                self.assertEqual(invoke.await_args_list[2].kwargs, {"original": True})
 
 
 if __name__ == "__main__":

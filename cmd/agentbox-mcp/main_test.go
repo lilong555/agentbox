@@ -23,13 +23,13 @@ func TestIssueAndUse(t *testing.T) {
 	if bytes.Contains(buf.Bytes(), []byte("outside")) || bytes.Contains(buf.Bytes(), []byte("contents")) {
 		t.Fatal(buf.String())
 	}
-	if _, err := coding.Load(root, bytes.NewReader(buf.Bytes())); err != nil {
+	if _, err := coding.Load(root, bytes.NewReader(buf.Bytes()), ""); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.WriteFile(filepath.Join(root, "test.py"), []byte("modified"), 0600); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := coding.Load(root, &buf); err == nil {
+	if _, err := coding.Load(root, &buf, ""); err == nil {
 		t.Fatal("accepted a stale manifest")
 	}
 	buf.Reset()

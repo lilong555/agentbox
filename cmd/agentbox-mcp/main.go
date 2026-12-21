@@ -31,17 +31,18 @@ func run() error {
 	}
 	root := flag.String("root", "", "approved source directory")
 	manifest := flag.String("manifest", "", "trusted source manifest (JSON)")
+	manifestSHA256 := flag.String("manifest-sha256", "", "require these exact manifest bytes (hex SHA-256)")
 	socket := flag.String("socket", "/run/agentbox/api.sock", "AgentBox administration socket")
 	digest := flag.String("expected-digest", "", "require this image digest before sending source")
 	flag.Parse()
 	if *root == "" || *manifest == "" || flag.NArg() != 0 {
-		return errors.New("usage: agentbox-mcp -root DIR -manifest FILE [-socket PATH] [-expected-digest DIGEST]")
+		return errors.New("usage: agentbox-mcp -root DIR -manifest FILE [-manifest-sha256 HEX] [-socket PATH] [-expected-digest DIGEST]")
 	}
 	f, err := os.Open(*manifest)
 	if err != nil {
 		return err
 	}
-	project, err := coding.Load(*root, f)
+	project, err := coding.Load(*root, f, *manifestSHA256)
 	f.Close()
 	if err != nil {
 		return err

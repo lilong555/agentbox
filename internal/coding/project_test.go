@@ -17,7 +17,25 @@ import (
 
 func load(root string, sources ...Source) (*Project, error) {
 	data, _ := json.Marshal(Manifest{Files: sources})
-	return Load(root, bytes.NewReader(data))
+	return Load(root, bytes.NewReader(data), "")
+}
+
+func TestManifestPinnedAcrossReviews(t *testing.T) {
+	root := t.TempDir()
+	if err := os.WriteFile(filepath.Join(root, "a"), []byte("code"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	m := Manifest{Files: []Source{{Path: "a", SHA256: digest([]byte("code"))}}}
+	data, _ := json.Marshal(m)
+	pin := digest(data)
+	if _, err := Load(root, bytes.NewReader(data), pin); err != nil {
+		t.Fatal(err)
+	}
+	m.Files[0].Editable = true
+	changed, _ := json.Marshal(m)
+	if _, err := Load(root, bytes.NewReader(changed), pin); err == nil {
+		t.Fatal("accepted new edit permissions during verification")
+	}
 }
 
 func TestInputRestrictions(t *testing.T) {
@@ -54,7 +72,7 @@ func TestInputRestrictions(t *testing.T) {
 	if _, err := load(root, s); err == nil {
 		t.Fatal("stale grant")
 	}
-	if _, err := Load(root, strings.NewReader(`{"files":[]} {}`)); err == nil {
+	if _, err := Load(root, strings.NewReader(`{"files":[]} {}`), ""); err == nil {
 		t.Fatal("trailing JSON")
 	}
 }
@@ -101,15 +119,22 @@ func TestSnapshotEdits(t *testing.T) {
 	if _, err := p.edit(edit); err == nil {
 		t.Fatal("accepted stale edit")
 	}
-	changes, _ := p.changes(struct{}{})
+	changes, _ := p.changes(ChangesArgs{})
 	if len(changes.Files) != 1 || changes.Files[0].Text != "one\nsecond\nthree\n" || changes.Files[0].BaseSHA256 != digest(before.Files[0].Data) {
 		t.Fatal(changes)
+	}
+	base, _ := p.changes(ChangesArgs{Original: true})
+	if len(base.Files) != 1 || base.Files[0].Path != "code" || base.Files[0].Text != string(before.Files[0].Data) ||
+		base.Files[0].BaseSHA256 != changes.Files[0].BaseSHA256 {
+		t.Fatal(base)
 	}
 	if _, err := p.edit(EditArgs{"code", 2, "second", "two"}); err != nil {
 		t.Fatal(err)
 	}
-	if diff, _ := p.changes(struct{}{}); len(diff.Files) != 0 {
-		t.Fatal("reverted edit exported")
+	for _, original := range []bool{true, false} {
+		if diff, _ := p.changes(ChangesArgs{Original: original}); len(diff.Files) != 0 {
+			t.Fatal("reverted edit exported")
+		}
 	}
 }
 
@@ -147,4 +172,5 @@ func TestMCPWithOfficialClient(t *testing.T) {
 	}
 	call("search", SearchArgs{Query: "first"}, true)
 	call("changes", struct{}{}, false)
+	call("changes", ChangesArgs{Original: true}, false)
 }

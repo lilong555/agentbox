@@ -6,6 +6,7 @@ import difflib
 import hashlib
 import json
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -30,19 +31,44 @@ def unified(name, before, after):
     )
 
 
-async def original(session, path):
+def recording(path, manifest_sha256):
+    data = json.loads(path.read_bytes())
+    if not isinstance(data, dict) or "edits" not in data:
+        raise ValueError("missing edits")
+    if data.get("manifest_sha256", manifest_sha256) != manifest_sha256:
+        raise ValueError("recording belongs to a different manifest")
+    expected = data.get("patch_sha256")
+    if {"check", "manifest_sha256", "patch_sha256"} & data.keys():
+        if not isinstance(expected, str) or not re.fullmatch("[0-9a-f]{64}", expected):
+            raise ValueError("invalid recorded patch digest")
+    return data["edits"], expected
+
+
+def build_patch(originals, changes, edited, expected_patch=None):
+    sources = {f["path"]: f for f in originals["files"]}
+    if len(sources) != len(originals["files"]) or sources.keys() - edited:
+        raise ValueError("unexpected source set")
     parts = []
-    line = 1
-    while line:
-        page = await invoke(session, "read_file", path=path, start=line, lines=200)
-        if page["revision"] != 1 or (page["next"] and page["next"] <= line):
-            raise ValueError("unexpected baseline revision or cursor")
-        parts.append(page["text"])
-        line = page["next"]
-    return "".join(parts)
+    for item in changes["files"]:
+        name = item["path"]
+        source = sources.pop(name, None)
+        if (
+            source is None
+            or source["base_sha256"] != item["base_sha256"]
+            or digest(source["text"]) != item["base_sha256"]
+            or source["text"] == item["text"]
+        ):
+            raise ValueError("unexpected change or source digest")
+        parts.append(unified(name, source["text"], item["text"]))
+    if sources or not parts:
+        raise ValueError("incomplete or empty changes")
+    patch = "".join(parts)
+    if expected_patch is not None and digest(patch) != expected_patch:
+        raise ValueError("patch differs from recording")
+    return patch
 
 
-async def review(command, args, check, *, edits=None, prompt=None):
+async def review(command, args, check, *, edits=None, prompt=None, expected_patch=None):
     """Replay the proposed changes in a fresh MCP session and check a new sandbox."""
     trace = []
     if prompt is not None:
@@ -54,31 +80,23 @@ async def review(command, args, check, *, edits=None, prompt=None):
             expected = await invoke(session, "changes")
     if not isinstance(edits, list) or not 1 <= len(edits) <= 20:
         raise ValueError("expected 1..20 explicit replacements")
-    # Both reads go through MCP. No model-selected path is opened on the host.
+    for edit in edits:
+        if (
+            not isinstance(edit, dict)
+            or set(edit) != {"path", "revision", "old", "new"}
+            or not isinstance(edit["path"], str)
+        ):
+            raise ValueError("invalid edit")
+    # The verifier owns the MCP connection. Only the changed files are
+    # exported, without spending the model's paginated read budget.
     async with connect(command, args) as verifier:
-        sources = {}
-        for edit in edits:
-            if (
-                not isinstance(edit, dict)
-                or set(edit) != {"path", "revision", "old", "new"}
-                or not isinstance(edit["path"], str)
-            ):
-                raise ValueError("invalid edit")
-            if edit["path"] not in sources:
-                sources[edit["path"]] = await original(verifier, edit["path"])
         for edit in edits:
             await invoke(verifier, "replace_text", **edit)
         changes = await invoke(verifier, "changes")
         if prompt is not None and changes != expected:
             raise ValueError("replayed edits differ from proposal")
-        patch = ""
-        for item in changes["files"]:
-            before = sources[item["path"]]
-            if digest(before) != item["base_sha256"]:
-                raise ValueError("source digest mismatch")
-            patch += unified(item["path"], before, item["text"])
-        if not patch:
-            raise ValueError("no source changes")
+        originals = await invoke(verifier, "changes", original=True)
+        patch = build_patch(originals, changes, {e["path"] for e in edits}, expected_patch)
         result = await invoke(verifier, "run_command", args=check)
     return patch, {"check": result, "trace": trace, "edits": edits, "patch_sha256": digest(patch)}
 
@@ -107,8 +125,16 @@ def main():
     args = ["-root", str(opts.root), "-manifest", str(opts.manifest), "-socket", opts.socket]
     if opts.expected_digest:
         args.extend(["-expected-digest", opts.expected_digest])
-    edits = json.loads(opts.edits.read_bytes())["edits"] if opts.edits else None
-    patch, report = asyncio.run(review(opts.server, args, opts.check, edits=edits, prompt=opts.prompt))
+    try:
+        manifest_sha256 = hashlib.sha256(opts.manifest.read_bytes()).hexdigest()
+        edits, expected = recording(opts.edits, manifest_sha256) if opts.edits else (None, None)
+    except (OSError, ValueError) as e:
+        parser.error(str(e))
+    args.extend(["-manifest-sha256", manifest_sha256])
+    patch, report = asyncio.run(
+        review(opts.server, args, opts.check, edits=edits, prompt=opts.prompt, expected_patch=expected)
+    )
+    report["manifest_sha256"] = manifest_sha256
     opts.output.mkdir(mode=0o700)
     (opts.output / "proposed.patch").write_bytes(patch.encode())
     (opts.output / "review.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n")

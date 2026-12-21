@@ -29,6 +29,7 @@ type Manifest struct {
 
 type document struct {
 	Source
+	base     string
 	text     string
 	revision int
 }
@@ -79,11 +80,16 @@ func readSource(root int, name string) ([]byte, error) {
 	return b, nil
 }
 
-func Load(root string, manifest io.Reader) (*Project, error) {
+// Load checks the same manifest bytes it parses. A supervisor may pin the
+// manifest across independent proposal and verification processes.
+func Load(root string, manifest io.Reader, manifestSHA256 string) (*Project, error) {
 	const maxManifest = 256 << 10
 	data, err := io.ReadAll(io.LimitReader(manifest, maxManifest+1))
 	if err != nil {
 		return nil, err
+	}
+	if manifestSHA256 != "" && digest(data) != manifestSHA256 {
+		return nil, errors.New("manifest digest mismatch")
 	}
 	var m Manifest
 	d := json.NewDecoder(bytes.NewReader(data))
@@ -140,7 +146,8 @@ func capture(root string, sources []Source) (*Project, error) {
 		if p.size > protocol.MaxWorkspaceBytes {
 			return nil, errors.New("workspace byte limit exceeded")
 		}
-		p.files[src.Path] = &document{src, string(b), 1}
+		text := string(b)
+		p.files[src.Path] = &document{Source: src, base: text, text: text, revision: 1}
 		p.names = append(p.names, src.Path)
 	}
 	sort.Strings(p.names)
@@ -306,13 +313,22 @@ type Changes struct {
 	Files []Change `json:"files"`
 }
 
-func (p *Project) changes(_ struct{}) (Changes, error) {
+type ChangesArgs struct {
+	Original bool `json:"original,omitempty" jsonschema:"Return the approved pre-edit text of the same changed files instead of their current text."`
+}
+
+func (p *Project) changes(a ChangesArgs) (Changes, error) {
 	out := Changes{Files: []Change{}}
 	for _, name := range p.names {
 		f := p.files[name]
-		if f.Editable && f.revision > 1 && digest([]byte(f.text)) != f.SHA256 {
-			out.Files = append(out.Files, Change{name, f.SHA256, f.text})
+		if !f.Editable || f.text == f.base {
+			continue
 		}
+		text := f.text
+		if a.Original {
+			text = f.base
+		}
+		out.Files = append(out.Files, Change{name, f.SHA256, text})
 	}
 	return out, nil
 }

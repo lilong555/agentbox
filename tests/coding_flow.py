@@ -15,7 +15,7 @@ from flask_cases import dataset, sha, stage
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "examples"))
 from coding_agent import connect, invoke, solve  # noqa: E402
-from review import unified  # noqa: E402
+from review import review, unified  # noqa: E402
 
 
 def docker(*args):
@@ -148,6 +148,24 @@ def save_patch(name, patch):
     path = OPTIONS.out / (name + ".patch")
     path.write_text(patch)
     return sha(path.read_bytes())
+
+
+async def review_large_source():
+    """The verifier can export files beyond the model's per-page and per-call budgets."""
+    root = OPTIONS.tmp / "settings"
+    root.mkdir()
+    data = "options = '" + "x" * 32768 + "'\n"
+    data += "".join(f"option_{i} = {i}\n" for i in range(17000)) + "enabled = False\n"
+    path = root / "settings.py"
+    path.write_text(data)
+    manifest(root, lambda _: True)
+    edits = [{"path": path.name, "revision": 1, "old": "enabled = False", "new": "enabled = True"}]
+    check = ["python3", "-c", "import settings as s; assert s.enabled and s.option_16999 == 16999"]
+    patch, result = await review("docker", server_args(root), check, edits=edits)
+    assert result["check"]["exit_code"] == 0 and result["check"]["reason"] == "exited"
+    assert path.read_text() == data and result["patch_sha256"] == save_patch("settings", patch)
+    subprocess.run(["git", "apply", "--check", "--no-index", "-"], cwd=root, input=patch.encode(), check=True)
+    return {"bytes": path.stat().st_size, "lines": data.count("\n"), **result}
 
 
 async def demo():
@@ -436,6 +454,7 @@ async def main():
         report["attempted"] = len(trials)
     else:
         report["demo"] = await demo()
+        report["review"] = await review_large_source()
     boxes = json.loads(docker("agentbox", "list"))
     assert boxes and all(
         b["state"] == "stopped" and b["network_policy"]["mode"] == "disabled" and b["credential_routes"] == []
