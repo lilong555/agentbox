@@ -1,0 +1,1391 @@
+{
+  "time": "2026-12-21T10:22:44Z",
+  "image_digest": "sha256:4f07c77627370b49e5470246ffc984967eb04a77a6e3077c69addbe15b6a1417",
+  "model": "gpt-6-luna",
+  "mcp_sha256": "671c39b5bec68f97d9f9e01fdda9133bea2215712a01b0929e98126c3474c99a",
+  "agentbox_sha256": "4d2d9c1aca2b9f0c05d68c7186946174de8deed29ba4636537d4350fd65a7b3c",
+  "with_regressions": true,
+  "cases": [
+    {
+      "id": "pallets__flask-4045",
+      "commit": "d8c37f43724cd9fb0870f77877b7c4c7e38a19e0",
+      "base": {
+        "passed": 50,
+        "failed": [
+          "tests/test_blueprints.py::test_dotted_name_not_allowed",
+          "tests/test_blueprints.py::test_route_decorator_custom_endpoint_with_dots"
+        ],
+        "run_id": "8ccb748e2a15c5dc"
+      },
+      "reference": {
+        "passed": 52,
+        "failed": [],
+        "run_id": "b98e49d9f08dfa8f"
+      },
+      "fail_to_pass": 2,
+      "pass_to_pass": 50,
+      "trials": [
+        {
+          "id": "pallets__flask-4045-1",
+          "trace": [
+            {
+              "turn": 1,
+              "tool": "list_files",
+              "model_ms": 3198,
+              "tokens": 650,
+              "status": "ok",
+              "tool_ms": 5,
+              "input_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+              "result_sha256": "d9b1d62fe3ee5c32aab9399996fd1130098248579531bbfe63b444c044a25f0c"
+            },
+            {
+              "turn": 2,
+              "tool": "search",
+              "model_ms": 2290,
+              "tokens": 2993,
+              "status": "ok",
+              "tool_ms": 3,
+              "input_sha256": "9090ebdc4daeb38df05f0d8bbdc30078979f9d62a2b128cec7399a3129cd7bff",
+              "result_sha256": "9e31eab33f117ba577cfc47c735fc4ab179157054157c2ab1c08a1f467d0c60f"
+            },
+            {
+              "turn": 3,
+              "tool": "read_file",
+              "model_ms": 2662,
+              "tokens": 3342,
+              "status": "ok",
+              "tool_ms": 2,
+              "input_sha256": "f24dd8318d4532ac33480b8ca26d7bb97b445a48f46e557ad8c448ad5112ef1e",
+              "result_sha256": "da5ad2020b6badad45121085cea92aacaa99913a7537a145cdf4714bbdadf41f"
+            },
+            {
+              "turn": 4,
+              "tool": "read_file",
+              "model_ms": 2715,
+              "tokens": 4525,
+              "status": "ok",
+              "tool_ms": 2,
+              "input_sha256": "0c424990591fe92a1d0006fcedaeaa50773137963fab02e0444552272655cda2",
+              "result_sha256": "bc7b9989043b8ff5025235d12b99e3b4e70d3b8112b545fe018a5a7aa33b103e"
+            },
+            {
+              "turn": 5,
+              "tool": "search",
+              "model_ms": 2579,
+              "tokens": 5511,
+              "status": "ok",
+              "tool_ms": 5,
+              "input_sha256": "a84462aa46e6c41c03d6d1459f6b1b74251f1944efdd517858965bb64bfad16a",
+              "result_sha256": "431f189b10d1baf2cffa37e3aaf5b3fde76645666fb4c2eb29c10725ae32f9be"
+            },
+            {
+              "turn": 6,
+              "tool": "search",
+              "model_ms": 2776,
+              "tokens": 5633,
+              "status": "ok",
+              "tool_ms": 3,
+              "input_sha256": "f123312328444ffb171a89b63f789e6726139d33cd7d0adae2cb6a1b26c6439b",
+              "result_sha256": "b1f860d6b1879def0628e838deaa5595be9e1f0928b7af8d33f33e30b9c15b42"
+            },
+            {
+              "turn": 7,
+              "tool": "replace_text",
+              "model_ms": 3685,
+              "tokens": 5741,
+              "status": "ok",
+              "tool_ms": 2,
+              "input_sha256": "71c1da299662d8d07b038cbba70a06351b7abb64a3d3b17bebb2c278c512cfb0",
+              "result_sha256": "e0c207a505bcc4f3af89563735dbdccf9f5b006b0159bab1126d8b74d4ec65b9"
+            },
+            {
+              "turn": 8,
+              "tool": "run_command",
+              "model_ms": 3502,
+              "tokens": 5864,
+              "status": "ok",
+              "exit_code": 1,
+              "reason": "exited",
+              "run_id": "c34c36e3700dcfce",
+              "tool_ms": 2592,
+              "input_sha256": "307ad35fbd06911747858c29cb677b4a64cd739cf017df2d348b22cfe696a650",
+              "result_sha256": "20d93ba3106b6a689dbba89fdea729abd0ecf3a693ba3d22c4f27f260f6ad6f0"
+            },
+            {
+              "turn": 9,
+              "tool": "read_file",
+              "model_ms": 2630,
+              "tokens": 7421,
+              "status": "ok",
+              "tool_ms": 2,
+              "input_sha256": "44c27cbbb1125003799065da6b1e02b84051f0f5110027a0ad2d13deac9f0660",
+              "result_sha256": "b9b1e16e35a40acb8038c48d344ac1d8bc29f35ff458ec752b35fbc7b9ff829a"
+            },
+            {
+              "turn": 10,
+              "tool": "replace_text",
+              "model_ms": 3588,
+              "tokens": 7844,
+              "status": "ok",
+              "tool_ms": 3,
+              "input_sha256": "5b96d638eee99aee25ff6877ecf11cb1ce226248f578f7488742f05a6957363e",
+              "result_sha256": "2f45c91b032532727d794d8fcc7a31a3544f4781e74ef4412bcecd8444155d00"
+            },
+            {
+              "turn": 11,
+              "tool": "run_command",
+              "model_ms": 4494,
+              "tokens": 7967,
+              "status": "ok",
+              "exit_code": 1,
+              "reason": "exited",
+              "run_id": "cc35c584a94a2a65",
+              "tool_ms": 2709,
+              "input_sha256": "307ad35fbd06911747858c29cb677b4a64cd739cf017df2d348b22cfe696a650",
+              "result_sha256": "28552fbd78234ceab3798183f73708156bb068f168d2150095f18f3926a878fb"
+            },
+            {
+              "turn": 12,
+              "tool": "replace_text",
+              "model_ms": 4603,
+              "tokens": 9669,
+              "status": "ok",
+              "tool_ms": 3,
+              "input_sha256": "bb1312a9fd456a62c47780df61078f16953b98c3fb0267b202ae56016eb3ae8e",
+              "result_sha256": "699f676082b5233aaa26f93cb0f25cc17160e3715eeba42c3fabe82608253c5b"
+            },
+            {
+              "turn": 13,
+              "tool": "run_command",
+              "model_ms": 3609,
+              "tokens": 9792,
+              "status": "ok",
+              "exit_code": 0,
+              "reason": "exited",
+              "run_id": "df4ceea9ff509fb6",
+              "tool_ms": 2271,
+              "input_sha256": "307ad35fbd06911747858c29cb677b4a64cd739cf017df2d348b22cfe696a650",
+              "result_sha256": "e6915da364c2e49dad24c5677a834862e004ec6113916c5b70965bca07bbab47"
+            },
+            {
+              "turn": 14,
+              "tool": "finish",
+              "model_ms": 2450,
+              "tokens": 10842
+            }
+          ],
+          "state": "submitted",
+          "patch_sha256": "1307a085253c4b06058943ef10b24bfe82b4054b575eb2d9a5ce04efc64e9f14",
+          "files": [
+            "src/flask/blueprints.py"
+          ],
+          "tokens": 87794,
+          "grade": {
+            "passed": 52,
+            "failed": [],
+            "run_id": "8323a39e0590dc14"
+          },
+          "resolved": true,
+          "seconds": 56.13
+        },
+        {
+          "id": "pallets__flask-4045-2",
+          "trace": [
+            {
+              "turn": 1,
+              "tool": "list_files",
+              "model_ms": 2318,
+              "tokens": 650,
+              "status": "ok",
+              "tool_ms": 4,
+              "input_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+              "result_sha256": "d9b1d62fe3ee5c32aab9399996fd1130098248579531bbfe63b444c044a25f0c"
+            },
+            {
+              "turn": 2,
+              "tool": "search",
+              "model_ms": 2698,
+              "tokens": 2999,
+              "status": "ok",
+              "tool_ms": 3,
+              "input_sha256": "c17fcf8fdd9dbf12d5648fa7855d834bd349007428e7ff0c5e4a0024f8bd188f",
+              "result_sha256": "24b2c26ba2e2fa0e492f15dda0fc0a8e6f93897522b9dc0fcdd8d2e58b71d7ff"
+            },
+            {
+              "turn": 3,
+              "tool": "read_file",
+              "model_ms": 2707,
+              "tokens": 3106,
+              "status": "ok",
+              "tool_ms": 2,
+              "input_sha256": "0fddcddc4e875231a91e370658e03ffef5450b0b26eba1472bd20ad9e667dbba",
+              "result_sha256": "7c0f4bd4ae923470f300b713c049ecc7e375fc73a759983455d196b8a70a149d"
+            },
+            {
+              "turn": 4,
+              "tool": "read_file",
+              "model_ms": 2858,
+              "tokens": 4010,
+              "status": "ok",
+              "tool_ms": 2,
+              "input_sha256": "4057bd7e74815ea7271857fcf2520f7f234e334334bd3752189ae6bcc97d9996",
+              "result_sha256": "d9ebcabc9bbacb0302ae5afb8aafb167d3ea3846fe842e004e2ae247286fb018"
+            },
+            {
+              "turn": 5,
+              "tool": "search",
+              "model_ms": 2707,
+              "tokens": 5088,
+              "status": "ok",
+              "tool_ms": 3,
+              "input_sha256": "fd53fb615b1d2c1bd42f77b55d4ce73fd27d2372df754e4233504f4c0525dc17",
+              "result_sha256": "b1f860d6b1879def0628e838deaa5595be9e1f0928b7af8d33f33e30b9c15b42"
+            },
+            {
+              "turn": 6,
+              "tool": "search",
+              "model_ms": 2828,
+              "tokens": 5135,
+              "status": "ok",
+              "tool_ms": 3,
+              "input_sha256": "9cee2bc704386cfbdf37b26f1d00fc01f6ac3df522e8c866a6455aaf359dcaf2",
+              "result_sha256": "b1f860d6b1879def0628e838deaa5595be9e1f0928b7af8d33f33e30b9c15b42"
+            },
+            {
+              "turn": 7,
+              "tool": "read_file",
+              "model_ms": 2971,
+              "tokens": 5187,
+              "status": "ok",
+              "tool_ms": 2,
+              "input_sha256": "f34e18e4821964ef0b6ca26a4bc31d62429dd360f425dd6f0a7ae003e7127281",
+              "result_sha256": "a4ed1f3e7972da4cfff7bbb633dbb8171ce7641b343cf0dd726f429d0c1b3e76"
+            },
+            {
+              "turn": 8,
+              "tool": "read_file",
+              "model_ms": 2690,
+              "tokens": 5635,
+              "status": "ok",
+              "tool_ms": 2,
+              "input_sha256": "50c875c8533daa95a76870b6722c1de8d6fc0b21060cb8ca9311dc5010ad5dea",
+              "result_sha256": "1e6844e9d6c1f4f6f6af602dcf8a12279a8485502a4e0ffac35993740c9a871b"
+            },
+            {
+              "turn": 9,
+              "tool": "replace_text",
+              "model_ms": 3857,
+              "tokens": 6420,
+              "status": "ok",
+              "tool_ms": 2,
+              "input_sha256": "f27ff10094dbdc008d0d9409c7debebedd545587da27dc04edbd812e018c3883",
+              "result_sha256": "e0c207a505bcc4f3af89563735dbdccf9f5b006b0159bab1126d8b74d4ec65b9"
+            },
+            {
+              "turn": 10,
+              "tool": "run_command",
+              "model_ms": 3871,
+              "tokens": 6547,
+              "status": "ok",
+              "exit_code": 1,
+              "reason": "exited",
+              "run_id": "8c921b7274fcbb72",
+              "tool_ms": 2656,
+              "input_sha256": "f96e3c87bff82857cb584422ce5aefa5bec164e6e2dec7418e71bda17ee4cb45",
+              "result_sha256": "d57cefa951aff724ed970a3a1e23901a8f5bc92182ca3485237afe5439eca201"
+            },
+            {
+              "turn": 11,
+              "tool": "read_file",
+              "model_ms": 2755,
+              "tokens": 8100,
+              "status": "ok",
+              "tool_ms": 2,
+              "input_sha256": "b82d41868c3d0d5b37a6888d712f520b6cebb7c4d96e70b297a7df8deabd9449",
+              "result_sha256": "ec770f7dbe9c7ddad44ffea42f56496c61f80495714e438cd756e4618f425f42"
+            },
+            {
+              "turn": 12,
+              "tool": "replace_text",
+              "model_ms": 5281,
+              "tokens": 8669,
+              "status": "ok",
+              "tool_ms": 2,
+              "input_sha256": "0ee203148f404c5eeb198c411420f5d96fbbecc4021b3072d8d6700b3bd8a2d1",
+              "result_sha256": "ba729bbbba28960e0cff60fa61665881c9c1418f5cf52bd48d8505fd49a3bb9a"
+            },
+            {
+              "turn": 13,
+              "tool": "run_command",
+              "model_ms": 4188,
+              "tokens": 8701,
+              "status": "ok",
+              "exit_code": 1,
+              "reason": "exited",
+              "run_id": "48d22ababc025f34",
+              "tool_ms": 2504,
+              "input_sha256": "f96e3c87bff82857cb584422ce5aefa5bec164e6e2dec7418e71bda17ee4cb45",
+              "result_sha256": "42666cbc37709698e9c6a2aa8878ec1f2870fe2536dd230f35ff204c646b8463"
+            },
+            {
+              "turn": 14,
+              "tool": "replace_text",
+              "model_ms": 4052,
+              "tokens": 10361,
+              "status": "ok",
+              "tool_ms": 2,
+              "input_sha256": "622b5e4d0ef81049a5ef5747b7806bd88962ba80d7fda79ffff15c4a9111accb",
+              "result_sha256": "4bcfd5e8fedb65eef603db5fb5872c55f30df3092f54e830b693f5d72e57acdd"
+            },
+            {
+              "turn": 15,
+              "tool": "run_command",
+              "model_ms": 3848,
+              "tokens": 10488,
+              "status": "ok",
+              "exit_code": 0,
+              "reason": "exited",
+              "run_id": "4ada3ae4ea3b2666",
+              "tool_ms": 2231,
+              "input_sha256": "f96e3c87bff82857cb584422ce5aefa5bec164e6e2dec7418e71bda17ee4cb45",
+              "result_sha256": "d4b89381e515bb769e0e88735845b5cd7342b4a84deb77a85b502031c8a27c06"
+            },
+            {
+              "turn": 16,
+              "tool": "finish",
+              "model_ms": 2695,
+              "tokens": 11534
+            }
+          ],
+          "state": "submitted",
+          "patch_sha256": "88a66099453bfbea4baad3a5e7dc73401f7c1053d201092029ab7a6b0868fb5e",
+          "files": [
+            "src/flask/blueprints.py"
+          ],
+          "tokens": 102630,
+          "grade": {
+            "passed": 52,
+            "failed": [],
+            "run_id": "b57f8ac9fafb2a87"
+          },
+          "resolved": true,
+          "seconds": 62.51
+        },
+        {
+          "id": "pallets__flask-4045-3",
+          "trace": [
+            {
+              "turn": 1,
+              "tool": "list_files",
+              "model_ms": 2414,
+              "tokens": 650,
+              "status": "ok",
+              "tool_ms": 5,
+              "input_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+              "result_sha256": "d9b1d62fe3ee5c32aab9399996fd1130098248579531bbfe63b444c044a25f0c"
+            },
+            {
+              "turn": 2,
+              "tool": "search",
+              "model_ms": 2466,
+              "tokens": 2993,
+              "status": "ok",
+              "tool_ms": 3,
+              "input_sha256": "9090ebdc4daeb38df05f0d8bbdc30078979f9d62a2b128cec7399a3129cd7bff",
+              "result_sha256": "9e31eab33f117ba577cfc47c735fc4ab179157054157c2ab1c08a1f467d0c60f"
+            },
+            {
+              "turn": 3,
+              "tool": "read_file",
+              "model_ms": 2552,
+              "tokens": 3342,
+              "status": "ok",
+              "tool_ms": 3,
+              "input_sha256": "27054c4b762ce89851acabb001f86451578f28d3b3beb1c6fe321acb765c6559",
+              "result_sha256": "227da2e9c6a725e6a58bd95d3546b977c1902ba4f486dadce14a4afb3fee2d8c"
+            },
+            {
+              "turn": 4,
+              "tool": "read_file",
+              "model_ms": 2965,
+              "tokens": 4508,
+              "status": "ok",
+              "tool_ms": 2,
+              "input_sha256": "71b7e68aa642c99fc26c88247e7b08dd0da0fccdf929119f462885a450e61586",
+              "result_sha256": "b05ff6c1613d2bcef5981e06b1716b62ab3a2a5c78c54a2b9d26b02737b21fa6"
+            },
+            {
+              "turn": 5,
+              "tool": "search",
+              "model_ms": 2617,
+              "tokens": 5485,
+              "status": "ok",
+              "tool_ms": 3,
+              "input_sha256": "96f43f2e1768ed0bbe8e3532d9a9b38cbd2a80195d7797a04c61e6caf6281c69",
+              "result_sha256": "b1f860d6b1879def0628e838deaa5595be9e1f0928b7af8d33f33e30b9c15b42"
+            },
+            {
+              "turn": 6,
+              "tool": "search",
+              "model_ms": 2686,
+              "tokens": 5530,
+              "status": "ok",
+              "tool_ms": 3,
+              "input_sha256": "b34dab1650710da691104d1643209e3ddf0ebdb4de53e5356d3102c37e442f16",
+              "result_sha256": "4ba392669104efa8a4b7ca2aebf9edd9c2121407969ba1ec7a906ce27853385b"
+            },
+            {
+              "turn": 7,
+              "tool": "read_file",
+              "model_ms": 2788,
+              "tokens": 5614,
+              "status": "ok",
+              "tool_ms": 2,
+              "input_sha256": "e582edc2bd91ed5332848f018f581d5bb77d753cc4d024d28d6fe3b3a6a65610",
+              "result_sha256": "2b9636bd26c2326a9925cf4c254c297fc0ab81d5b33b8ce507d7110881442c40"
+            },
+            {
+              "turn": 8,
+              "tool": "read_file",
+              "model_ms": 2602,
+              "tokens": 6257,
+              "status": "ok",
+              "tool_ms": 2,
+              "input_sha256": "a3c578456aff38c77d24f407c3a32accc964958cb6aa6134813371f68b5be0f0",
+              "result_sha256": "8fd80fca68fb216a1363727de5aa6612d7e852bafee462382335278dbf4c1031"
+            },
+            {
+              "turn": 9,
+              "tool": "replace_text",
+              "model_ms": 3884,
+              "tokens": 6712,
+              "status": "ok",
+              "tool_ms": 2,
+              "input_sha256": "b6e2e3a7832c4759b05fdce67f97b0827ec9666cbbd55a60935a59e6f1463c74",
+              "result_sha256": "9ec406deb70b26728ac61ffa99841dce83f97c46cc32d6cc09df4f3dd99787ce"
+            },
+            {
+              "turn": 10,
+              "tool": "run_command",
+              "model_ms": 3742,
+              "tokens": 6839,
+              "status": "ok",
+              "exit_code": 1,
+              "reason": "exited",
+              "run_id": "0057117de0b6a996",
+              "tool_ms": 2107,
+              "input_sha256": "f96e3c87bff82857cb584422ce5aefa5bec164e6e2dec7418e71bda17ee4cb45",
+              "result_sha256": "2364b8a2c79e64dc9e46591487e58a970ce6de9565eacb1fbd1ebd0f0168dcfd"
+            },
+            {
+              "turn": 11,
+              "tool": "read_file",
+              "model_ms": 2654,
+              "tokens": 8394,
+              "status": "ok",
+              "tool_ms": 2,
+              "input_sha256": "5b9d1a1ddbb32b4742c9876b1576773a82d8ea24c13f6c1654921c3f7278b322",
+              "result_sha256": "6433ce128da0db1e3c298fdd425a50aa71f1e3d217020d54c5aef6dd3fb80cb5"
+            },
+            {
+              "turn": 12,
+              "tool": "replace_text",
+              "model_ms": 3912,
+              "tokens": 8834,
+              "status": "ok",
+              "tool_ms": 2,
+              "input_sha256": "3db66ab20d030717f1b5b2fd9b7a1c1f21ac688c1ef7ae87b5515a7fade700e5",
+              "result_sha256": "7ae1567d5ee3253443c0c2b08a1235882ec085d29889d1ba977c76710aed5962"
+            },
+            {
+              "turn": 13,
+              "tool": "run_command",
+              "model_ms": 4276,
+              "tokens": 8961,
+              "status": "ok",
+              "exit_code": 1,
+              "reason": "exited",
+              "run_id": "72533f902325662b",
+              "tool_ms": 2224,
+              "input_sha256": "f96e3c87bff82857cb584422ce5aefa5bec164e6e2dec7418e71bda17ee4cb45",
+              "result_sha256": "37f9e20c5e5541e4c66f5c6a534f3aec4fbf5b093b5c4092f6d1449ced07cfd2"
+            },
+            {
+              "turn": 14,
+              "tool": "replace_text",
+              "model_ms": 3908,
+              "tokens": 10625,
+              "status": "ok",
+              "tool_ms": 2,
+              "input_sha256": "622b5e4d0ef81049a5ef5747b7806bd88962ba80d7fda79ffff15c4a9111accb",
+              "result_sha256": "46621d41543b708bcb0ff966fda7ae464651ef3504fd319aa4c2a9c720765041"
+            },
+            {
+              "turn": 15,
+              "tool": "run_command",
+              "model_ms": 3777,
+              "tokens": 10752,
+              "status": "ok",
+              "exit_code": 0,
+              "reason": "exited",
+              "run_id": "e49e164891c49e3d",
+              "tool_ms": 1992,
+              "input_sha256": "f96e3c87bff82857cb584422ce5aefa5bec164e6e2dec7418e71bda17ee4cb45",
+              "result_sha256": "3524febb2dbad4daaf04dc0b7635f4108b07e88fa04efbfe1e1c12e9942f30d7"
+            },
+            {
+              "turn": 16,
+              "tool": "finish",
+              "model_ms": 2665,
+              "tokens": 11798
+            }
+          ],
+          "state": "submitted",
+          "patch_sha256": "3c4cbdab99bd5baed8cac1437d38c943319b47782ced1841641013414a132dfa",
+          "files": [
+            "src/flask/blueprints.py"
+          ],
+          "tokens": 107294,
+          "grade": {
+            "passed": 52,
+            "failed": [],
+            "run_id": "4258f9a0f2b9ce98"
+          },
+          "resolved": true,
+          "seconds": 59.4
+        }
+      ]
+    },
+    {
+      "id": "pallets__flask-4992",
+      "commit": "4c288bc97ea371817199908d0d9b12de9dae327e",
+      "base": {
+        "passed": 18,
+        "failed": [
+          "tests/test_config.py::test_config_from_file_toml"
+        ],
+        "run_id": "30ac54acf8749808"
+      },
+      "reference": {
+        "passed": 19,
+        "failed": [],
+        "run_id": "3ce4405bfd0061aa"
+      },
+      "fail_to_pass": 1,
+      "pass_to_pass": 18,
+      "trials": [
+        {
+          "id": "pallets__flask-4992-1",
+          "trace": [
+            {
+              "turn": 1,
+              "tool": "list_files",
+              "model_ms": 2922,
+              "tokens": 862,
+              "status": "ok",
+              "tool_ms": 5,
+              "input_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+              "result_sha256": "e23a4efdcd80fc556058c9971514b6c6b60d31a241d1e6f2d368f5450d906324"
+            },
+            {
+              "turn": 2,
+              "tool": "read_file",
+              "model_ms": 2518,
+              "tokens": 3359,
+              "status": "ok",
+              "tool_ms": 2,
+              "input_sha256": "56fd3ef1f62c572e42d97fcca1d2ef096fe0789d9d8ead41d4eb34bd6008c16d",
+              "result_sha256": "917116479f37da7dea188d855fd9b0b00e812cc93693f9ac2980a9a4f4b3a66f"
+            },
+            {
+              "turn": 3,
+              "tool": "replace_text",
+              "model_ms": 3693,
+              "tokens": 4263,
+              "status": "ok",
+              "tool_ms": 2,
+              "input_sha256": "766695c8d1a34f86a0791db10699c61a6762402517622655c2c2ced61d496be6",
+              "result_sha256": "91b61139202895d9dcdb0e1cd2574e9304d5750c5d988b8663e8fe954d5d835a"
+            },
+            {
+              "turn": 4,
+              "tool": "replace_text",
+              "model_ms": 3923,
+              "tokens": 4408,
+              "status": "ok",
+              "tool_ms": 4,
+              "input_sha256": "4ae3344e4f63676fe2a070220088ff56b7294b8a48f1ad5a8fb2fb2100e1ec82",
+              "result_sha256": "d7e411a130e1332d663207e5f2e3dc7326394164e983ea8bb64b41ed3737ccc3"
+            },
+            {
+              "turn": 5,
+              "tool": "replace_text",
+              "model_ms": 3229,
+              "tokens": 4511,
+              "status": "ok",
+              "tool_ms": 2,
+              "input_sha256": "2426b20fb580b969d7a43e43f4e0876f4b72206a6440a3ca56b53758e095de14",
+              "result_sha256": "a15cff50f24bc34e7f156b293171952a1d2b50e27ee980f895f869b9581ba210"
+            },
+            {
+              "turn": 6,
+              "tool": "run_command",
+              "model_ms": 3339,
+              "tokens": 4621,
+              "status": "ok",
+              "exit_code": 1,
+              "reason": "exited",
+              "run_id": "b1b34bc270913544",
+              "tool_ms": 3653,
+              "input_sha256": "70f2a7294d7215cabf956a7cfd0cbfa69770f681480b273a8250ea921f3990c4",
+              "result_sha256": "7b37aed9407db8527572a4c28a85bc03914b462e4a868dd8073f3348650f82c4"
+            },
+            {
+              "turn": 7,
+              "tool": "replace_text",
+              "model_ms": 3285,
+              "tokens": 4910,
+              "status": "ok",
+              "tool_ms": 2,
+              "input_sha256": "d8742122866ee977f4007abb71385658c753d7249f8278b21d4d85ccd52959be",
+              "result_sha256": "70fffacd8a790e6942a6f1faa5466b596113bd8f5ab6e06e1640e3e5c7462fb2"
+            },
+            {
+              "turn": 8,
+              "tool": "replace_text",
+              "model_ms": 3310,
+              "tokens": 5015,
+              "status": "ok",
+              "tool_ms": 2,
+              "input_sha256": "2a1905145ff70e49410f14b8079308a358664f50c5715147a6917551bf1b4215",
+              "result_sha256": "c882d3347ea5d368d0d9f38a02f487a2bb474f691d4a6d41e7eeaf7a8f6ddc63"
+            },
+            {
+              "turn": 9,
+              "tool": "replace_text",
+              "model_ms": 5032,
+              "tokens": 5112,
+              "status": "ok",
+              "tool_ms": 3,
+              "input_sha256": "c908b6963c3d426cf6021f6901c3b61ed2e01ba3ce13e4318c58deecfe3941a1",
+              "result_sha256": "0d5778d1bb76089e4b6a8c913c1f12b711a74959c7ee180a63bad910b69cade2"
+            },
+            {
+              "turn": 10,
+              "tool": "run_command",
+              "model_ms": 3609,
+              "tokens": 5222,
+              "status": "ok",
+              "exit_code": 0,
+              "reason": "exited",
+              "run_id": "9b16a134abc8e1e1",
+              "tool_ms": 2271,
+              "input_sha256": "70f2a7294d7215cabf956a7cfd0cbfa69770f681480b273a8250ea921f3990c4",
+              "result_sha256": "958edd43f67c8d15d9a892b28fd88805d944d114441f8fa1572803e6997f7b23"
+            },
+            {
+              "turn": 11,
+              "tool": "finish",
+              "model_ms": 2339,
+              "tokens": 5297
+            }
+          ],
+          "state": "submitted",
+          "patch_sha256": "e05db983532d27de53c72bf06d3baece5afabe3d25ca05b6c68bedb1b0a7b38e",
+          "files": [
+            "src/flask/config.py"
+          ],
+          "tokens": 47580,
+          "grade": {
+            "passed": 19,
+            "failed": [],
+            "run_id": "49dc2d407cf87384"
+          },
+          "resolved": true,
+          "seconds": 45.69
+        },
+        {
+          "id": "pallets__flask-4992-2",
+          "trace": [
+            {
+              "turn": 1,
+              "tool": "list_files",
+              "model_ms": 2318,
+              "tokens": 869,
+              "status": "ok",
+              "tool_ms": 4,
+              "input_sha256": "862f5e5549f6f19ee13788e8caa097b74c2a53d20de57639d1d0bae5ed210bc5",
+              "result_sha256": "e32c97577289623d9327ae3eb0c27272697e4721a772b5d188c4035457f6711b"
+            },
+            {
+              "turn": 2,
+              "tool": "search",
+              "model_ms": 2521,
+              "tokens": 1579,
+              "status": "ok",
+              "tool_ms": 3,
+              "input_sha256": "3b4d9de2ee4ea3ef058afae5cb8e121d19abb989db3870ff34c243542b52e222",
+              "result_sha256": "0a9b32ef06eedc42048c8a2c98371cc965fdb03a95ab12d57a451770c7df3148"
+            },
+            {
+              "turn": 3,
+              "tool": "read_file",
+              "model_ms": 2465,
+              "tokens": 1654,
+              "status": "ok",
+              "tool_ms": 2,
+              "input_sha256": "d10067bfe04c1a398d5355f26c8e4692aa7512b15590d241b09137cd3c6688ff",
+              "result_sha256": "6792d5fb9e6183d491c03f297dcc1a254a822177294802c8250c71ee14d6a482"
+            },
+            {
+              "turn": 4,
+              "tool": "replace_text",
+              "model_ms": 3606,
+              "tokens": 2654,
+              "status": "ok",
+              "tool_ms": 2,
+              "input_sha256": "7c87598bf542f5f3885120953e357891b75afa8138f6c95051154fd7af5afa64",
+              "result_sha256": "91b61139202895d9dcdb0e1cd2574e9304d5750c5d988b8663e8fe954d5d835a"
+            },
+            {
+              "turn": 5,
+              "tool": "replace_text",
+              "model_ms": 3902,
+              "tokens": 2802,
+              "status": "ok",
+              "tool_ms": 2,
+              "input_sha256": "f70944d1c1837df246fe5c0db1134a94376b42ac42a537c1596e2fb3c896ca89",
+              "result_sha256": "e58cf6d688d329ecaf3459229badf8db00be7731408e521c811334a4aa904aa4"
+            },
+            {
+              "turn": 6,
+              "tool": "replace_text",
+              "model_ms": 3670,
+              "tokens": 2893,
+              "status": "ok",
+              "tool_ms": 2,
+              "input_sha256": "120d63e984e14ae328f796490a7c83e7893aae56773c82f9e2ff97c373270017",
+              "result_sha256": "80099d04d4f6ee39874721155ee55a21216d974b4a3b75e1343ffecc67b4229c"
+            },
+            {
+              "turn": 7,
+              "tool": "run_command",
+              "model_ms": 3233,
+              "tokens": 3003,
+              "status": "ok",
+              "exit_code": 1,
+              "reason": "exited",
+              "run_id": "75b4c37a295c419a",
+              "tool_ms": 2207,
+              "input_sha256": "70f2a7294d7215cabf956a7cfd0cbfa69770f681480b273a8250ea921f3990c4",
+              "result_sha256": "d53931ee0dd84cbfc3e02a33a8fad2ebb76ee7a60fa8036257354c80c9dc6817"
+            },
+            {
+              "turn": 8,
+              "tool": "replace_text",
+              "model_ms": 2813,
+              "tokens": 3296,
+              "status": "ok",
+              "tool_ms": 2,
+              "input_sha256": "a1e09d2daa8ce7f1c7372cce9fc9c0f0cfeddec7a31cb562c2c3d8f30b929c2c",
+              "result_sha256": "54ea0bdcf45ae637e4b7456834c9278865be8279d98274d75199bc901f4f688e"
+            },
+            {
+              "turn": 9,
+              "tool": "replace_text",
+              "model_ms": 3318,
+              "tokens": 3396,
+              "status": "ok",
+              "tool_ms": 2,
+              "input_sha256": "1e5198e174941af29e43613bb230a92a9bdd97cff991eeeb9ca0c18d65133804",
+              "result_sha256": "3cdf02a3d8ff47812cfc428f2891f32263c012b4c227c46a9c484c0ba1c1b4e3"
+            },
+            {
+              "turn": 10,
+              "tool": "run_command",
+              "model_ms": 3041,
+              "tokens": 3506,
+              "status": "ok",
+              "exit_code": 0,
+              "reason": "exited",
+              "run_id": "d20f5db4c8096ac9",
+              "tool_ms": 2333,
+              "input_sha256": "70f2a7294d7215cabf956a7cfd0cbfa69770f681480b273a8250ea921f3990c4",
+              "result_sha256": "cf08bc233ee161c542a9367bb6ccb3ca6b08d94f378e25b5d8d5bc3d9ab30f4d"
+            },
+            {
+              "turn": 11,
+              "tool": "finish",
+              "model_ms": 2169,
+              "tokens": 3581
+            }
+          ],
+          "state": "submitted",
+          "patch_sha256": "d2e12a9707d4a272826199cf3787de2104745c8731240f4a31d7aaa0f674f271",
+          "files": [
+            "src/flask/config.py"
+          ],
+          "tokens": 29233,
+          "grade": {
+            "passed": 19,
+            "failed": [],
+            "run_id": "31c14af3d0c876fe"
+          },
+          "resolved": true,
+          "seconds": 39.98
+        },
+        {
+          "id": "pallets__flask-4992-3",
+          "trace": [
+            {
+              "turn": 1,
+              "tool": "list_files",
+              "model_ms": 2228,
+              "tokens": 868,
+              "status": "ok",
+              "tool_ms": 4,
+              "input_sha256": "167c95e0ae6ba3285df46d214dc4e87f12c0f654f966519b333f0f54355b0ef4",
+              "result_sha256": "e32c97577289623d9327ae3eb0c27272697e4721a772b5d188c4035457f6711b"
+            },
+            {
+              "turn": 2,
+              "tool": "read_file",
+              "model_ms": 3047,
+              "tokens": 1581,
+              "status": "ok",
+              "tool_ms": 2,
+              "input_sha256": "02c2eefe707e07c294ab4421ed0dde8ec66a1159cd7e352a67d1931ffba796e6",
+              "result_sha256": "a7109244eb6ed6b5a8e1b2624ffc5c71312ec8f2dedf17592f895198c341a837"
+            },
+            {
+              "turn": 3,
+              "tool": "replace_text",
+              "model_ms": 3640,
+              "tokens": 2910,
+              "status": "ok",
+              "tool_ms": 2,
+              "input_sha256": "7c87598bf542f5f3885120953e357891b75afa8138f6c95051154fd7af5afa64",
+              "result_sha256": "91b61139202895d9dcdb0e1cd2574e9304d5750c5d988b8663e8fe954d5d835a"
+            },
+            {
+              "turn": 4,
+              "tool": "replace_text",
+              "model_ms": 3475,
+              "tokens": 3029,
+              "status": "ok",
+              "tool_ms": 2,
+              "input_sha256": "25da7a8e01eb4f4244513a6cdf4b7ad9abc653355650899da99aec02a6b383e6",
+              "result_sha256": "2bc78bb5e76be418ab7e667a65356d27733f5aab704d2a0f1c937c1ac3db055f"
+            },
+            {
+              "turn": 5,
+              "tool": "replace_text",
+              "model_ms": 3288,
+              "tokens": 3134,
+              "status": "ok",
+              "tool_ms": 2,
+              "input_sha256": "f46c59db9d54a5257e99d56dc950343270ada514776a7a2af937456a4682b85a",
+              "result_sha256": "0a8c62e33eed818a83a1395590722fa947fa8b966da26d4574df79a40cd9c4af"
+            },
+            {
+              "turn": 6,
+              "tool": "run_command",
+              "model_ms": 3181,
+              "tokens": 3244,
+              "status": "ok",
+              "exit_code": 1,
+              "reason": "exited",
+              "run_id": "e14a5a22c079ad2f",
+              "tool_ms": 2204,
+              "input_sha256": "70f2a7294d7215cabf956a7cfd0cbfa69770f681480b273a8250ea921f3990c4",
+              "result_sha256": "0d12dbaefa5a2ce7573a908d986b1c706d8d484239ead69807bd12648cd1f827"
+            },
+            {
+              "turn": 7,
+              "tool": "replace_text",
+              "model_ms": 2980,
+              "tokens": 3547,
+              "status": "ok",
+              "tool_ms": 2,
+              "input_sha256": "c51ddfa17ac0a1316d5e661d41109d914cd1692e90e569d93d5bbead38bd7139",
+              "result_sha256": "be17132d5f15575897c439d83f2fe581c72790cbbcb649c215740cc0098b9cbf"
+            },
+            {
+              "turn": 8,
+              "tool": "replace_text",
+              "model_ms": 6709,
+              "tokens": 3846,
+              "status": "ok",
+              "tool_ms": 2,
+              "input_sha256": "fd823f7bcc0fc35fe57f560fd9c5a60c2ed041b94b55c395cd738dcee7ad7310",
+              "result_sha256": "e26a9e90e15fb0c9a296549459c2e4715e4a8147bcbc4273f64c37effccdecc7"
+            },
+            {
+              "turn": 9,
+              "tool": "replace_text",
+              "model_ms": 3017,
+              "tokens": 3733,
+              "status": "ok",
+              "tool_ms": 2,
+              "input_sha256": "323e08293dc90504d774ad1d480cb24efc7415656c493dbd360afbd57cd9bdd1",
+              "result_sha256": "b9690fc5997edf2ff84c7f0f3a91d85b5b5ce8f1f0f5e905e7f9c44d909c0e1c"
+            },
+            {
+              "turn": 10,
+              "tool": "read_file",
+              "model_ms": 2725,
+              "tokens": 3802,
+              "status": "ok",
+              "tool_ms": 2,
+              "input_sha256": "eac41579dc5f20901e8a656b0068fa077b7f3aa579a486508186b9d81d6765f5",
+              "result_sha256": "faa2657c213ff55cba5fb467b090e3baf9e0625a5cd5c610d85667d06399f799"
+            },
+            {
+              "turn": 11,
+              "tool": "read_file",
+              "model_ms": 2555,
+              "tokens": 4449,
+              "status": "ok",
+              "tool_ms": 3,
+              "input_sha256": "040b7072206859a972c460f3a0c4759a24740f1baade9ee3047abafc2f7931cb",
+              "result_sha256": "b739135d59e396d0e8c0d0580fdd00064c71d0bf246e883ebc27490843a07162"
+            },
+            {
+              "turn": 12,
+              "tool": "replace_text",
+              "model_ms": 3153,
+              "tokens": 4773,
+              "status": "ok",
+              "tool_ms": 2,
+              "input_sha256": "1e238e037cab70f81782d1f7294537609b49655ff586ec8b4c23c1cfa66caf71",
+              "result_sha256": "cd0de71c77616f4ba29815185b587fbbc0a00b50e880437587fca0fa6c2efa42"
+            },
+            {
+              "turn": 13,
+              "tool": "replace_text",
+              "model_ms": 3035,
+              "tokens": 4860,
+              "status": "ok",
+              "tool_ms": 2,
+              "input_sha256": "bb8e2415ec9e0b0a40d4e2c4929b7f2e3225f9411b28447300ee8291383bd3ec",
+              "result_sha256": "6f987509c7bc87bce027c6758382e2906eef682f6bd28a128ff795fa92792d2a"
+            },
+            {
+              "turn": 14,
+              "tool": "replace_text",
+              "model_ms": 3216,
+              "tokens": 4964,
+              "status": "ok",
+              "tool_ms": 2,
+              "input_sha256": "f9e7157a718b477e8ba24dcc30c3ad4df62683e72faa20af125dc204e933a3fb",
+              "result_sha256": "8f0d608038f691ca50b4bcadbe12baf98a8615c4352a3fff5cb109d7092046d6"
+            },
+            {
+              "turn": 15,
+              "tool": "run_command",
+              "model_ms": 4097,
+              "tokens": 5074,
+              "status": "ok",
+              "exit_code": 1,
+              "reason": "exited",
+              "run_id": "f1c0e3d46e883337",
+              "tool_ms": 2208,
+              "input_sha256": "70f2a7294d7215cabf956a7cfd0cbfa69770f681480b273a8250ea921f3990c4",
+              "result_sha256": "4b1cd3370fd17011667bd0121720f3f1da42fe6bca58abd4c330289e07605586"
+            },
+            {
+              "turn": 16,
+              "tool": "replace_text",
+              "model_ms": 4047,
+              "tokens": 5707,
+              "status": "ok",
+              "tool_ms": 2,
+              "input_sha256": "32ca1a25b7fd07593c99ee8549bedd0cd00374b2671601592af467b4826777db",
+              "result_sha256": "4695951e94191f945c8fea432e90bf7f9afa5fab7b395c33e682d6f114ddaf28"
+            },
+            {
+              "turn": 17,
+              "tool": "run_command",
+              "model_ms": 3563,
+              "tokens": 5817,
+              "status": "ok",
+              "exit_code": 0,
+              "reason": "exited",
+              "run_id": "730993ea5dee2232",
+              "tool_ms": 2027,
+              "input_sha256": "70f2a7294d7215cabf956a7cfd0cbfa69770f681480b273a8250ea921f3990c4",
+              "result_sha256": "1510eaacd14eac0463b0f01bfb7ca333d4f2e54a0e44c9b33782a04de88c1153"
+            },
+            {
+              "turn": 18,
+              "tool": "finish",
+              "model_ms": 2458,
+              "tokens": 5888
+            }
+          ],
+          "state": "submitted",
+          "patch_sha256": "2a04a817bb8daf8df741e2336f713ac2ebd7f66bb961a7ef5459ddc77a62daa3",
+          "files": [
+            "src/flask/config.py"
+          ],
+          "tokens": 71226,
+          "grade": {
+            "passed": 19,
+            "failed": [],
+            "run_id": "e08394c4fc38cce5"
+          },
+          "resolved": true,
+          "seconds": 69.7
+        }
+      ]
+    },
+    {
+      "id": "pallets__flask-5063",
+      "commit": "182ce3dd15dfa3537391c3efaf9c3ff407d134d4",
+      "base": {
+        "passed": 55,
+        "failed": [
+          "tests/test_cli.py::TestRoutes::test_subdomain",
+          "tests/test_cli.py::TestRoutes::test_host"
+        ],
+        "run_id": "caeb923173467ffa"
+      },
+      "reference": {
+        "passed": 57,
+        "failed": [],
+        "run_id": "1b8ccd29ab4e3e46"
+      },
+      "fail_to_pass": 2,
+      "pass_to_pass": 54,
+      "trials": [
+        {
+          "id": "pallets__flask-5063-1",
+          "trace": [
+            {
+              "turn": 1,
+              "tool": "list_files",
+              "model_ms": 3114,
+              "tokens": 961,
+              "status": "ok",
+              "tool_ms": 4,
+              "input_sha256": "9514c1e66efbbe3b717b6160f426ba50c15379af9ac219d51e2266b006eaada2",
+              "result_sha256": "f17782530d4c421d9caf33b40e1e80bf0a93f8220a5779dfe98b1e4d00c64a2a"
+            },
+            {
+              "turn": 2,
+              "tool": "search",
+              "model_ms": 2350,
+              "tokens": 1672,
+              "status": "ok",
+              "tool_ms": 3,
+              "input_sha256": "ef502274da3b1da8603ed5155f7de551290dad26b019b27798e25c071df60181",
+              "result_sha256": "91be0ac08f9fca88f2f3aa27789ce547097d98e459ff7892b8095f92dbb55245"
+            },
+            {
+              "turn": 3,
+              "tool": "read_file",
+              "model_ms": 2892,
+              "tokens": 1760,
+              "status": "ok",
+              "tool_ms": 3,
+              "input_sha256": "9ad62f64ac46c53a6a30fd671a037448c3582f3d73a70796e57d3a8a0143296d",
+              "result_sha256": "fe03c0d1047bdaf1d0023dfda6bcaaf9b81a7dbc402e2fe5e218a12f9ae0a5e3"
+            },
+            {
+              "turn": 4,
+              "tool": "search",
+              "model_ms": 2395,
+              "tokens": 2555,
+              "status": "ok",
+              "tool_ms": 3,
+              "input_sha256": "483affd3c84e22a9a940aa5b5187c401e36d94ed1e0b659e4fe7bfa2861259b7",
+              "result_sha256": "f83b8d82e7c41d19deca79010a9df8ec8e39134ebceccd0e361a59d1692be5c5"
+            },
+            {
+              "turn": 5,
+              "tool": "read_file",
+              "model_ms": 2708,
+              "tokens": 2633,
+              "status": "ok",
+              "tool_ms": 3,
+              "input_sha256": "cd221cb4fd202c2d0c75fc3ba4ce2c0c10f9d14de88d4d4165177965ec8f56e8",
+              "result_sha256": "114901f420480e6ada1e48b94f878cb67860596eda0495200f2d038c770047c0"
+            },
+            {
+              "turn": 6,
+              "tool": "read_file",
+              "model_ms": 2477,
+              "tokens": 3786,
+              "status": "ok",
+              "tool_ms": 2,
+              "input_sha256": "64d690ed7fbb1c7a2b4bcb35ecdfaa80f046c05ca1cbf720afe22d5d7be37728",
+              "result_sha256": "02d479639a53ca4101486cbb337598ac378e7ed57bf0edd88176046b5c486eb7"
+            },
+            {
+              "turn": 7,
+              "tool": "replace_text",
+              "model_ms": 11301,
+              "tokens": 4908,
+              "status": "ok",
+              "tool_ms": 2,
+              "input_sha256": "f2366e068f31470372bfb9e37f53f96bef53b62b28b1d40fc6cd643411f42664",
+              "result_sha256": "eecdc8b15f752edc2e760cb9cff5a8da18225174d2efa9fe41a8493f458584ec"
+            },
+            {
+              "turn": 8,
+              "tool": "run_command",
+              "model_ms": 3696,
+              "tokens": 5028,
+              "status": "ok",
+              "exit_code": 0,
+              "reason": "exited",
+              "run_id": "a518794b5d84dcf2",
+              "tool_ms": 2184,
+              "input_sha256": "a3c6999885a410ad20497691a6272b3a6435b8713aeba5833674856e34e692ba",
+              "result_sha256": "8290c80471fffc2a90ffe270303d5edca292fa23824c85f61ca2d812d70720f6"
+            },
+            {
+              "turn": 9,
+              "tool": "finish",
+              "model_ms": 2278,
+              "tokens": 5102
+            }
+          ],
+          "state": "submitted",
+          "patch_sha256": "aefdb8fbdfbf1d8aacd97b2068e5af630ec5f09c37e3021c943b4e793977ebef",
+          "files": [
+            "src/flask/cli.py"
+          ],
+          "tokens": 28405,
+          "grade": {
+            "passed": 55,
+            "failed": [
+              "tests/test_cli.py::TestRoutes::test_simple",
+              "tests/test_cli.py::TestRoutes::test_sort"
+            ],
+            "run_id": "46645c65bdebcc8b"
+          },
+          "resolved": false,
+          "seconds": 38.37
+        },
+        {
+          "id": "pallets__flask-5063-2",
+          "trace": [
+            {
+              "turn": 1,
+              "tool": "list_files",
+              "model_ms": 2186,
+              "tokens": 954,
+              "status": "ok",
+              "tool_ms": 5,
+              "input_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+              "result_sha256": "19482a9e1e067426fddb16c0132e0a0358b5c2f70460505227f5cfcf5c8cbf99"
+            },
+            {
+              "turn": 2,
+              "tool": "search",
+              "model_ms": 2441,
+              "tokens": 3449,
+              "status": "ok",
+              "tool_ms": 3,
+              "input_sha256": "ef502274da3b1da8603ed5155f7de551290dad26b019b27798e25c071df60181",
+              "result_sha256": "91be0ac08f9fca88f2f3aa27789ce547097d98e459ff7892b8095f92dbb55245"
+            },
+            {
+              "turn": 3,
+              "tool": "read_file",
+              "model_ms": 2592,
+              "tokens": 3537,
+              "status": "ok",
+              "tool_ms": 2,
+              "input_sha256": "0bb0909481a16c042841a22fa13cbc4cafe731ca3caad05e0183bda0712f61d2",
+              "result_sha256": "0720e30996a1bd699eea5ade1dacf9593988057c06a96565d330af137dce7003"
+            },
+            {
+              "turn": 4,
+              "tool": "search",
+              "model_ms": 2766,
+              "tokens": 4436,
+              "status": "ok",
+              "tool_ms": 2,
+              "input_sha256": "483affd3c84e22a9a940aa5b5187c401e36d94ed1e0b659e4fe7bfa2861259b7",
+              "result_sha256": "f83b8d82e7c41d19deca79010a9df8ec8e39134ebceccd0e361a59d1692be5c5"
+            },
+            {
+              "turn": 5,
+              "tool": "read_file",
+              "model_ms": 2853,
+              "tokens": 4514,
+              "status": "ok",
+              "tool_ms": 2,
+              "input_sha256": "db983cd41e8d10069b983842745b7240fc52c4eb89497d84cadeda0f1e424140",
+              "result_sha256": "86a8e0e257cd0dcfe851dbb555ce63772261a93d6b7adac678b2be8c603708a4"
+            },
+            {
+              "turn": 6,
+              "tool": "read_file",
+              "model_ms": 2570,
+              "tokens": 5510,
+              "status": "ok",
+              "tool_ms": 2,
+              "input_sha256": "642e63bddf1e0cb5c7e5fd14274936daed7b7bfc332db67c8fc502fa2841e0e7",
+              "result_sha256": "523273a49fca0f1c620b8c0a8a6ebae47b765c08702fa3eef1bedd77f9075926"
+            },
+            {
+              "turn": 7,
+              "tool": "replace_text",
+              "model_ms": 13753,
+              "tokens": 6357,
+              "status": "ok",
+              "tool_ms": 3,
+              "input_sha256": "c3833edd3c8d66f9ddbb61cf393be9fca66b9b61d3ea2303a0bdf3534b9c676b",
+              "result_sha256": "2e4823737901df51eefa5777ebf63d8b45112b0351ba836e73953fc552e83029"
+            },
+            {
+              "turn": 8,
+              "tool": "run_command",
+              "model_ms": 3535,
+              "tokens": 6352,
+              "status": "ok",
+              "exit_code": 0,
+              "reason": "exited",
+              "run_id": "fb34b3d01e9bcfcd",
+              "tool_ms": 2222,
+              "input_sha256": "a3c6999885a410ad20497691a6272b3a6435b8713aeba5833674856e34e692ba",
+              "result_sha256": "fb5f20ea055ad5ba418d0501d56e7584ab97a831d8f4802d3e279c531285df55"
+            },
+            {
+              "turn": 9,
+              "tool": "finish",
+              "model_ms": 2360,
+              "tokens": 6427
+            }
+          ],
+          "state": "submitted",
+          "patch_sha256": "d20281badf7e050bd5c6f6f9afbdb8db90dd1a4ce4c72f56d9049ac6b479212c",
+          "files": [
+            "src/flask/cli.py"
+          ],
+          "tokens": 41536,
+          "grade": {
+            "passed": 57,
+            "failed": [],
+            "run_id": "8c23965b3c8a751d"
+          },
+          "resolved": true,
+          "seconds": 40.25
+        },
+        {
+          "id": "pallets__flask-5063-3",
+          "trace": [
+            {
+              "turn": 1,
+              "tool": "list_files",
+              "model_ms": 2472,
+              "tokens": 954,
+              "status": "ok",
+              "tool_ms": 5,
+              "input_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+              "result_sha256": "19482a9e1e067426fddb16c0132e0a0358b5c2f70460505227f5cfcf5c8cbf99"
+            },
+            {
+              "turn": 2,
+              "tool": "search",
+              "model_ms": 2662,
+              "tokens": 3449,
+              "status": "ok",
+              "tool_ms": 3,
+              "input_sha256": "ef502274da3b1da8603ed5155f7de551290dad26b019b27798e25c071df60181",
+              "result_sha256": "91be0ac08f9fca88f2f3aa27789ce547097d98e459ff7892b8095f92dbb55245"
+            },
+            {
+              "turn": 3,
+              "tool": "read_file",
+              "model_ms": 2710,
+              "tokens": 3537,
+              "status": "ok",
+              "tool_ms": 2,
+              "input_sha256": "c6f15fad444f9c434862180c62244ad619dc320a202f674fc4d941c49a140bac",
+              "result_sha256": "deb91f641ae715f9f619d76d9149f68aa983402e37c11ca052e420506aaa1599"
+            },
+            {
+              "turn": 4,
+              "tool": "search",
+              "model_ms": 2640,
+              "tokens": 4599,
+              "status": "ok",
+              "tool_ms": 2,
+              "input_sha256": "483affd3c84e22a9a940aa5b5187c401e36d94ed1e0b659e4fe7bfa2861259b7",
+              "result_sha256": "f83b8d82e7c41d19deca79010a9df8ec8e39134ebceccd0e361a59d1692be5c5"
+            },
+            {
+              "turn": 5,
+              "tool": "read_file",
+              "model_ms": 2484,
+              "tokens": 4677,
+              "status": "ok",
+              "tool_ms": 2,
+              "input_sha256": "0e02444239ce1ced3fd558d0a8fcecc21d436533984462adfd2fc51fb67a9155",
+              "result_sha256": "81c5786ead00d0a960448b7589736c0507c8b443cb27aa4d6a13221b58f8aede"
+            },
+            {
+              "turn": 6,
+              "tool": "read_file",
+              "model_ms": 2736,
+              "tokens": 5775,
+              "status": "ok",
+              "tool_ms": 3,
+              "input_sha256": "60b971ccadd658cfcba75d814ec44fa406845a134ee8921ab95dacca7f827c35",
+              "result_sha256": "703a95304b8ed871a5aa92e066134361da6938c54a571d5d71c221a0b233703f"
+            },
+            {
+              "turn": 7,
+              "tool": "replace_text",
+              "model_ms": 14603,
+              "tokens": 6946,
+              "status": "ok",
+              "tool_ms": 3,
+              "input_sha256": "5e3f159e921267543edefb2c0727e73e1e5af0ba36d41c1695b6c5ed844b6e61",
+              "result_sha256": "3e9c1ff1e1160697a45ed1857fd082a96b0bb1d583e7c07f96cbe8602d6c5e6e"
+            },
+            {
+              "turn": 8,
+              "tool": "run_command",
+              "model_ms": 3532,
+              "tokens": 7066,
+              "status": "ok",
+              "exit_code": 0,
+              "reason": "exited",
+              "run_id": "96fc75291f43e400",
+              "tool_ms": 2327,
+              "input_sha256": "a3c6999885a410ad20497691a6272b3a6435b8713aeba5833674856e34e692ba",
+              "result_sha256": "f51f42dee646c0182d375a68ccf7f6f79f9759efc7309ab3501717942d1b7404"
+            },
+            {
+              "turn": 9,
+              "tool": "finish",
+              "model_ms": 2289,
+              "tokens": 7138
+            }
+          ],
+          "state": "submitted",
+          "patch_sha256": "3a14e5a01542962c779337dc98213cf14c1c8223d96c8588687cb033d07a6167",
+          "files": [
+            "src/flask/cli.py"
+          ],
+          "tokens": 44141,
+          "grade": {
+            "passed": 57,
+            "failed": [],
+            "run_id": "816fbc7a960ccdaa"
+          },
+          "resolved": true,
+          "seconds": 41.38
+        }
+      ]
+    }
+  ],
+  "resolved": 8,
+  "attempted": 9,
+  "released": 34
+}

@@ -34,13 +34,13 @@ func TestIndependentControlDuringCreate(t *testing.T) {
 		t.Fatal(err)
 	}
 	m := &Manager{cfg: cfg, proxy: proxy, runtime: rt, boxes: map[string]*entry{running.ID: running, pending.ID: pending},
-		lifetime: context.Background(), createGate: make(chan struct{}, 1)}
+		lifetime: context.Background(), createGate: make(chan struct{}, 1), pending: make(map[*reservation]struct{})}
 	m.publish(running)
 	m.publish(pending)
 	pending.op.Lock()
 	defer pending.op.Unlock()
 	m.createGate <- struct{}{}
-	if !errors.Is(m.checkCapacity(), ErrCapacity) {
+	if _, err := m.reserve(context.Background(), cfg.Limits); !errors.Is(err, ErrCapacity) {
 		t.Fatal("creating sandbox lost its reservation")
 	}
 	ctx, cancel := context.WithCancel(context.Background())
@@ -83,13 +83,15 @@ func TestIndependentControlDuringCreate(t *testing.T) {
 	for _, state := range []string{"stopping", "cleanup_failed"} {
 		pending.State = state
 		m.publish(pending)
-		if !errors.Is(m.checkCapacity(), ErrCapacity) {
+		if _, err := m.reserve(context.Background(), cfg.Limits); !errors.Is(err, ErrCapacity) {
 			t.Fatalf("capacity released during %s", state)
 		}
 	}
 	pending.State = "stopped"
 	m.publish(pending)
-	if err = m.checkCapacity(); err != nil {
+	r, err := m.reserve(context.Background(), cfg.Limits)
+	if err != nil {
 		t.Fatal(err)
 	}
+	m.releasePending(r)
 }

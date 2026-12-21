@@ -14,10 +14,12 @@ import traceback
 from pathlib import Path
 from network_policy import run_network_policy_checks
 from containerd_runtime import run_containerd_checks
+from admission import run_admission_checks
 
 SOCKET = "/run/agentbox/api.sock"
 ROOT = Path("/var/lib/agentbox")
 BACKEND = os.environ.get("AGENTBOX_LAB_BACKEND", "containerd")
+SNAPSHOTTER = os.environ.get("AGENTBOX_LAB_SNAPSHOTTER", "native")
 CTR = ["ctr", "--address", "/run/agentbox-containerd/containerd.sock", "--namespace", "agentbox"]
 
 class UnixHTTP(http.client.HTTPConnection):
@@ -140,7 +142,7 @@ def assert_clean(sid):
         for kind in ["containers", "tasks", "leases"]:
             listing = subprocess.check_output(CTR + [kind, "list"], text=True)
             assert sid not in listing, (kind, listing)
-        listing = subprocess.check_output(CTR + ["snapshots", "--snapshotter", "native", "list"], text=True)
+        listing = subprocess.check_output(CTR + ["snapshots", "--snapshotter", SNAPSHOTTER, "list"], text=True)
         assert sid not in listing, ("snapshot", listing)
     for lease in (ROOT / "ipam" / "agentbox").glob("*"):
         if lease.is_file():
@@ -155,6 +157,11 @@ def main():
         before = time.monotonic()
         sid = create()
         results.append({"name": "sandbox_create", "seconds": time.monotonic()-before, "id": sid})
+        seed_path = f"/v1/sandboxes/{sid}/workspace"
+        files = {"files": [{"path": "src/a.py", "data": base64.b64encode(b"print('seeded')").decode()}]}
+        api("POST", seed_path, {"files": [{"path": "../private", "data": "YQ=="}]}, 400)
+        api("POST", seed_path, files, 204)
+        api("POST", seed_path, files, 409)
         if BACKEND == "containerd":
             info = api("GET", f"/v1/sandboxes/{sid}")
             assert info["runtime_backend"] == "containerd" and info["image_digest"].startswith("sha256:"), info
@@ -170,6 +177,10 @@ def main():
         e, out = execute(sid, ["/bin/sh", "-c", "id; uname -a; echo hello-agentbox; echo stderr >&2"])
         assert e["code"] == 0 and "hello-agentbox" in out and "uid=10001" in out, (e, out)
         results.append({"name": "isolated_execution", "output": out})
+        e, output = execute(sid, ["/usr/local/bin/python3", "src/a.py"])
+        assert e["code"] == 0 and output.strip() == "seeded", (e, output)
+        api("POST", seed_path, files, 409)
+        results.append({"name": "workspace_seed", "before_first_session_only": True, "file": "src/a.py"})
         st = api("GET", f"/v1/sandboxes/{sid}/stats")
         assert st["host"]["memory_current_bytes"] > 0 and "sentry" in st, st
         results.append({"name": "dual_stats", "stats": st})
@@ -401,6 +412,9 @@ print('setsid descendant reclaimed')
         wait_state(failed["id"], "stopped")
         assert_clean(failed["id"])
         results.append({"name": "partial_creation_rollback", "state": "stopped"})
+        daemon.terminate()
+        daemon.wait(timeout=60)
+        results.extend(run_admission_checks(start_daemon, api, UnixHTTP, assert_clean, execute, wait_state))
     finally:
         if daemon and daemon.poll() is None:
             daemon.terminate()
@@ -411,6 +425,8 @@ print('setsid descendant reclaimed')
                 daemon.wait()
         report = {"timestamp": time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
                   "runtime_backend": BACKEND,
+                  "snapshotter": SNAPSHOTTER if BACKEND == "containerd" else None,
+                  "create_concurrency": json.loads(Path(os.environ["AGENTBOX_CONFIG"]).read_text())["create_concurrency"],
                   "containerd": subprocess.check_output(["containerd", "--version"], text=True).strip() if BACKEND == "containerd" else None,
                   "platform": os.environ.get("AGENTBOX_LAB_PLATFORM", "ptrace"),
                   "runsc": subprocess.check_output(["/opt/gvisor/runsc", "--version"], text=True).strip(),

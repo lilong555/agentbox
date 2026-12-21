@@ -1,0 +1,37 @@
+{
+  "id": "pallets__flask-4992-2",
+  "commit": "4c288bc97ea371817199908d0d9b12de9dae327e",
+  "with_regressions": true,
+  "edits": [
+    {
+      "path": "src/flask/config.py",
+      "revision": 1,
+      "old": "        load: t.Callable[[t.IO[t.Any]], t.Mapping],\n        silent: bool = False,\n",
+      "new": "        load: t.Callable[[t.IO[t.Any]], t.Mapping],\n        silent: bool = False,\n        mode: str = \"r\",\n"
+    },
+    {
+      "path": "src/flask/config.py",
+      "revision": 2,
+      "old": "        :param silent: Ignore the file if it doesn't exist.\n        :return: ``True`` if the file was loaded successfully.\n",
+      "new": "        :param silent: Ignore the file if it doesn't exist.\n        :param mode: The mode to open the file with. Defaults to text mode.\n        :return: ``True`` if the file was loaded successfully.\n"
+    },
+    {
+      "path": "src/flask/config.py",
+      "revision": 3,
+      "old": "            with open(filename) as f:\n",
+      "new": "            with open(filename, mode) as f:\n"
+    },
+    {
+      "path": "src/flask/config.py",
+      "revision": 4,
+      "old": "        mode: str = \"r\",\n",
+      "new": "        text: bool = True,\n"
+    },
+    {
+      "path": "src/flask/config.py",
+      "revision": 5,
+      "old": "            with open(filename, mode) as f:\n",
+      "new": "            with open(filename, \"r\" if text else \"rb\") as f:\n"
+    }
+  ]
+}

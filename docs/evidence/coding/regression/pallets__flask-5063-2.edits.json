@@ -1,0 +1,13 @@
+{
+  "id": "pallets__flask-5063-2",
+  "commit": "182ce3dd15dfa3537391c3efaf9c3ff407d134d4",
+  "with_regressions": true,
+  "edits": [
+    {
+      "path": "src/flask/cli.py",
+      "revision": 1,
+      "old": "    headers = (\"Endpoint\", \"Methods\", \"Rule\")\n    widths = (\n        max(len(rule.endpoint) for rule in rules),\n        max(len(methods) for methods in rule_methods),\n        max(len(rule.rule) for rule in rules),\n    )\n    widths = [max(len(h), w) for h, w in zip(headers, widths)]\n    row = \"{{0:<{0}}}  {{1:<{1}}}  {{2:<{2}}}\".format(*widths)\n\n    click.echo(row.format(*headers).strip())\n    click.echo(row.format(*(\"-\" * width for width in widths)))\n\n    for rule, methods in zip(rules, rule_methods):\n        click.echo(row.format(rule.endpoint, methods, rule.rule).rstrip())\n",
+      "new": "    columns = []\n    if any(rule.host is not None for rule in rules):\n        columns.append((\"Host\", lambda rule: rule.host or \"\"))\n    if any(rule.subdomain for rule in rules):\n        columns.append((\"Subdomain\", lambda rule: rule.subdomain or \"\"))\n    columns.extend(\n        ((\"Endpoint\", lambda rule: rule.endpoint),\n         (\"Methods\", lambda rule: rule_methods[rules.index(rule)]),\n         (\"Rule\", lambda rule: rule.rule))\n    )\n    headers = tuple(header for header, _ in columns)\n    widths = [\n        max(len(header), *(len(getter(rule)) for rule in rules))\n        for header, getter in columns\n    ]\n    row = \"  \".join(\"{{{0}:<{1}}}\".format(i, width) for i, width in enumerate(widths))\n\n    click.echo(row.format(*headers).strip())\n    click.echo(row.format(*(\"-\" * width for width in widths)))\n\n    for rule, methods in zip(rules, rule_methods):\n        values = [getter(rule) for _, getter in columns]\n        values[headers.index(\"Methods\")] = methods\n        click.echo(row.format(*values).rstrip())\n"
+    }
+  ]
+}

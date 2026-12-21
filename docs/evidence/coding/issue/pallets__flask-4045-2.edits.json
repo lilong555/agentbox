@@ -1,0 +1,13 @@
+{
+  "id": "pallets__flask-4045-2",
+  "commit": "d8c37f43724cd9fb0870f77877b7c4c7e38a19e0",
+  "edits": [
+    {
+      "path": "src/flask/blueprints.py",
+      "revision": 1,
+      "old": "        self.name = name\n        self.url_prefix = url_prefix\n",
+      "new": "        if \".\" in name:\n            raise ValueError(\"'name' may not contain a dot '.' character.\")\n\n        self.name = name\n        self.url_prefix = url_prefix\n"
+    }
+  ],
+  "with_regressions": false
+}

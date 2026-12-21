@@ -1,0 +1,13 @@
+{
+  "id": "pallets__flask-5063-1",
+  "commit": "182ce3dd15dfa3537391c3efaf9c3ff407d134d4",
+  "with_regressions": true,
+  "edits": [
+    {
+      "path": "src/flask/cli.py",
+      "revision": 1,
+      "old": "    headers = (\"Endpoint\", \"Methods\", \"Rule\")\n    widths = (\n        max(len(rule.endpoint) for rule in rules),\n        max(len(methods) for methods in rule_methods),\n        max(len(rule.rule) for rule in rules),\n    )\n    widths = [max(len(h), w) for h, w in zip(headers, widths)]\n    row = \"{{0:<{0}}}  {{1:<{1}}}  {{2:<{2}}}\".format(*widths)\n\n    click.echo(row.format(*headers).strip())\n    click.echo(row.format(*(\"-\" * width for width in widths)))\n\n    for rule, methods in zip(rules, rule_methods):\n        click.echo(row.format(rule.endpoint, methods, rule.rule).rstrip())\n",
+      "new": "    domain_type = \"Host\" if current_app.url_map.host_matching else \"Subdomain\"\n    domains = []\n    for rule in rules:\n        domain = rule.host if current_app.url_map.host_matching else rule.subdomain\n        if not current_app.url_map.host_matching and domain == \"\":\n            domain = \"(default)\"\n        domains.append(domain or \"\")\n\n    headers = (domain_type, \"Endpoint\", \"Methods\", \"Rule\")\n    widths = (\n        max(len(domain) for domain in domains),\n        max(len(rule.endpoint) for rule in rules),\n        max(len(methods) for methods in rule_methods),\n        max(len(rule.rule) for rule in rules),\n    )\n    widths = [max(len(h), w) for h, w in zip(headers, widths)]\n    row = \"{{0:<{0}}}  {{1:<{1}}}  {{2:<{2}}}  {{3:<{3}}}\".format(*widths)\n\n    click.echo(row.format(*headers).strip())\n    click.echo(row.format(*(\"-\" * width for width in widths)))\n\n    for domain, rule, methods in zip(domains, rules, rule_methods):\n        click.echo(row.format(domain, rule.endpoint, methods, rule.rule).rstrip())\n"
+    }
+  ]
+}

@@ -97,6 +97,9 @@ func start(id string, r protocol.Start, uid uint32) (*session, error) {
 	if len(r.Args) == 0 || len(r.Args) > 256 || r.TimeoutMS < 0 || r.TimeoutMS > 3600000 {
 		return nil, errors.New("invalid args or timeout")
 	}
+	if r.CloseStdin && r.PTY {
+		return nil, errors.New("closed stdin requires a non-PTY command")
+	}
 	if r.Dir == "" {
 		r.Dir = "/work"
 	}
@@ -187,6 +190,9 @@ func start(id string, r protocol.Start, uid uint32) (*session, error) {
 		if err = cmd.Start(); err != nil {
 			stdin.Close()
 			return nil, err
+		}
+		if r.CloseStdin {
+			_ = stdin.Close()
 		}
 	}
 	s.mu.Lock()

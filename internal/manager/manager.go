@@ -48,6 +48,9 @@ type Manager struct {
 	lifetime   context.Context
 	operations sync.WaitGroup
 	createGate chan struct{}
+	historyMu  sync.Mutex
+	pending    map[*reservation]struct{}
+	rejected   uint64
 	probes     chan struct{}
 	retries    chan struct{}
 	mu         sync.Mutex
@@ -87,7 +90,8 @@ func New(ctx context.Context, c config.Config, p *egress.Proxy) (m *Manager, err
 		return nil, err
 	}
 	m = &Manager{
-		createGate: make(chan struct{}, 1),
+		createGate: make(chan struct{}, c.CreateConcurrency),
+		pending:    make(map[*reservation]struct{}),
 		probes:     make(chan struct{}, 4),
 		retries:    make(chan struct{}, 4),
 		cfg:        c,
@@ -208,11 +212,17 @@ func (m *Manager) publish(e *entry) {
 	m.mu.Unlock()
 }
 
-// Only the holder of createGate prunes history. A terminal entry is published
-// after its last state write, so it is safe to remove its directory here.
-func (m *Manager) checkCapacity() error {
+// Only terminal entries have completed their final journal write. Include
+// pending admissions when making room for concurrent creators.
+func (m *Manager) pruneHistory() error {
+	m.historyMu.Lock()
+	defer m.historyMu.Unlock()
 	m.mu.Lock()
-	count := len(m.boxes)
+	count := len(m.boxes) + len(m.pending)
+	if count <= 256 {
+		m.mu.Unlock()
+		return nil
+	}
 	var finished []protocol.Sandbox
 	for _, e := range m.boxes {
 		if terminal(e.view.State) {
@@ -220,15 +230,9 @@ func (m *Manager) checkCapacity() error {
 		}
 	}
 	m.mu.Unlock()
-	if count-len(finished) >= m.cfg.MaxSandboxes {
-		return ErrCapacity
-	}
-	if count < 256 {
-		return nil
-	}
 	sort.Slice(finished, func(i, j int) bool { return finished[i].CreatedAt.Before(finished[j].CreatedAt) })
 	for _, box := range finished {
-		if count < 256 {
+		if count <= 256 {
 			break
 		}
 		if err := os.RemoveAll(m.runtime.Dir(box.ID)); err != nil {
@@ -288,6 +292,11 @@ func (m *Manager) Create(ctx context.Context, req protocol.Create) (out protocol
 		return out, errors.New("requested limits exceed configured range")
 	}
 	queued := time.Now()
+	ticket, err := m.reserve(ctx, req.Limits)
+	if err != nil {
+		return out, err
+	}
+	defer m.releasePending(ticket)
 	select {
 	case m.createGate <- struct{}{}:
 		defer func() { <-m.createGate }()
@@ -298,7 +307,7 @@ func (m *Manager) Create(ctx context.Context, req protocol.Create) (out protocol
 	if err = ctx.Err(); err != nil {
 		return
 	}
-	if err = m.checkCapacity(); err != nil {
+	if err = m.pruneHistory(); err != nil {
 		return
 	}
 	b := make([]byte, 8)
@@ -331,6 +340,7 @@ func (m *Manager) Create(ctx context.Context, req protocol.Create) (out protocol
 	defer e.op.Unlock()
 	m.mu.Lock()
 	e.view = snapshot(e)
+	delete(m.pending, ticket)
 	m.boxes[id] = e
 	m.mu.Unlock()
 	defer func() {
@@ -347,7 +357,9 @@ func (m *Manager) Create(ctx context.Context, req protocol.Create) (out protocol
 		return
 	}
 	var a network.Attachment
+	networkStart := time.Now()
 	a, err = m.network.Setup(ctx, id)
+	e.Startup.NetworkMS = time.Since(networkStart).Milliseconds()
 	if err != nil {
 		return
 	}
@@ -369,6 +381,7 @@ func (m *Manager) Create(ctx context.Context, req protocol.Create) (out protocol
 	e.Transport = m.transport(id)
 	client := &http.Client{Transport: e.Transport, Timeout: 500 * time.Millisecond}
 	deadline := time.Now().Add(10 * time.Second)
+	poll := 2 * time.Millisecond
 	for {
 		var resp *http.Response
 		request, _ := http.NewRequestWithContext(ctx, http.MethodGet, "http://executor/health", nil)
@@ -387,7 +400,8 @@ func (m *Manager) Create(ctx context.Context, req protocol.Create) (out protocol
 		case <-ctx.Done():
 			err = ctx.Err()
 			return
-		case <-time.After(50 * time.Millisecond):
+		case <-time.After(poll):
+			poll = min(2*poll, 50*time.Millisecond)
 		}
 	}
 	e.Startup.ReadyMS = time.Since(readyStart).Milliseconds()

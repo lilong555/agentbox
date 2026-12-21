@@ -49,6 +49,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return True
         manifest=json.loads((root/'registry.json').read_text())
         if '/manifests/' in path:
+            if head and path.endswith("/manifests/latest"):
+                with Path("/tmp/agentbox-registry-heads").open("a") as log:
+                    log.write("resolve\n")
             digest=manifest['digest']
             media='application/vnd.oci.image.manifest.v1+json'
         elif '/blobs/sha256:' in path:

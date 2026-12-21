@@ -1,0 +1,43 @@
+{
+  "id": "pallets__flask-4992-1",
+  "commit": "4c288bc97ea371817199908d0d9b12de9dae327e",
+  "with_regressions": true,
+  "edits": [
+    {
+      "path": "src/flask/config.py",
+      "revision": 1,
+      "old": "        load: t.Callable[[t.IO[t.Any]], t.Mapping],\n        silent: bool = False,",
+      "new": "        load: t.Callable[[t.IO[t.Any]], t.Mapping],\n        silent: bool = False,\n        mode: str = \"t\","
+    },
+    {
+      "path": "src/flask/config.py",
+      "revision": 2,
+      "old": "        :param silent: Ignore the file if it doesn't exist.\n        :return: ``True`` if the file was loaded successfully.",
+      "new": "        :param silent: Ignore the file if it doesn't exist.\n        :param mode: The mode to open the file in. Defaults to text mode.\n        :return: ``True`` if the file was loaded successfully."
+    },
+    {
+      "path": "src/flask/config.py",
+      "revision": 3,
+      "old": "            with open(filename) as f:\n                obj = load(f)",
+      "new": "            with open(filename, mode) as f:\n                obj = load(f)"
+    },
+    {
+      "path": "src/flask/config.py",
+      "revision": 4,
+      "old": "        mode: str = \"t\",",
+      "new": "        text: bool = True,"
+    },
+    {
+      "path": "src/flask/config.py",
+      "revision": 5,
+      "old": ":param mode: The mode to open the file in. Defaults to text mode.",
+      "new": ":param text: Open the file in text mode. Defaults to ``True``."
+    },
+    {
+      "path": "src/flask/config.py",
+      "revision": 6,
+      "old": "            with open(filename, mode) as f:",
+      "new": "            with open(filename, \"r\" if text else \"rb\") as f:"
+    }
+  ]
+}

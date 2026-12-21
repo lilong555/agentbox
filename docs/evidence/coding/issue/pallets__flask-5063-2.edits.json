@@ -1,0 +1,19 @@
+{
+  "id": "pallets__flask-5063-2",
+  "commit": "182ce3dd15dfa3537391c3efaf9c3ff407d134d4",
+  "edits": [
+    {
+      "path": "src/flask/cli.py",
+      "revision": 1,
+      "old": "    headers = (\"Endpoint\", \"Methods\", \"Rule\")\n    widths = (\n        max(len(rule.endpoint) for rule in rules),\n        max(len(methods) for methods in rule_methods),\n        max(len(rule.rule) for rule in rules),\n    )\n    widths = [max(len(h), w) for h, w in zip(headers, widths)]\n    row = \"{{0:<{0}}}  {{1:<{1}}}  {{2:<{2}}}\".format(*widths)\n\n    click.echo(row.format(*headers).strip())\n    click.echo(row.format(*(\"-\" * width for width in widths)))\n\n    for rule, methods in zip(rules, rule_methods):\n        click.echo(row.format(rule.endpoint, methods, rule.rule).rstrip())",
+      "new": "    server_name = current_app.config.get(\"SERVER_NAME\")\n    domains = []\n    for rule in rules:\n        domain = rule.subdomain or current_app.url_map.default_subdomain or \"\"\n        if domain and server_name:\n            domain = f\"{domain}.{server_name}\"\n        elif not domain:\n            domain = server_name or \"\"\n        domains.append(domain)\n\n    headers = (\"Domain\", \"Endpoint\", \"Methods\", \"Rule\")\n    widths = (\n        max(len(domain) for domain in domains),\n        max(len(rule.endpoint) for rule in rules),\n        max(len(methods) for methods in rule_methods),\n        max(len(rule.rule) for rule in rules),\n    )\n    widths = [max(len(h), w) for h, w in zip(headers, widths)]\n    row = \"{{0:<{0}}}  {{1:<{1}}}  {{2:<{2}}}  {{3:<{3}}}\".format(*widths)\n\n    click.echo(row.format(*headers).strip())\n    click.echo(row.format(*(\"-\" * width for width in widths)))\n\n    for rule, methods, domain in zip(rules, rule_methods, domains):\n        click.echo(row.format(domain, rule.endpoint, methods, rule.rule).rstrip())"
+    },
+    {
+      "path": "src/flask/cli.py",
+      "revision": 2,
+      "old": "    headers = (\"Domain\", \"Endpoint\", \"Methods\", \"Rule\")\n    widths = (\n        max(len(domain) for domain in domains),\n        max(len(rule.endpoint) for rule in rules),\n        max(len(methods) for methods in rule_methods),\n        max(len(rule.rule) for rule in rules),\n    )\n    widths = [max(len(h), w) for h, w in zip(headers, widths)]\n    row = \"{{0:<{0}}}  {{1:<{1}}}  {{2:<{2}}}  {{3:<{3}}}\".format(*widths)\n\n    click.echo(row.format(*headers).strip())\n    click.echo(row.format(*(\"-\" * width for width in widths)))\n\n    for rule, methods, domain in zip(rules, rule_methods, domains):\n        click.echo(row.format(domain, rule.endpoint, methods, rule.rule).rstrip())",
+      "new": "    headers = (\"Domain\", \"Endpoint\", \"Methods\", \"Rule\")\n    widths = (\n        max(len(domain) for domain in domains),\n        max(len(rule.endpoint) for rule in rules),\n        max(len(methods) for methods in rule_methods),\n        max(len(rule.rule) for rule in rules),\n    )\n    widths = [max(len(h), w) for h, w in zip(headers, widths)]\n    row = \"{{0:<{0}}}  {{1:<{1}}}  {{2:<{2}}}  {{3:<{3}}}\".format(*widths)\n\n    click.echo(row.format(*headers).strip())\n    click.echo(row.format(*(\"-\" * width for width in widths)))\n\n    for rule, methods, domain in zip(rules, rule_methods, domains):\n        click.echo(row.format(domain, rule.endpoint, methods, rule.rule).rstrip())"
+    }
+  ],
+  "with_regressions": false
+}

@@ -67,3 +67,19 @@ func TestRuntimeConfiguration(t *testing.T) {
 		t.Fatal("invalid backend accepted")
 	}
 }
+
+func TestAdmissionConfig(t *testing.T) {
+	for _, v := range []string{
+		`{"create_concurrency":0}`, `{"create_concurrency":3,"max_sandboxes":2}`,
+		`{"max_reserved":{"memory_bytes":-1}}`, `{"max_reserved":{"cpu_millis":-1}}`,
+		`{"max_reserved":{"pids":-1}}`, `{"limits":{"cpu_millis":9223372036854775807}}`,
+	} {
+		p := filepath.Join(t.TempDir(), "config")
+		if err := os.WriteFile(p, []byte(v), 0600); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := Load(p); err == nil {
+			t.Errorf("accepted %s", v)
+		}
+	}
+}

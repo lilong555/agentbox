@@ -138,11 +138,18 @@ func Handler(m *manager.Manager, p *egress.Proxy) http.Handler {
 		}, Transport: t, FlushInterval: -1, ErrorHandler: func(w http.ResponseWriter, r *http.Request, err error) { http.Error(w, "executor unavailable", 502) }}
 		proxy.ServeHTTP(w, r)
 	}
+	mux.HandleFunc("POST /v1/sandboxes/{id}/workspace", bridge)
 	mux.HandleFunc("/v1/sandboxes/{id}/sessions", bridge)
 	mux.HandleFunc("/v1/sandboxes/{id}/sessions/{rest...}", bridge)
 	mux.HandleFunc("GET /metrics", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/plain; version=0.0.4")
 		fmt.Fprintf(w, "# TYPE agentbox_egress_allowed_total counter\nagentbox_egress_allowed_total %d\n# TYPE agentbox_egress_denied_total counter\nagentbox_egress_denied_total %d\n", p.Allowed.Load(), p.Denied.Load())
+		c := m.Capacity()
+		fmt.Fprintf(w, "# TYPE agentbox_admission_rejected_total counter\nagentbox_admission_rejected_total %d\n", c.Rejected)
+		fmt.Fprintf(w, "agentbox_create_pending %d\nagentbox_create_inflight %d\nagentbox_create_concurrency %d\n", c.Pending, c.Creating, c.Concurrency)
+		fmt.Fprintf(w, "agentbox_reserved_sandboxes %d\nagentbox_max_sandboxes %d\n", c.Slots, c.MaxSlots)
+		fmt.Fprintf(w, "agentbox_reserved_memory_bytes %d\nagentbox_reserved_cpu_millis %d\nagentbox_reserved_pids %d\n", c.Reserved.MemoryBytes, c.Reserved.CPUMillis, c.Reserved.Pids)
+		fmt.Fprintf(w, "agentbox_max_reserved_memory_bytes %d\nagentbox_max_reserved_cpu_millis %d\nagentbox_max_reserved_pids %d\n", c.Budget.MemoryBytes, c.Budget.CPUMillis, c.Budget.Pids)
 		for _, s := range m.List() {
 			fmt.Fprintf(w, "agentbox_sandbox_info{id=%q,state=%q} 1\nagentbox_sandbox_oom_kills_total{id=%q} %d\n", s.ID, s.State, s.ID, s.OOMKills)
 		}

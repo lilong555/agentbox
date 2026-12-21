@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"math"
 	"net"
 	"os"
 	"path/filepath"
@@ -44,11 +45,21 @@ type Config struct {
 	Credentials         map[string]Credential `json:"credentials"`
 	Limits              protocol.Limits       `json:"limits"`
 	MaxSandboxes        int                   `json:"max_sandboxes"`
+	CreateConcurrency   int                   `json:"create_concurrency"`
+	MaxReserved         protocol.Limits       `json:"max_reserved"`
 	MaxTTLSeconds       int                   `json:"max_ttl_seconds"`
 }
 
 func Defaults() Config {
-	return Config{RuntimeBackend: "runsc", ContainerdAddress: "/run/containerd/containerd.sock", ContainerdNamespace: "agentbox", Snapshotter: "overlayfs", Image: "docker.io/library/python:3.13-slim", StateDir: "/var/lib/agentbox", Socket: "/run/agentbox/api.sock", Runsc: "/usr/local/bin/runsc", Platform: "systrap", RootFS: "/var/lib/agentbox/rootfs", Executor: "/usr/local/bin/agentbox", CNIBin: "/opt/cni/bin", CgroupRoot: "/sys/fs/cgroup/agentbox", Subnet: "10.83.0.0/16", ProxyPort: 18080, Limits: protocol.Limits{MemoryBytes: 512 << 20, CPUMillis: 1000, Pids: 256}, MaxSandboxes: 8, MaxTTLSeconds: 3600}
+	return Config{
+		RuntimeBackend: "runsc", ContainerdAddress: "/run/containerd/containerd.sock",
+		ContainerdNamespace: "agentbox", Snapshotter: "overlayfs", Image: "docker.io/library/python:3.13-slim",
+		StateDir: "/var/lib/agentbox", Socket: "/run/agentbox/api.sock", Runsc: "/usr/local/bin/runsc",
+		Platform: "systrap", RootFS: "/var/lib/agentbox/rootfs", Executor: "/usr/local/bin/agentbox",
+		CNIBin: "/opt/cni/bin", CgroupRoot: "/sys/fs/cgroup/agentbox", Subnet: "10.83.0.0/16", ProxyPort: 18080,
+		Limits:       protocol.Limits{MemoryBytes: 512 << 20, CPUMillis: 1000, Pids: 256},
+		MaxSandboxes: 8, CreateConcurrency: 1, MaxTTLSeconds: 3600,
+	}
 }
 
 func Load(path string) (Config, error) {
@@ -120,6 +131,18 @@ func (c Config) Validate() error {
 	}
 	if c.MaxSandboxes < 1 || c.MaxSandboxes > 128 || c.MaxTTLSeconds < 1 || c.MaxTTLSeconds > 86400 {
 		return fmt.Errorf("invalid sandbox count or TTL")
+	}
+	if c.CreateConcurrency < 1 || c.CreateConcurrency > c.MaxSandboxes {
+		return fmt.Errorf("create_concurrency must be in 1..max_sandboxes")
+	}
+	// Leave room for the aggregate of 128 sandboxes and the OCI CPU quota conversion.
+	for _, limit := range []int64{c.Limits.MemoryBytes, c.Limits.CPUMillis, c.Limits.Pids} {
+		if limit > math.MaxInt64/128 {
+			return fmt.Errorf("per-sandbox resource limit too large")
+		}
+	}
+	if c.MaxReserved.MemoryBytes < 0 || c.MaxReserved.CPUMillis < 0 || c.MaxReserved.Pids < 0 {
+		return fmt.Errorf("max_reserved values must be nonnegative")
 	}
 	if !strings.HasPrefix(c.CgroupRoot, "/sys/fs/cgroup/") || c.CgroupRoot == "/sys/fs/cgroup/" {
 		return fmt.Errorf("cgroup_root must be a dedicated cgroup v2 subtree")

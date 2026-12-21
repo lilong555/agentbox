@@ -10,11 +10,28 @@ from pathlib import Path
 def run_containerd_checks(api, create, py, assert_clean, ctr, wait_state):
     results = []
     image = "new.example.org/agentbox-lab:latest"
-    before = time.monotonic()
-    sid = create(image=image)
+    parallel = int(os.environ.get("AGENTBOX_LAB_CREATORS", "1"))
+    heads = Path("/tmp/agentbox-registry-heads")
+    heads.unlink(missing_ok=True)
+
+    def cold_start(_):
+        before = time.monotonic()
+        sid = create(image=image)
+        return sid, time.monotonic() - before
+
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        cold = list(pool.map(cold_start, range(3)))
+    assert len({box for box, _ in cold}) == 3
+    sid, first = cold[0]
     info = api("GET", f"/v1/sandboxes/{sid}")
     assert info["image"] == image and info["image_digest"].startswith("sha256:"), info
-    first = time.monotonic()-before
+    for box, _ in cold[1:]:
+        assert api("GET", f"/v1/sandboxes/{box}")["image_digest"] == info["image_digest"]
+        api("DELETE", f"/v1/sandboxes/{box}", status=204)
+        assert_clean(box)
+    assert heads.read_text().splitlines() == ["resolve"]
+    results.append({"name": "cold_image_single_resolution", "requests": len(cold),
+                    "create_concurrency": parallel, "registry_head_requests": 1})
     event, output = py(sid, "assert open('/opt/agentbox-registry-marker').read().strip()=='downloaded through containerd Pull';import sys;print(sys.version)")
     assert event["code"] == 0, (event, output)
     api("DELETE", f"/v1/sandboxes/{sid}", status=204)
@@ -47,6 +64,12 @@ def run_containerd_checks(api, create, py, assert_clean, ctr, wait_state):
             creating, = [box for box in boxes if box["state"] == "creating"]
             api("PUT", f"/v1/sandboxes/{sid}/network-policy", {"mode": "disabled"})
             assert py(sid, "print(42)")[1].strip() == "42"
+            if parallel > 1:
+                peer = create(image=image)
+                assert py(peer, "print(43)")[1].strip() == "43"
+                api("DELETE", "/v1/sandboxes/" + peer, status=204)
+                assert_clean(peer)
+                results.append({"name": "cached_create_during_stalled_pull"})
             assert not pending.done()
             stops = [pool.submit(api, "DELETE", "/v1/sandboxes/" + creating["id"], status=204) for _ in range(3)]
             for stop in stops:
@@ -101,6 +124,25 @@ def run_containerd_checks(api, create, py, assert_clean, ctr, wait_state):
     wait_state(state["id"], "stopped")
     assert_clean(state["id"])
     results.append({"name": "containerd_partial_task_rollback", "container_snapshot_lease_reclaimed": True})
+
+    # NewTask succeeds, but loading an invalid init executable fails in Start.
+    # This exercises a different shim state from a missing runsc binary.
+    executor = Path("/usr/local/bin/agentbox")
+    backup = executor.with_suffix(".saved")
+    executor.rename(backup)
+    try:
+        executor.write_bytes(b"invalid executable format\n")
+        executor.chmod(0o755)
+        start = time.monotonic()
+        failure = api("POST", "/v1/sandboxes", {}, status=409)
+        elapsed = time.monotonic() - start
+    finally:
+        backup.replace(executor)
+    assert "exec format error" in failure["error"] and "deadline exceeded" not in failure["error"], failure
+    failed = api("GET", "/v1/sandboxes")[-1]
+    assert failed["state"] == "stopped" and failed["stop_reason"] == "create_failed", failed
+    assert_clean(failed["id"])
+    results.append({"name": "containerd_init_start_rollback", "elapsed_ms": round(1000 * elapsed, 2)})
 
     api("POST", "/v1/sandboxes", {"image":"new.example.org/missing:latest"}, status=409)
     failed = api("GET", "/v1/sandboxes")[-1]

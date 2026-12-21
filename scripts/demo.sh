@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-make build
-container=$(docker run -d --privileged --cgroupns=private \
-  -e AGENTBOX_LAB_MODE=serve -e AGENTBOX_LAB_PLATFORM=ptrace \
-  --mount "type=bind,src=$PWD,dst=/opt/agentbox" \
+source scripts/lab-container.sh
+agentbox_lab_args
+container=$(docker run -d "${lab_args[@]}" \
+  -e AGENTBOX_LAB_MODE=serve --tmpfs /opt/agentbox/artifacts \
   agentbox-lab:local bash scripts/lab-entrypoint.sh)
-trap 'docker stop -t 60 "$container" >/dev/null 2>&1 || true; docker rm "$container" >/dev/null 2>&1 || true' EXIT
+trap 'docker stop -t 60 "$container" >/dev/null 2>&1 || true; docker rm -v "$container" >/dev/null 2>&1 || true' EXIT
 bash scripts/wait-lab.sh "$container"
 created=$(docker exec "$container" agentbox create --ttl 180)
 printf '%s\n' "$created"

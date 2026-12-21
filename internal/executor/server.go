@@ -25,6 +25,7 @@ type Server struct {
 	closed   bool
 	isolated bool
 	nextUID  uint32
+	work     workspace
 }
 
 func New() *Server { return &Server{sessions: map[string]*session{}} }
@@ -32,6 +33,7 @@ func (s *Server) Handler() http.Handler {
 	m := http.NewServeMux()
 	m.HandleFunc("GET /health", func(w http.ResponseWriter, r *http.Request) { w.Write([]byte("ok\n")) })
 	m.HandleFunc("POST /sessions", s.create)
+	m.HandleFunc("POST /workspace", s.seed)
 	m.HandleFunc("GET /sessions/{id}", s.get)
 	m.HandleFunc("DELETE /sessions/{id}", s.remove)
 	m.HandleFunc("GET /sessions/{id}/events", s.events)
@@ -83,6 +85,10 @@ func (s *Server) create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	id := hex.EncodeToString(b)
+	if !s.work.seal() {
+		http.Error(w, "workspace initialization failed", 409)
+		return
+	}
 	var uid uint32
 	if s.isolated {
 		if s.nextUID >= 50000 {

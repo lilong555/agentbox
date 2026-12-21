@@ -2,9 +2,15 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir -p artifacts
-docker run --rm --privileged --cgroupns=private \
+# shellcheck source=scripts/lab-container.sh
+source scripts/lab-container.sh
+agentbox_lab_args
+run_dir=$(mktemp -d "$PWD/artifacts/lab.XXXXXXXX")
+echo "验收日志 $run_dir"
+docker run --rm "${lab_args[@]}" \
   -e AGENTBOX_RUNSC_DEBUG=1 \
-  -e "AGENTBOX_LAB_PLATFORM=${AGENTBOX_LAB_PLATFORM:-ptrace}" \
-  -e "AGENTBOX_LAB_BACKEND=${AGENTBOX_LAB_BACKEND:-containerd}" \
-  --mount "type=bind,src=$PWD,dst=/opt/agentbox" \
+  --mount "type=bind,src=$run_dir,dst=/opt/agentbox/artifacts" \
   agentbox-lab:local bash scripts/lab-entrypoint.sh
+for report in "$run_dir"/integration*.json; do
+    install -m 644 "$report" "artifacts/${report##*/}"
+done

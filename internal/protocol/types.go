@@ -9,13 +9,14 @@ import (
 const MaxFrame = 64 << 10
 
 type Start struct {
-	Args      []string          `json:"args"`
-	Env       map[string]string `json:"env,omitempty"`
-	Dir       string            `json:"dir,omitempty"`
-	PTY       bool              `json:"pty,omitempty"`
-	Rows      uint16            `json:"rows,omitempty"`
-	Cols      uint16            `json:"cols,omitempty"`
-	TimeoutMS int64             `json:"timeout_ms,omitempty"`
+	Args       []string          `json:"args"`
+	Env        map[string]string `json:"env,omitempty"`
+	Dir        string            `json:"dir,omitempty"`
+	PTY        bool              `json:"pty,omitempty"`
+	CloseStdin bool              `json:"close_stdin,omitempty"`
+	Rows       uint16            `json:"rows,omitempty"`
+	Cols       uint16            `json:"cols,omitempty"`
+	TimeoutMS  int64             `json:"timeout_ms,omitempty"`
 }
 
 type Event struct {
@@ -69,6 +70,7 @@ type Create struct {
 
 type Startup struct {
 	QueueMS    int64 `json:"queue_ms"`
+	NetworkMS  int64 `json:"network_ms"`
 	ImageMS    int64 `json:"image_ms,omitempty"`
 	SnapshotMS int64 `json:"snapshot_ms,omitempty"`
 	TaskMS     int64 `json:"task_ms"`

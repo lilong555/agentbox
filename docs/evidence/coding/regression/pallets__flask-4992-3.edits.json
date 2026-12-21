@@ -1,0 +1,67 @@
+{
+  "id": "pallets__flask-4992-3",
+  "commit": "4c288bc97ea371817199908d0d9b12de9dae327e",
+  "with_regressions": true,
+  "edits": [
+    {
+      "path": "src/flask/config.py",
+      "revision": 1,
+      "old": "        load: t.Callable[[t.IO[t.Any]], t.Mapping],\n        silent: bool = False,\n",
+      "new": "        load: t.Callable[[t.IO[t.Any]], t.Mapping],\n        silent: bool = False,\n        mode: str = \"r\",\n"
+    },
+    {
+      "path": "src/flask/config.py",
+      "revision": 2,
+      "old": "        :param silent: Ignore the file if it doesn't exist.\n",
+      "new": "        :param silent: Ignore the file if it doesn't exist.\n        :param mode: The mode in which to open the file. Defaults to text mode.\n"
+    },
+    {
+      "path": "src/flask/config.py",
+      "revision": 3,
+      "old": "            with open(filename) as f:\n                obj = load(f)\n",
+      "new": "            with open(filename, mode) as f:\n                obj = load(f)\n"
+    },
+    {
+      "path": "src/flask/config.py",
+      "revision": 4,
+      "old": "        mode: str = \"r\",\n",
+      "new": "        mode: str = \"r\",\n        text: bool = True,\n"
+    },
+    {
+      "path": "src/flask/config.py",
+      "revision": 5,
+      "old": "        text: bool = True,\n",
+      "new": "        text: t.Optional[bool] = None,\n"
+    },
+    {
+      "path": "src/flask/config.py",
+      "revision": 6,
+      "old": "        text: t.Optional[bool] = None,\n",
+      "new": "        text: t.Optional[bool] = None,\n"
+    },
+    {
+      "path": "src/flask/config.py",
+      "revision": 7,
+      "old": "        mode: str = \"r\",\n        text: t.Optional[bool] = None,\n",
+      "new": "        text: bool = True,\n"
+    },
+    {
+      "path": "src/flask/config.py",
+      "revision": 8,
+      "old": "        text: bool = True,\n",
+      "new": "        text: bool = True,\n"
+    },
+    {
+      "path": "src/flask/config.py",
+      "revision": 9,
+      "old": "        text: bool = True,\n",
+      "new": "        mode: str = \"r\",\n        *,\n        text: t.Optional[bool] = None,\n"
+    },
+    {
+      "path": "src/flask/config.py",
+      "revision": 10,
+      "old": "        filename = os.path.join(self.root_path, filename)\n\n        try:\n            with open(filename, mode) as f:\n",
+      "new": "        if text is not None:\n            mode = \"r\" if text else \"rb\"\n\n        filename = os.path.join(self.root_path, filename)\n\n        try:\n            with open(filename, mode) as f:\n"
+    }
+  ]
+}

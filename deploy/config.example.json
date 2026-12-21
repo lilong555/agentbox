@@ -18,5 +18,6 @@
   "credentials": {},
   "limits": {"memory_bytes": 536870912, "cpu_millis": 1000, "pids": 256},
   "max_sandboxes": 8,
+  "create_concurrency": 4,
   "max_ttl_seconds": 3600
 }

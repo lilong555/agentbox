@@ -1,0 +1,13 @@
+{
+  "id": "pallets__flask-5063-3",
+  "commit": "182ce3dd15dfa3537391c3efaf9c3ff407d134d4",
+  "with_regressions": true,
+  "edits": [
+    {
+      "path": "src/flask/cli.py",
+      "revision": 1,
+      "old": "    headers = (\"Endpoint\", \"Methods\", \"Rule\")\n    widths = (\n        max(len(rule.endpoint) for rule in rules),\n        max(len(methods) for methods in rule_methods),\n        max(len(rule.rule) for rule in rules),\n    )\n    widths = [max(len(h), w) for h, w in zip(headers, widths)]\n    row = \"{{0:<{0}}}  {{1:<{1}}}  {{2:<{2}}}\".format(*widths)\n\n    click.echo(row.format(*headers).strip())\n    click.echo(row.format(*(\"-\" * width for width in widths)))\n\n    for rule, methods in zip(rules, rule_methods):\n        click.echo(row.format(rule.endpoint, methods, rule.rule).rstrip())\n",
+      "new": "    domain_column = \"Subdomain\" if not current_app.url_map.host_matching else \"Host\"\n    show_domain = any(\n        rule.subdomain != \"\" if not current_app.url_map.host_matching else rule.host\n        for rule in rules\n    )\n\n    if show_domain:\n        domains = [\n            rule.subdomain if not current_app.url_map.host_matching else rule.host\n            for rule in rules\n        ]\n        headers = (domain_column, \"Endpoint\", \"Methods\", \"Rule\")\n        rows = list(zip(domains, (rule.endpoint for rule in rules), rule_methods, (rule.rule for rule in rules)))\n        widths = [max(len(header), *(len(str(row[i] or \"\")) for row in rows)) for i, header in enumerate(headers)]\n        row_format = \"  \".join(\"{{{}:<{}}}\".format(i, width) for i, width in enumerate(widths))\n        click.echo(row_format.format(*headers).rstrip())\n        click.echo(row_format.format(*(\"-\" * width for width in widths)).rstrip())\n        for values in rows:\n            click.echo(row_format.format(*(value or \"\" for value in values)).rstrip())\n    else:\n        headers = (\"Endpoint\", \"Methods\", \"Rule\")\n        widths = (\n            max(len(rule.endpoint) for rule in rules),\n            max(len(methods) for methods in rule_methods),\n            max(len(rule.rule) for rule in rules),\n        )\n        widths = [max(len(h), w) for h, w in zip(headers, widths)]\n        row = \"{{0:<{0}}}  {{1:<{1}}}  {{2:<{2}}}\".format(*widths)\n        click.echo(row.format(*headers).strip())\n        click.echo(row.format(*(\"-\" * width for width in widths)))\n        for rule, methods in zip(rules, rule_methods):\n            click.echo(row.format(rule.endpoint, methods, rule.rule).rstrip())\n"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "pallets__flask-4992-3",
+  "commit": "4c288bc97ea371817199908d0d9b12de9dae327e",
+  "edits": [
+    {
+      "path": "src/flask/config.py",
+      "revision": 1,
+      "old": "        load: t.Callable[[t.IO[t.Any]], t.Mapping],\n        silent: bool = False,",
+      "new": "        load: t.Callable[[t.IO[t.Any]], t.Mapping],\n        silent: bool = False,\n        mode: str = \"r\","
+    },
+    {
+      "path": "src/flask/config.py",
+      "revision": 2,
+      "old": "        :param silent: Ignore the file if it doesn't exist.\n        :return: ``True`` if the file was loaded successfully.",
+      "new": "        :param silent: Ignore the file if it doesn't exist.\n        :param mode: The mode to open the file in. Defaults to text mode.\n        :return: ``True`` if the file was loaded successfully."
+    },
+    {
+      "path": "src/flask/config.py",
+      "revision": 3,
+      "old": "            with open(filename) as f:\n                obj = load(f)",
+      "new": "            with open(filename, mode) as f:\n                obj = load(f)"
+    }
+  ],
+  "with_regressions": false
+}

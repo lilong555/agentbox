@@ -23,22 +23,12 @@ var ErrOutputLimit = errors.New("tool output limit exceeded")
 // Input has no replay protocol: an ambiguous write fails the entire attempt.
 func (c *Client) RunStream(ctx context.Context, path string, input []byte, maxBytes int) ([]byte, protocol.Event, error) {
 	group, ctx := errgroup.WithContext(ctx)
-	var output bytes.Buffer
+	var output []byte
 	var exit protocol.Event
 	group.Go(func() error {
-		var cursor uint64
-		for attempt := 0; attempt < 3; attempt++ {
-			err := c.readEvents(ctx, path, &cursor, &output, maxBytes, &exit)
-			if !errors.Is(err, io.EOF) && !errors.Is(err, io.ErrUnexpectedEOF) {
-				return err
-			}
-			select {
-			case <-ctx.Done():
-				return ctx.Err()
-			case <-time.After(50 * time.Millisecond):
-			}
-		}
-		return ErrIncomplete
+		var err error
+		output, exit, err = c.collect(ctx, path, maxBytes, false)
+		return err
 	})
 	group.Go(func() error {
 		for len(input) > 0 {
@@ -54,10 +44,37 @@ func (c *Client) RunStream(ctx context.Context, path string, input []byte, maxBy
 	if err := group.Wait(); err != nil {
 		return nil, exit, err
 	}
-	return output.Bytes(), exit, nil
+	return output, exit, nil
 }
 
-func (c *Client) readEvents(ctx context.Context, path string, cursor *uint64, out *bytes.Buffer, limit int, exit *protocol.Event) error {
+// CombinedOutput collects both streams of a non-interactive, closed-stdin
+// session. A gap or overflow invalidates the result, including partial output.
+func (c *Client) CombinedOutput(ctx context.Context, path string, limit int) ([]byte, protocol.Event, error) {
+	return c.collect(ctx, path, limit, true)
+}
+
+func (c *Client) collect(ctx context.Context, path string, limit int, combined bool) ([]byte, protocol.Event, error) {
+	var out bytes.Buffer
+	var exit protocol.Event
+	var cursor uint64
+	for attempt := 0; attempt < 3; attempt++ {
+		err := c.readEvents(ctx, path, &cursor, &out, limit, &exit, combined)
+		if err == nil {
+			return out.Bytes(), exit, nil
+		}
+		if !errors.Is(err, io.EOF) && !errors.Is(err, io.ErrUnexpectedEOF) {
+			return nil, exit, err
+		}
+		select {
+		case <-ctx.Done():
+			return nil, exit, ctx.Err()
+		case <-time.After(50 * time.Millisecond):
+		}
+	}
+	return nil, exit, ErrIncomplete
+}
+
+func (c *Client) readEvents(ctx context.Context, path string, cursor *uint64, out *bytes.Buffer, limit int, exit *protocol.Event, combined bool) error {
 	url := "http://agentbox" + path + "/events?after=" + strconv.FormatUint(*cursor, 10)
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {
@@ -97,10 +114,10 @@ func (c *Client) readEvents(ctx context.Context, path string, cursor *uint64, ou
 		switch event.Type {
 		case "started":
 		case "output":
-			if event.Stream == "stderr" {
+			if event.Stream == "stderr" && !combined {
 				continue
 			}
-			if event.Stream != "stdout" {
+			if event.Stream != "stdout" && event.Stream != "stderr" {
 				return ErrIncomplete
 			}
 			if out.Len()+len(event.Data) > limit {
