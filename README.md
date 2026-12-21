@@ -1,6 +1,6 @@
 # AgentBox
 
-[![checks](https://github.com/lilong555/agentbox/actions/workflows/ci.yml/badge.svg)](https://github.com/lilong555/agentbox/actions/workflows/ci.yml)　[编程任务](docs/coding.md) · [验证报告](docs/validation.md) · [架构](docs/architecture.md) · [安全模型](docs/security.md) · [部署](docs/deployment.md)
+[![checks](https://github.com/lilong555/agentbox/actions/workflows/ci.yml/badge.svg)](https://github.com/lilong555/agentbox/actions/workflows/ci.yml)　[补丁验收案例](docs/review.md) · [编程任务](docs/coding.md) · [验证报告](docs/validation.md) · [架构](docs/architecture.md) · [安全模型](docs/security.md) · [部署](docs/deployment.md)
 
 **基于 Go、containerd 和 gVisor 的单机 Agent 安全执行引擎。** Coding Agent 可通过 MCP 读取授权文件、提交编辑、在断网沙箱运行测试。需要持续交互时，可信客户端可使用常驻 Executor 提供的 PTY、WebSocket 和输出回放。服务负责资源准入、网络撤权、凭证代发与故障回收。
 
@@ -14,7 +14,9 @@
 
 ## 快速验证
 
-离线复算只需要 Python 3.10+ 和 make。用浏览器打开生成的报告，可以切换 ptrace 与 KVM、查看故障回收、逐次检查模型调用和源码差异。在“仓库修复”里选中 5063 的回归测试组第一次尝试，可以看到模型试跑退出码为 0，独立验收发现两项回归。
+直接阅读[试跑退出码为 0，为什么补丁仍会被拒绝？](docs/review.md) 其中有两份候选补丁、逐项验收结果和 185 次工具调用的耗时分布。
+
+离线复算只需要 Python 3.10+ 和 make。用浏览器打开生成的报告，可以切换 ptrace 与 KVM、查看故障回收、逐次检查模型调用和源码差异。
 
 ```bash
 make report          # 复算公开样本并生成 artifacts/agentbox-report.html

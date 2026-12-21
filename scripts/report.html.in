@@ -167,6 +167,7 @@ li::marker{color:var(--green);font-weight:700}
         <table class="matrix"><thead><tr><th>任务</th><th>原始仓库</th><th>含回归测试</th></tr></thead><tbody id="cases"></tbody></table>
         <p class="note">两组均提供 issue 和原始源码。第二组还提供公开回归测试和用例名。每格按顺序列出三次尝试，✓ 表示全部通过，× 表示存在失败用例。</p>
         <p class="note">先运行原始仓库组，再运行回归测试组。结果来自 AgentBox 自定义环境下的小样本实验。</p>
+        <p id="rejections"></p>
       </div>
       <aside class="card" aria-live="polite"><h2 id="attempt"></h2><div class="major"><b id="passed"></b><div class="note" id="judge"></div></div>
         <div id="errors" class="code"></div><div id="events" class="events"></div><p class="note">按调用顺序展示工具。运行旁的数字是模型试跑的退出码，上方计分来自独立验收。</p>
@@ -183,6 +184,10 @@ li::marker{color:var(--green);font-weight:700}
       <p id="compare" class="note"></p>
       <pre id="diff" aria-label="候选补丁"></pre>
       <code class="note" id="digest"></code>
+      <details><summary>两组任务的调用耗时</summary>
+        <dl id="waits"></dl>
+        <p class="note">按调用汇总，单位为毫秒。模型请求含结束操作。命令试跑含创建、执行和销毁，文件工具只处理授权快照。独立验收另计。</p>
+      </details>
       <details><summary>复验方法与 Flask 许可证</summary>
         <p>按版本逐次执行记录中的文本替换，核对每次编辑的 MCP 返回摘要，再从原始文件重建统一差异并核对 SHA-256。运行 make report 可在本地完成这些检查。用例结果来自独立沙箱的执行记录，运行 make replay 可重新执行验收。</p>
         <pre id="license"></pre>
@@ -262,6 +267,12 @@ show("calls",all.reduce((n,t)=>n+t.calls.length,0)+" 次")
 show("released",D.issue.released+D.regression.released+" 个")
 show("replayed",all.filter(t=>t.replayed).length+" / "+all.length)
 show("unique","按内容去重后共 "+new Set(all.map(t=>t.sha256)).size+" 份补丁")
+const stats=D.trial_stats
+show("rejections",stats.zero+" 次提交前的最后一条命令返回 0，其中 "+stats.rejected+" 次未通过验收。按补丁去重后为 "+stats.distinct_rejected+" / "+stats.distinct_zero+"。")
+pairs("waits",[["model","模型请求"],["command","试跑命令"],["files","文件工具"]].map(([k,label])=>{
+  const v=stats.wait_ms[k]
+  return [label+" · "+v.n+" 次","P50 "+v.p50+"　P95 "+v.p95]
+}))
 show("license",D.license)
 function showPatch(title,t){
   show("diff-title",title+" · 候选补丁")

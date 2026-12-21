@@ -92,6 +92,8 @@ make report      # 生成 artifacts/agentbox-report.html 和 artifacts/startup.s
 
 ## 模型工具与独立验收
 
+在提交前的最后一条试跑命令返回 0 的 14 次尝试中，6 次未通过独立验收。按补丁摘要去重后为 5/13。详见[两份 Flask 补丁的对照、用例结果与耗时](review.md)。[KVM 复验](evidence/coding/kvm.json)采用 [defe298](https://github.com/lilong555/agentbox/tree/defe298ca2b90312a93dd02e3ecb1f0df33c1b6b) 与 OverlayFS，编程演示释放 6 个实例，两组重放分别释放 15 个实例。
+
 [编程任务](coding.md)采用官方 MCP SDK。SWE-bench Lite 的 3 个 Flask 任务在两种可见信息条件下各运行 9 次，完整修复分别为 0/9 和 8/9。共 185 个 MCP 工具调用返回结构化结果。每个候选补丁在新沙箱重验。18 份编辑记录对应 17 份不同补丁。重放的补丁摘要、通过数和失败清单全部一致。模型采集与独立重放使用各自的构建，完整摘要和口径见[编程任务记录](coding.md#在公开项目上验证)。
 
 [取消样本](evidence/coding/demo.json) 等到命令写出启动标记后发送 MCP `notifications/cancelled`，从发出通知到检查实例和相关资源释放，30 次 P50 为 301.42 ms，P95 为 593.15 ms。此处含 Docker 查询、轮询和资源核查，上一节的取消只删除一个会话。

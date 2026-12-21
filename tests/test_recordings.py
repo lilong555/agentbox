@@ -4,10 +4,26 @@ import json
 import unittest
 
 from flask_cases import sha
-from recordings import DATA, apply_edits, rebuild
+from recordings import DATA, apply_edits, last_exit, rebuild, tool_stats
 
 
 class EvidenceTests(unittest.TestCase):
+    def test_count_last_command_once_per_attempt(self):
+        record = json.loads((DATA / "issue/report.json").read_bytes())
+        trials = [t for case in record["cases"] for t in case["trials"]]
+        stats = tool_stats(trials)
+        self.assertEqual((stats["zero"], stats["rejected"]), (5, 5))
+        self.assertEqual((stats["distinct_zero"], stats["distinct_rejected"]), (4, 4))
+        trace = trials[0]["trace"]
+        for altered in (
+            trace[:-1],
+            trace[-2:],
+            [*trace[:-1], trace[-3], trace[-1]],
+            [*trace[:-2], trace[-2] | {"reason": "timeout"}, trace[-1]],
+        ):
+            with self.assertRaisesRegex(ValueError, "completed command"):
+                last_exit({"trace": altered})
+
     def test_reject_drift(self):
         record = json.loads((DATA / "regression/report.json").read_bytes())
         case = record["cases"][0]

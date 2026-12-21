@@ -7,7 +7,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tests"))
-from recordings import rebuild  # noqa: E402
+from recordings import rebuild, tool_stats  # noqa: E402
 
 DATA = ROOT / "docs/evidence"
 OUTPUT = ROOT / "artifacts"
@@ -60,12 +60,19 @@ def experiment(name):
 
 
 def summary():
+    trials = [
+        t
+        for mode in ("issue", "regression")
+        for case in read(f"coding/{mode}/report.json")["cases"]
+        for t in case["trials"]
+    ]
     return {
         "commit": read("startup.json")["source_commit"],
         "ptrace": runtime(""),
         "kvm": runtime("-kvm"),
         "issue": experiment("issue"),
         "regression": experiment("regression"),
+        "trial_stats": tool_stats(trials),
         "license": (DATA / "coding/FLASK-LICENSE.txt").read_text(encoding="utf-8"),
         "before": [row["response_ms"] for row in read("rollback-control.json")["trials"]],
         "after": [row["response_ms"] for row in read("rollback.json")["trials"]],

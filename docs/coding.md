@@ -110,6 +110,8 @@ flowchart LR
 
 ## 在公开项目上验证
 
+[验收案例与耗时分布](review.md) · [模型轨迹](evidence/coding/regression/report.json) · [KVM 重放与 pytest 输出](evidence/coding/kvm.json)
+
 ```bash
 make report   # 离线重建补丁、复算数据并生成交互报告
 make flask    # 校准原始版本与参考补丁

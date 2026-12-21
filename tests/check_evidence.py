@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 from load_stats import percentiles, summarize
-from recordings import rebuild
+from recordings import rebuild, tool_stats
 
 EVIDENCE = Path(__file__).resolve().parents[1] / "docs/evidence"
 
@@ -125,6 +125,27 @@ def control(binary):
         print(key, "并发创建期间断网 P95", profile["overlap"]["summary"]["policy_ms"]["p95"], "ms")
 
 
+def kvm_replay(data, mode, recorded):
+    replay = data[mode]
+    assert set(replay["trials"]) == set(recorded)
+    runs = [v for case in replay["calibration"].values() for v in case.values()]
+    for key, item in replay["trials"].items():
+        trial = recorded[key]
+        assert trial["patch_sha256"] == item["patch_sha256"]
+        assert trial["grade"]["passed"] == item["passed"]
+        assert sorted(trial["grade"]["failed"]) == sorted(item["failed"])
+        runs.append(item["run_id"])
+    assert len(runs) == len(set(runs)) == replay["released"] == 15
+    example = data["example"]
+    if example["group"] == mode:
+        result = replay["trials"][example["id"]]
+        checks = dict(example["results"])
+        assert len(checks) == len(example["results"]) == 57
+        assert sum(status == "passed" for status in checks.values()) == result["passed"]
+        assert sorted(k for k, v in checks.items() if v == "failed") == sorted(result["failed"])
+    return runs
+
+
 def coding(binary):
     demo = read("coding/demo.json")
     assert demo["agentbox_sha256"] == binary
@@ -136,6 +157,12 @@ def coding(binary):
     )
     patches = set()
     run_ids = set()
+    attempts = []
+    kvm = read("coding/kvm.json")
+    assert kvm["platform"] == "kvm" and kvm["example"]["group"] == "regression"
+    review = kvm["coding"]["review"]
+    assert review["lines"] == 17002 and review["check"]["exit_code"] == 0
+    kvm_ids = []
     for mode in ("issue", "regression"):
         source = "coding/" + mode + "/"
         original, replay = (read(source + f + ".json") for f in ("report", "replay"))
@@ -165,8 +192,10 @@ def coding(binary):
             run_ids.update(ids)
         repeated = {t["id"]: t for c in replay["cases"] for t in c["trials"]}
         trials = [t for case in cases.values() for t in case["trials"]]
+        attempts.extend(trials)
         assert set(repeated) == {t["id"] for t in trials}
         assert len(repeated) == len(trials) == original["attempted"] == replay["attempted"] == 9
+        kvm_ids.extend(kvm_replay(kvm, mode, repeated))
         events = [e for t in trials for e in t["trace"] if e["tool"] != "finish"]
         assert all(e["status"] == "ok" for e in events)
         for case in cases.values():
@@ -183,7 +212,17 @@ def coding(binary):
         solved = sum(t["resolved"] for t in trials)
         assert solved == original["resolved"] == replay["resolved"]
         print(mode, f"修复 {solved}/{len(trials)}，MCP 调用 {len(events)} 次，编辑重放 {len(repeated)} 份")
-    print(f"离线重建并核对 18 份编辑记录，共 {len(patches)} 份不同补丁，实验与重放共 {len(run_ids)} 个独立沙箱")
+    assert len(set(kvm_ids)) == 30 and run_ids.isdisjoint(kvm_ids)
+    print(f"离线重建 {len(attempts)} 份编辑记录，共 {len(patches)} 份不同补丁。ptrace 与 KVM 重放结果一致")
+    stats = tool_stats(attempts)
+    assert (stats["zero"], stats["rejected"]) == (14, 6)
+    assert (stats["distinct_zero"], stats["distinct_rejected"]) == (13, 5)
+    print(
+        f"最后试跑退出码为 0 且验收失败 {stats['rejected']}/{stats['zero']}，"
+        f"按补丁去重 {stats['distinct_rejected']}/{stats['distinct_zero']}"
+    )
+    for name, values in stats["wait_ms"].items():
+        print(name, "调用耗时（毫秒）", values)
 
 
 if __name__ == "__main__":

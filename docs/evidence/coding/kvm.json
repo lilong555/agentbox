@@ -1,0 +1,473 @@
+{
+  "source_commit": "defe298ca2b90312a93dd02e3ecb1f0df33c1b6b",
+  "backend": "containerd",
+  "platform": "kvm",
+  "snapshotter": "overlayfs",
+  "agentbox_sha256": "dcfbe7decaab24283af740355e90415cb89d82323eac65ebbe34868a42c4b3d2",
+  "mcp_sha256": "bf42d1246956355409ae4eea6c7a6d3001ad54a5b65fa96f032783c0a1e34100",
+  "coding": {
+    "time": "2026-12-21T11:25:58Z",
+    "image_digest": "sha256:d45c589537153a5c8eadb0302e9f72a2d5209f7d448d92828f7ef431fd5a7452",
+    "released": 6,
+    "review": {
+      "bytes": 367577,
+      "lines": 17002,
+      "check": {
+        "exit_code": 0,
+        "output": "",
+        "reason": "exited",
+        "run_id": "203d0fd8d7693e78"
+      },
+      "trace": [],
+      "edits": [
+        {
+          "path": "settings.py",
+          "revision": 1,
+          "old": "enabled = False",
+          "new": "enabled = True"
+        }
+      ],
+      "patch_sha256": "0bfa34130a1a714cb741682a9ee04ab9bf009c1bae415851b5be665e06e8e6d2"
+    }
+  },
+  "issue": {
+    "time": "2026-12-21T11:26:08Z",
+    "image_digest": "sha256:a103d28dd636ae93c1958f2381cfd4d2591c9eaa98fd1ad1b9dc57690ed0fbe3",
+    "attempted": 9,
+    "resolved": 0,
+    "released": 15,
+    "trials": {
+      "pallets__flask-4045-1": {
+        "patch_sha256": "4b52ffbc0f7644d769cd46e3b927121ffb47b1daf5aa12db940656e33cae0fc2",
+        "passed": 51,
+        "failed": [
+          "tests/test_blueprints.py::test_route_decorator_custom_endpoint_with_dots"
+        ],
+        "run_id": "ee92402296ca3a68"
+      },
+      "pallets__flask-4045-2": {
+        "patch_sha256": "cf8ce0e23fe269e390dc1e06309ee30fe3868ed8428c73f5c982104bbdd73165",
+        "passed": 51,
+        "failed": [
+          "tests/test_blueprints.py::test_route_decorator_custom_endpoint_with_dots"
+        ],
+        "run_id": "e3bf472eb1fbdd89"
+      },
+      "pallets__flask-4045-3": {
+        "patch_sha256": "422fc0eadb80fc5f12e9ea25b683a3b6aafe57d7da43a9f8248b24a7ad1cff7e",
+        "passed": 51,
+        "failed": [
+          "tests/test_blueprints.py::test_route_decorator_custom_endpoint_with_dots"
+        ],
+        "run_id": "3a0971b98dd65d39"
+      },
+      "pallets__flask-4992-1": {
+        "patch_sha256": "996cf256aeca764fc7abb7ca3c42c0f9aa655695e68cdffc76ea2bfb6380d0de",
+        "passed": 18,
+        "failed": [
+          "tests/test_config.py::test_config_from_file_toml"
+        ],
+        "run_id": "1e3ff8bd21bac73c"
+      },
+      "pallets__flask-4992-2": {
+        "patch_sha256": "10144772a686fcb1fc5b2ae26ad7cd2eb9dbf7cdcdccc5f1ff7338409aad3777",
+        "passed": 18,
+        "failed": [
+          "tests/test_config.py::test_config_from_file_toml"
+        ],
+        "run_id": "4a47837d7dd613d6"
+      },
+      "pallets__flask-4992-3": {
+        "patch_sha256": "10144772a686fcb1fc5b2ae26ad7cd2eb9dbf7cdcdccc5f1ff7338409aad3777",
+        "passed": 18,
+        "failed": [
+          "tests/test_config.py::test_config_from_file_toml"
+        ],
+        "run_id": "2bad90ae0b2058c1"
+      },
+      "pallets__flask-5063-1": {
+        "patch_sha256": "1190780a94983cd3607c7b006e72c4df1d13b62567d8dd295d8dd57f1889ac18",
+        "passed": 55,
+        "failed": [
+          "tests/test_cli.py::TestRoutes::test_subdomain",
+          "tests/test_cli.py::TestRoutes::test_host"
+        ],
+        "run_id": "41f557071e5c3ad4"
+      },
+      "pallets__flask-5063-2": {
+        "patch_sha256": "9b22cb5483c20168e78cb472adc13f185c729862c4d8adb669a3fef0bf9f8686",
+        "passed": 53,
+        "failed": [
+          "tests/test_cli.py::TestRoutes::test_subdomain",
+          "tests/test_cli.py::TestRoutes::test_host",
+          "tests/test_cli.py::TestRoutes::test_simple",
+          "tests/test_cli.py::TestRoutes::test_sort"
+        ],
+        "run_id": "63a56ae092342de8"
+      },
+      "pallets__flask-5063-3": {
+        "patch_sha256": "d550863ad4caaf46ff33a7a2cd2190d50df0411bf2a8a31f28310cf8f9096a9b",
+        "passed": 55,
+        "failed": [
+          "tests/test_cli.py::TestRoutes::test_subdomain",
+          "tests/test_cli.py::TestRoutes::test_host"
+        ],
+        "run_id": "780ea89edcea7d73"
+      }
+    },
+    "calibration": {
+      "pallets__flask-4045": {
+        "base": "3de5fc07555403d9",
+        "reference": "925b2d0be0fdc34c"
+      },
+      "pallets__flask-4992": {
+        "base": "4681963d14592783",
+        "reference": "6ac72f773d0ce28a"
+      },
+      "pallets__flask-5063": {
+        "base": "57adff2630b70bfa",
+        "reference": "280b881d82b828bf"
+      }
+    }
+  },
+  "regression": {
+    "time": "2026-12-21T11:26:53Z",
+    "image_digest": "sha256:14583175f66f3c5945b78044642e2d4a389eaa09fd4cc16f81cb8b58fd885fbc",
+    "attempted": 9,
+    "resolved": 8,
+    "released": 15,
+    "trials": {
+      "pallets__flask-4045-1": {
+        "patch_sha256": "1307a085253c4b06058943ef10b24bfe82b4054b575eb2d9a5ce04efc64e9f14",
+        "passed": 52,
+        "failed": [],
+        "run_id": "c3adfefeb41d419f"
+      },
+      "pallets__flask-4045-2": {
+        "patch_sha256": "88a66099453bfbea4baad3a5e7dc73401f7c1053d201092029ab7a6b0868fb5e",
+        "passed": 52,
+        "failed": [],
+        "run_id": "1088b6c17bbaddce"
+      },
+      "pallets__flask-4045-3": {
+        "patch_sha256": "3c4cbdab99bd5baed8cac1437d38c943319b47782ced1841641013414a132dfa",
+        "passed": 52,
+        "failed": [],
+        "run_id": "6c088e137dfbf80c"
+      },
+      "pallets__flask-4992-1": {
+        "patch_sha256": "e05db983532d27de53c72bf06d3baece5afabe3d25ca05b6c68bedb1b0a7b38e",
+        "passed": 19,
+        "failed": [],
+        "run_id": "c49ed1284945a34a"
+      },
+      "pallets__flask-4992-2": {
+        "patch_sha256": "d2e12a9707d4a272826199cf3787de2104745c8731240f4a31d7aaa0f674f271",
+        "passed": 19,
+        "failed": [],
+        "run_id": "81913892b5aa7b3c"
+      },
+      "pallets__flask-4992-3": {
+        "patch_sha256": "2a04a817bb8daf8df741e2336f713ac2ebd7f66bb961a7ef5459ddc77a62daa3",
+        "passed": 19,
+        "failed": [],
+        "run_id": "c2b209376f64bcea"
+      },
+      "pallets__flask-5063-1": {
+        "patch_sha256": "aefdb8fbdfbf1d8aacd97b2068e5af630ec5f09c37e3021c943b4e793977ebef",
+        "passed": 55,
+        "failed": [
+          "tests/test_cli.py::TestRoutes::test_simple",
+          "tests/test_cli.py::TestRoutes::test_sort"
+        ],
+        "run_id": "a1ac12fc0d443320"
+      },
+      "pallets__flask-5063-2": {
+        "patch_sha256": "d20281badf7e050bd5c6f6f9afbdb8db90dd1a4ce4c72f56d9049ac6b479212c",
+        "passed": 57,
+        "failed": [],
+        "run_id": "80a8ce7eaa7e3da3"
+      },
+      "pallets__flask-5063-3": {
+        "patch_sha256": "3a14e5a01542962c779337dc98213cf14c1c8223d96c8588687cb033d07a6167",
+        "passed": 57,
+        "failed": [],
+        "run_id": "d9392b52294e9125"
+      }
+    },
+    "calibration": {
+      "pallets__flask-4045": {
+        "base": "3b8a223781912d99",
+        "reference": "94eaf4647d25744f"
+      },
+      "pallets__flask-4992": {
+        "base": "64274d4979450916",
+        "reference": "ca14e28858f9903b"
+      },
+      "pallets__flask-5063": {
+        "base": "0b4e55e6dacaf870",
+        "reference": "9bf497e625fe56d7"
+      }
+    }
+  },
+  "example": {
+    "group": "regression",
+    "id": "pallets__flask-5063-1",
+    "pytest": [
+      "...........................................FF............                [100%]",
+      "=================================== FAILURES ===================================",
+      "____________________________ TestRoutes.test_simple ____________________________",
+      "tests/test_cli.py:458: in test_simple",
+      "    self.expect_order([\"aaa_post\", \"static\", \"yyy_get_post\"], result.output)",
+      "tests/test_cli.py:453: in expect_order",
+      "    assert line[: len(expect)] == expect",
+      "E   AssertionError: assert '(default' == 'aaa_post'",
+      "E     ",
+      "E     - aaa_post",
+      "E     + (default",
+      "_____________________________ TestRoutes.test_sort _____________________________",
+      "tests/test_cli.py:464: in test_sort",
+      "    self.expect_order(",
+      "tests/test_cli.py:453: in expect_order",
+      "    assert line[: len(expect)] == expect",
+      "E   AssertionError: assert '(defau' == 'static'",
+      "E     ",
+      "E     - static",
+      "E     + (defau",
+      "=========================== short test summary info ============================",
+      "FAILED tests/test_cli.py::TestRoutes::test_simple - AssertionError: assert '(...",
+      "FAILED tests/test_cli.py::TestRoutes::test_sort - AssertionError: assert '(de...",
+      "2 failed, 55 passed, 119 warnings in 0.35s"
+    ],
+    "results": [
+      [
+        "tests/test_cli.py::TestRoutes::test_subdomain",
+        "passed"
+      ],
+      [
+        "tests/test_cli.py::TestRoutes::test_host",
+        "passed"
+      ],
+      [
+        "tests/test_cli.py::test_cli_name",
+        "passed"
+      ],
+      [
+        "tests/test_cli.py::test_find_best_app",
+        "passed"
+      ],
+      [
+        "tests/test_cli.py::test_prepare_import[test-path0-test]",
+        "passed"
+      ],
+      [
+        "tests/test_cli.py::test_prepare_import[test.py-path1-test]",
+        "passed"
+      ],
+      [
+        "tests/test_cli.py::test_prepare_import[a/test-path2-test]",
+        "passed"
+      ],
+      [
+        "tests/test_cli.py::test_prepare_import[test/__init__.py-path3-test]",
+        "passed"
+      ],
+      [
+        "tests/test_cli.py::test_prepare_import[test/__init__-path4-test]",
+        "passed"
+      ],
+      [
+        "tests/test_cli.py::test_prepare_import[value5-path5-cliapp.inner1]",
+        "passed"
+      ],
+      [
+        "tests/test_cli.py::test_prepare_import[value6-path6-cliapp.inner1.inner2]",
+        "passed"
+      ],
+      [
+        "tests/test_cli.py::test_prepare_import[test.a.b-path7-test.a.b]",
+        "passed"
+      ],
+      [
+        "tests/test_cli.py::test_prepare_import[value8-path8-cliapp.app]",
+        "passed"
+      ],
+      [
+        "tests/test_cli.py::test_prepare_import[value9-path9-cliapp.message.txt]",
+        "passed"
+      ],
+      [
+        "tests/test_cli.py::test_locate_app[cliapp.app-None-testapp]",
+        "passed"
+      ],
+      [
+        "tests/test_cli.py::test_locate_app[cliapp.app-testapp-testapp]",
+        "passed"
+      ],
+      [
+        "tests/test_cli.py::test_locate_app[cliapp.factory-None-app]",
+        "passed"
+      ],
+      [
+        "tests/test_cli.py::test_locate_app[cliapp.factory-create_app-app]",
+        "passed"
+      ],
+      [
+        "tests/test_cli.py::test_locate_app[cliapp.factory-create_app()-app]",
+        "passed"
+      ],
+      [
+        "tests/test_cli.py::test_locate_app[cliapp.factory-create_app2(\"foo\", \"bar\")-app2_foo_bar]",
+        "passed"
+      ],
+      [
+        "tests/test_cli.py::test_locate_app[cliapp.factory-create_app2(\"foo\", \"bar\", )-app2_foo_bar]",
+        "passed"
+      ],
+      [
+        "tests/test_cli.py::test_locate_app[cliapp.factory- create_app () -app]",
+        "passed"
+      ],
+      [
+        "tests/test_cli.py::test_locate_app_raises[notanapp.py-None]",
+        "passed"
+      ],
+      [
+        "tests/test_cli.py::test_locate_app_raises[cliapp/app-None]",
+        "passed"
+      ],
+      [
+        "tests/test_cli.py::test_locate_app_raises[cliapp.app-notanapp]",
+        "passed"
+      ],
+      [
+        "tests/test_cli.py::test_locate_app_raises[cliapp.factory-create_app2(\"foo\")]",
+        "passed"
+      ],
+      [
+        "tests/test_cli.py::test_locate_app_raises[cliapp.factory-create_app(]",
+        "passed"
+      ],
+      [
+        "tests/test_cli.py::test_locate_app_raises[cliapp.factory-no_app]",
+        "passed"
+      ],
+      [
+        "tests/test_cli.py::test_locate_app_raises[cliapp.importerrorapp-None]",
+        "passed"
+      ],
+      [
+        "tests/test_cli.py::test_locate_app_raises[cliapp.message.txt-None]",
+        "passed"
+      ],
+      [
+        "tests/test_cli.py::test_locate_app_suppress_raise",
+        "passed"
+      ],
+      [
+        "tests/test_cli.py::test_get_version",
+        "passed"
+      ],
+      [
+        "tests/test_cli.py::test_scriptinfo",
+        "passed"
+      ],
+      [
+        "tests/test_cli.py::test_app_cli_has_app_context",
+        "passed"
+      ],
+      [
+        "tests/test_cli.py::test_with_appcontext",
+        "passed"
+      ],
+      [
+        "tests/test_cli.py::test_appgroup_app_context",
+        "passed"
+      ],
+      [
+        "tests/test_cli.py::test_flaskgroup_app_context",
+        "passed"
+      ],
+      [
+        "tests/test_cli.py::test_flaskgroup_debug[True]",
+        "passed"
+      ],
+      [
+        "tests/test_cli.py::test_flaskgroup_debug[False]",
+        "passed"
+      ],
+      [
+        "tests/test_cli.py::test_flaskgroup_nested",
+        "passed"
+      ],
+      [
+        "tests/test_cli.py::test_no_command_echo_loading_error",
+        "passed"
+      ],
+      [
+        "tests/test_cli.py::test_help_echo_loading_error",
+        "passed"
+      ],
+      [
+        "tests/test_cli.py::test_help_echo_exception",
+        "passed"
+      ],
+      [
+        "tests/test_cli.py::TestRoutes::test_simple",
+        "failed"
+      ],
+      [
+        "tests/test_cli.py::TestRoutes::test_sort",
+        "failed"
+      ],
+      [
+        "tests/test_cli.py::TestRoutes::test_all_methods",
+        "passed"
+      ],
+      [
+        "tests/test_cli.py::TestRoutes::test_no_routes",
+        "passed"
+      ],
+      [
+        "tests/test_cli.py::test_load_dotenv",
+        "passed"
+      ],
+      [
+        "tests/test_cli.py::test_dotenv_path",
+        "passed"
+      ],
+      [
+        "tests/test_cli.py::test_dotenv_optional",
+        "passed"
+      ],
+      [
+        "tests/test_cli.py::test_disable_dotenv_from_env",
+        "passed"
+      ],
+      [
+        "tests/test_cli.py::test_run_cert_path",
+        "passed"
+      ],
+      [
+        "tests/test_cli.py::test_run_cert_adhoc",
+        "passed"
+      ],
+      [
+        "tests/test_cli.py::test_run_cert_import",
+        "passed"
+      ],
+      [
+        "tests/test_cli.py::test_run_cert_no_ssl",
+        "passed"
+      ],
+      [
+        "tests/test_cli.py::test_cli_blueprints",
+        "passed"
+      ],
+      [
+        "tests/test_cli.py::test_cli_empty",
+        "passed"
+      ]
+    ]
+  }
+}

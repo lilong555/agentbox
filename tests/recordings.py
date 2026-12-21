@@ -5,8 +5,44 @@ import json
 from pathlib import Path
 
 from flask_cases import LOCK, checked, sha
+from load_stats import percentiles
 
 DATA = Path(__file__).resolve().parents[1] / "docs/evidence/coding"
+
+
+def last_exit(trial):
+    """Compare only the final post-edit command with independent acceptance."""
+    trace = trial["trace"]
+    if (
+        len(trace) < 3
+        or trace[-1]["tool"] != "finish"
+        or trace[-2]["tool"] != "run_command"
+        or trace[-2].get("status") != "ok"
+        or trace[-2].get("reason") != "exited"
+        or type(trace[-2].get("exit_code")) is not int
+        or not any(e["tool"] == "replace_text" and e.get("status") == "ok" for e in trace[:-2])
+    ):
+        raise ValueError("expected a completed command after the final edit and before submission")
+    return trace[-2]["exit_code"]
+
+
+def tool_stats(trials):
+    zero = [t for t in trials if last_exit(t) == 0]
+    rejected = [t for t in zero if not t["resolved"]]
+    events = [e for t in trials for e in t["trace"]]
+    tools = [e for e in events if e["tool"] != "finish"]
+    waits = {
+        "model": [e["model_ms"] for e in events],
+        "command": [e["tool_ms"] for e in tools if e["tool"] == "run_command"],
+        "files": [e["tool_ms"] for e in tools if e["tool"] != "run_command"],
+    }
+    return {
+        "zero": len(zero),
+        "rejected": len(rejected),
+        "distinct_zero": len({t["patch_sha256"] for t in zero}),
+        "distinct_rejected": len({t["patch_sha256"] for t in rejected}),
+        "wait_ms": {k: {"n": len(v), "total": sum(v), **percentiles(v)} for k, v in waits.items()},
+    }
 
 
 def apply_edits(path, source, edits, events):
